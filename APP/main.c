@@ -4,6 +4,7 @@
 #include "aux_mcu.h"
 #include "platform.h"
 #include <stdio.h>
+#include "printf.h"
 
 union global_vars_t {
     struct master_global_vars_t  master_glob;
@@ -18,4 +19,10 @@ int main(void)
         return master_mcu_main(&glob_instance.master_glob);
     else
         return aux_mcu_main(&glob_instance.aux_glob);
+    SystemInit();
+    
+    DebugUARTInit(115200U);
+    printf("hello!");
+    while(1){
+    }
 }
