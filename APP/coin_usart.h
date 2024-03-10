@@ -6,6 +6,9 @@
 */
 #include "gd32f30x.h"
 #include "libarary.h"
+#include "variables.h"
+#include "debug_usart.h"
+#include "coin.h"
 
 #define COIN_USART 					UART4
 #define COIN_USART_RCC 			RCU_UART4
@@ -22,6 +25,5 @@
 
 void coin_uartx_init(void);
 void coin_uart_send_byte(uint8_t data);
-void coin_uart_send_data(uint8_t *data,uint16_t datalen);
-void myUART_data_transmit(uint32_t uart_port, char *cmd);
+void coin_uart_send_data(const uint8_t *data,uint16_t datalen);
 #endif

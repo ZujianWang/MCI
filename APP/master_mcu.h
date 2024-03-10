@@ -6,13 +6,19 @@
 #include <stdint.h>
 #include "coin_usart.h"
 #include "variables.h"
+#include "coin.h"
+#include "debug_usart.h"
+#include "timer1.h"
+
+#define DEBUG
+
 
 /* Master MCU specific globals. */
 struct  master_global_vars_t {
     uint32_t     dummy;
 };
 
-int  master_mcu_main(struct  master_global_vars_t *);
+void master_mcu_main(struct  master_global_vars_t *);
 void InitSoftWare(void);
 
 #endif /*__MCI2_MASTER_MCU_H__ */

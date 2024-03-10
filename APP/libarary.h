@@ -6,5 +6,9 @@
 
 void AddDataToQueue(uint8_t data,typQueuePoint *queuePoint,uint8_t *queue);
 void ClearQueue(typQueuePoint *queuePoint);
-
+uint8_t CheckCheckSumValue(uint8_t checkSum,uint8_t *data,uint16_t length);
+void MemorySet(uint8_t *destination,uint8_t data,uint16_t len);
+void MemoryCopy(uint8_t *destination,uint8_t *source,uint16_t len);
+uint16_t CalculateCRCforCCITT(uint8_t * buf, uint16_t start_index, uint16_t len, uint16_t seed);
+uint8_t CheckCRCforCCITT(uint16_t crcValue,uint8_t *data,uint16_t startIndex,uint16_t length);
 #endif /*__LIBARARY_H__*/

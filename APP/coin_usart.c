@@ -1,10 +1,5 @@
 #include "coin_usart.h"
 
-uint8_t CoinInBuffer[IN_BUFFER_LENGTH];
-uint8_t CoinOutBuffer[OUT_BUFFER_LENGTH];
-
-typQueuePoint CoinInBufferPoint;
-
 /**
 *@brief: 投币机串口初始化
 *@param  波特率：9600
@@ -33,6 +28,9 @@ void coin_uartx_init(void)
 	usart_transmit_config(COIN_USART, USART_TRANSMIT_ENABLE); //使能发送
 	usart_receive_config(COIN_USART, USART_RECEIVE_ENABLE);   //使能接收	
 	usart_enable(COIN_USART);
+	
+	usart_interrupt_enable(COIN_USART, USART_INT_RBNE);
+  nvic_irq_enable(UART4_IRQn,2,2);
 }
 
 
@@ -53,7 +51,7 @@ void coin_uart_send_byte(uint8_t data)
 *@param datalen：待发送字符串长度
 *@retval NONE
 */
-void coin_uart_send_data(uint8_t *data,uint16_t datalen)
+void coin_uart_send_data(const uint8_t *data,uint16_t datalen)
 {
 	uint32_t i = 0;
 	for(i=0;i<datalen;i++)
@@ -62,26 +60,59 @@ void coin_uart_send_data(uint8_t *data,uint16_t datalen)
 	}
 }
 
-//COIN_USART就收中断
+//COIN_USART接收中断
 void UART4_IRQHandler(void){
 	uint8_t temp;
+	
+	uint8_t defaultLength=0;
 	if(SET == usart_interrupt_flag_get(UART4, USART_INT_FLAG_RBNE))
 	{
 		usart_interrupt_flag_clear(UART4, USART_INT_FLAG_RBNE);
 		temp = usart_data_receive(UART4);
+		
+		/*		投币器处于什么状态时禁用*/
+		if(ucControlCardReaderStatus==COIN_VALIDATOR_STOP)
+		{
+			return;
+		}
 		AddDataToQueue(temp,(typQueuePoint *)&CoinInBufferPoint,(uint8_t *)&CoinInBuffer);
 	}
-	coin_uart_send_data(CoinInBuffer,CoinInBufferPoint.QueueLen);
-	ClearQueue((typQueuePoint *)&CoinInBufferPoint);
+//#ifdef DEBUG
+//	printf("DATA:%02d\r\n",temp);
+//#endif	
+	if(ucCoinValidatorStatus==QUERY_COIN_VALIDATOR)
+	{
+		defaultLength=sizeof(ucDefaultCoinBytes);
+	}
+	else if(ucCoinValidatorStatus==INITIALIZE_COIN_VALIDATOR)
+	{
+		if (ucPCLCommandStatus==PCL_COMMAND_ENABLED || ucPCLCommandStatus==PCL_COMMAND_UNKNOWN)
+		{
+			defaultLength=4;
+		}
+		else
+		{
+			defaultLength=6;
+		}
+	}
+	else
+	{
+		defaultLength=sizeof(ucCoinChannelReply);
+	}
+	if(CoinInBufferPoint.QueueLen>=defaultLength)
+//	{
+//		if(ucCoinValidatorStatus==QUERY_COIN_VALIDATOR)
+//		{
+//			ucCoinValidatorStatus=ucCoinValidatorStatus;
+//		}
+//		if(CoinInBuffer[0]==COIN_FRAME_HEADER1)
+//		{
+//			AddDataToQueue(CHECK_COIN_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+//		}
+//		else if(CoinInBufferPoint.QueueLen>=defaultLength+1)
+//		{
+			AddDataToQueue(CHECK_COIN_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);                    
+//		}
+//	}	
 }
-void myUART_data_transmit(uint32_t uart_port, char *cmd) 
-{
-    uint16_t tx_str;
-    while(1)
-    {
-        tx_str = *cmd++;
-        if(tx_str == 0) break;
-        usart_data_transmit(uart_port, tx_str);
-        while(RESET == usart_flag_get(uart_port, USART_FLAG_TBE));
-    }
-}
+
