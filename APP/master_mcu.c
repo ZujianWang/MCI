@@ -31,6 +31,9 @@ void InitSoftWare()
 	ucPCLCommandStatus=PCL_COMMAND_UNKNOWN;
 	ucCoinResponseStatus=TRUE;
 	ucPulseOutType=PULSE_OUT_NA;
+	ucRelayOutputStatus=FALSE;
+	ucIsMultiPulseAdBlueMode=FALSE;
+
 	
 	//初始化任务
 	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
@@ -50,9 +53,15 @@ void InitSoftWare()
 	ucCurrentCoinIndex=0;
 	ucUnsendCardCount=0;
 	ucCoinOutChannel=0;
+	ucSendCoinCommandIndex=0;
+	ucMultiPulseDelay=0;
+	
+	ucMultiPulseIndex=0;
+	ucMultipulseCoinIndex=0;
 	
 	ui16PulseOutTimerIndex=0xFFFF;
 	ui16PulseOutTimerCount=PULSE_OUT_TIMER_COUNT;
+	
 }
 
 void master_mcu_main(struct  master_global_vars_t *p_glob)
@@ -60,6 +69,8 @@ void master_mcu_main(struct  master_global_vars_t *p_glob)
 	uint8_t head,tail;
 	uint8_t eventID;	
 	
+	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
+	TIMx_Init();
 	coin_uartx_init();
 	InitSoftWare();
 #ifdef DEBUG
@@ -80,10 +91,8 @@ void master_mcu_main(struct  master_global_vars_t *p_glob)
 #ifdef DEBUG
 			//打印当前事件ID
 //			printf("\r\neventID:%2d\r\n",eventID);
-
 			gpio_bit_write(GPIOE, GPIO_PIN_9,(1-gpio_output_bit_get(GPIOE, GPIO_PIN_9)));
-			TIM1_DelayMs(500);
-			AddDataToQueue(SEND_COIN_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+			TIM1_DelayMs(500);			
 #endif
 			continue;
 		}

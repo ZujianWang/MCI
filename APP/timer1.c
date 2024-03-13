@@ -23,12 +23,12 @@ void TIM1_Init(void)
     
     tim_struct.counterdirection = TIMER_COUNTER_UP;  // 向上计数
     tim_struct.prescaler = (120 - 1);  // 预分频：120MHz / 120 = 1MHz
-    tim_struct.period = (1000 - 1);  // 周期：10 / 1MHz = 0.01ms
+    tim_struct.period = (1000 - 1);  // 周期：1000 / 1MHz = 1ms
     
     timer_init(TIMER1, &tim_struct);
     
     nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
-    nvic_irq_enable(TIMER1_IRQn, 1, 1);
+    nvic_irq_enable(TIMER1_IRQn, 2, 1);
     
     timer_interrupt_flag_clear(TIMER1, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER1, TIMER_INT_UP);

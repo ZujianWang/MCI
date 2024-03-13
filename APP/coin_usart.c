@@ -30,7 +30,7 @@ void coin_uartx_init(void)
 	usart_enable(COIN_USART);
 	
 	usart_interrupt_enable(COIN_USART, USART_INT_RBNE);
-  nvic_irq_enable(UART4_IRQn,2,2);
+  nvic_irq_enable(UART4_IRQn,1,4);
 }
 
 
@@ -77,9 +77,6 @@ void UART4_IRQHandler(void){
 		}
 		AddDataToQueue(temp,(typQueuePoint *)&CoinInBufferPoint,(uint8_t *)&CoinInBuffer);
 	}
-//#ifdef DEBUG
-//	printf("DATA:%02d\r\n",temp);
-//#endif	
 	if(ucCoinValidatorStatus==QUERY_COIN_VALIDATOR)
 	{
 		defaultLength=sizeof(ucDefaultCoinBytes);
@@ -100,19 +97,6 @@ void UART4_IRQHandler(void){
 		defaultLength=sizeof(ucCoinChannelReply);
 	}
 	if(CoinInBufferPoint.QueueLen>=defaultLength)
-//	{
-//		if(ucCoinValidatorStatus==QUERY_COIN_VALIDATOR)
-//		{
-//			ucCoinValidatorStatus=ucCoinValidatorStatus;
-//		}
-//		if(CoinInBuffer[0]==COIN_FRAME_HEADER1)
-//		{
-//			AddDataToQueue(CHECK_COIN_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-//		}
-//		else if(CoinInBufferPoint.QueueLen>=defaultLength+1)
-//		{
-			AddDataToQueue(CHECK_COIN_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);                    
-//		}
-//	}	
+			AddDataToQueue(CHECK_COIN_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);   
 }
 

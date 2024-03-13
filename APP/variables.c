@@ -8,6 +8,10 @@ enum PulseOutType ucPulseOutType;
 enum NayaxLabel ucNayaxWaitLabel;
 enum TRUE_OR_FALSE ucCoinOutEnable;
 enum TRUE_OR_FALSE ucWaitNextPulse;
+enum TRUE_OR_FALSE ucRelayOutputStatus;
+enum TRUE_OR_FALSE ucIsMultiPulseAdBlueMode;
+enum TRUE_OR_FALSE ucCoinOutputStatus;
+
 
 uint8_t EventQueue[EVENT_QUEUE_LENGTH];//事件队列
 uint8_t CoinInBuffer[IN_BUFFER_LENGTH];//投币机接收缓存
@@ -29,11 +33,18 @@ uint8_t ucTotalCardCount;
 uint8_t ucCurrentCoinIndex;
 uint8_t ucUnsendCardCount;
 uint8_t ucCoinOutChannel;
+uint8_t ucSendCoinCommandIndex;
+
+
+uint8_t ucMultiChannelPulses[10][5];
+uint8_t ucMultiPulseIndex;
+uint8_t ucMultipulseCoinIndex;
 
 uint8_t ucNayaxAfterCoinDelay;
 uint8_t ucNayaxCoinInterval;
-uint8_t ui16PulseOutTimerCount;
-uint8_t ui16PulseOutTimerIndex;
+uint16_t ui16PulseOutTimerCount;
+uint16_t ui16PulseOutTimerIndex;
+uint8_t ucMultiPulseDelay;
 
 
 

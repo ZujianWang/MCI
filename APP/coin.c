@@ -262,7 +262,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 		{
 			if(ucPulseOutType==PULSE_OUT_COIN)
 			{
-				if (ucNayaxWaitLabel==NAYAX_WAIT_BEGIN)
+				if (ucNayaxWaitLabel>=TELEVEND_CMD_KEEP_ALIVE)
 				{
 					uint8_t coinValue=0;
 					//投币后，发送数据到Nayax设备
