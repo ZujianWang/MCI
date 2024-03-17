@@ -2,6 +2,7 @@
 
 void ProcessChannelOut()
 {
+	uint8_t i=0;
 	if (ui16PulseOutTimerIndex==0xFFFF)
 	{
 		return;
@@ -21,6 +22,8 @@ void ProcessChannelOut()
 					isNotFoundPulse=0;
 					//´ýÌí¼ÓÊä³öÂö³å
 					//COIN_CHANNEL  |=ucCoinTypePins[ucMultipulseCoinIndex+2];
+					COIN_CHANNEL[ucMultipulseCoinIndex+1]|=1;
+					coin_channel(COIN_CHANNEL);
 #ifdef DEBUG
 		printf("Multi p Start\r\n");
 #endif
@@ -38,11 +41,17 @@ void ProcessChannelOut()
 			{
 				//Çå¿ÕÍ¨µÀ
 				//COIN_CHANNEL  &=~ucCoinTypePins[0];
+				for(i=0;i<6;i++)
+				{
+					COIN_CHANNEL[i]=0;
+				}
+				coin_channel(COIN_CHANNEL);
+				
 				ucMultiPulseIndex=0;
 				ucMultipulseCoinIndex=0;
 				ucCoinOutEnable=FALSE;
 				ucWaitNextPulse=FALSE;
-				ui16PulseOutTimerIndex=0xFFFF;
+				ui16PulseOutTimerIndex=0xFFFF;                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
 				ucCoinOutChannel=0;
 #ifdef DEBUG
 		printf("m-pulse stop\r\n");
@@ -50,7 +59,7 @@ void ProcessChannelOut()
 				ucCoinOutputStatus = FALSE;
 //				if(DIP_ADBLUE_DOWN)
 //				{
-//					MemorySet((uchar *)&ucMultiChannelPulses,0,5*10);
+//					MemorySet((uchar *)&ucMultiChannelPulses,0,5*10); 
 //				}
 			}
 			else if (isNotFoundPulse==0)
@@ -60,8 +69,6 @@ void ProcessChannelOut()
 #ifdef DEBUG
 		printf("\r\nnext p\r\n");
 #endif		
-				
-				
 				ucMultiPulseIndex++;
 				do
 				{
@@ -99,7 +106,7 @@ void ProcessChannelOut()
 				else
 				{
 #ifdef DEBUG
-	printf("New P\r\n");
+				printf("New P\r\n");
 #endif
 				}
 			}
@@ -108,12 +115,19 @@ void ProcessChannelOut()
 		{
 			//´¦ÀíÂö³å
 			//COIN_CHANNEL  |=ucCoinTypePins[ucCoinOutChannel];
+			
+			COIN_CHANNEL[ucCoinOutChannel-1]|=1;
+			coin_channel(COIN_CHANNEL);
+			
 			ui16PulseOutTimerIndex++;
+#ifdef DEBUG
+		printf("Norm p Start\r\n");
+#endif
 		}
 		if(ucCoinOutChannel==1)
 		{
 			RELAY_CONTROL_ON;
-			//ä¿å­˜ç»§ç”µå™¨çŠ¶æ€
+			//±£´æ¼ÌµçÆ÷×´Ì¬
 			ucRelayOutputStatus=TRUE;
 		}
 	}
@@ -132,6 +146,12 @@ void ProcessChannelOut()
 				ucWaitNextPulse=TRUE;
 				//´¦ÀíÂö³å
 				//COIN_CHANNEL  &=~ucCoinTypePins[0];
+				for(i=0;i<6;i++)
+				{
+					COIN_CHANNEL[i]=0;
+				}
+				coin_channel(COIN_CHANNEL);
+				
 #ifdef DEBUG
 					printf("p end\r\n");
 #endif		
@@ -141,7 +161,13 @@ void ProcessChannelOut()
 				ui16PulseOutTimerIndex=0xFFFF;
 				ucWaitNextPulse=FALSE;
 				//Çå¿ÕÂö³å
-				//COIN_CHANNEL  &=~ucCoinTypePins[ucCoinOutChannel];
+ 				//COIN_CHANNEL  &=~ucCoinTypePins[ucCoinOutChannel];
+				
+				for(i=0;i<6;i++)
+				{
+					COIN_CHANNEL[i]=0;                                                                                                                                                                                                                                                                                                                                                                                                                               
+				}
+				coin_channel(COIN_CHANNEL);
 					
 				//Í¶±ÒÂö³åucCoinOutChannel±Ø¶¨´óÓÚ1
 				if (ucPulseOutType==PULSE_OUT_NA)
@@ -177,13 +203,13 @@ void TIM2_Init(void)//100ms
     
     timer_init(TIMER2, &tim_struct);
 
-    nvic_irq_enable(TIMER2_IRQn, 2, 3);
+    nvic_irq_enable(TIMER2_IRQn, 0, 1);
     
     timer_interrupt_flag_clear(TIMER2, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER2, TIMER_INT_UP);
     timer_enable(TIMER2);
 }
-void TIM3_Init(void)
+void TIM3_Init(void)//20ms
 {
     timer_parameter_struct tim_struct= {0};   
     rcu_periph_clock_enable(RCU_TIMER3);
@@ -194,7 +220,7 @@ void TIM3_Init(void)
     
     timer_init(TIMER3, &tim_struct);
     
-    nvic_irq_enable(TIMER3_IRQn, 2, 2);
+    nvic_irq_enable(TIMER3_IRQn, 0, 0);
     
     timer_interrupt_flag_clear(TIMER3, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER3, TIMER_INT_UP);
@@ -211,7 +237,7 @@ void TIM4_Init(void)//250ms
     
     timer_init(TIMER4, &tim_struct);
     
-    nvic_irq_enable(TIMER4_IRQn, 2, 4);
+    nvic_irq_enable(TIMER4_IRQn, 0, 2);
     
     timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER4, TIMER_INT_UP);

@@ -22,8 +22,7 @@ int main(void)
     SystemInit();
 	  
     master_mcu_main(&glob_instance.master_glob);
-//    DebugUARTInit(115200U);
-//    printf("hello!");
+
     while(1){
     }
 }

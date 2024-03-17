@@ -6,6 +6,8 @@
 #include "master_pin.h"
 #include "debug_usart.h"
 #include "libarary.h"
+#include "master_io.h"
+
 
 
 //Multi-pulse模式下依次输出脉冲的时间间隔1s*4

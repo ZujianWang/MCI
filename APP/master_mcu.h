@@ -10,6 +10,7 @@
 #include "debug_usart.h"
 #include "master_timer.h"
 #include "timer1.h"
+#include "master_io.h"
 
 #define DEBUG
 

@@ -1,6 +1,10 @@
 #include "variables.h"
 
-enum CoinValidatorStatus ucCoinValidatorStatus;
+uint8_t EventQueue[EVENT_QUEUE_LENGTH];//事件队列
+uint8_t CoinInBuffer[IN_BUFFER_LENGTH];//投币机接收缓存
+uint8_t CoinOutBuffer[OUT_BUFFER_LENGTH];//投币机发送缓存
+
+enum CoinValidatorStatus ucCoinValidatorStatus;//投币机状态
 enum PCLCommandStatus ucPCLCommandStatus;
 enum ControlCardReaderStatus ucControlCardReaderStatus;
 enum TRUE_OR_FALSE ucCoinResponseStatus;
@@ -12,10 +16,6 @@ enum TRUE_OR_FALSE ucRelayOutputStatus;
 enum TRUE_OR_FALSE ucIsMultiPulseAdBlueMode;
 enum TRUE_OR_FALSE ucCoinOutputStatus;
 
-
-uint8_t EventQueue[EVENT_QUEUE_LENGTH];//事件队列
-uint8_t CoinInBuffer[IN_BUFFER_LENGTH];//投币机接收缓存
-uint8_t CoinOutBuffer[OUT_BUFFER_LENGTH];//投币机发送缓存
 
 typQueuePoint EventQueuePoint;
 typQueuePoint CoinInBufferPoint;

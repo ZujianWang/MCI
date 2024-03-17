@@ -3,9 +3,12 @@
 
 #include "gd32f30x.h"
 
+//extern uint8_t default_coin_channel[6];
+extern uint8_t COIN_CHANNEL[6];
+
 void IO_Init(void);
 
-
+void coin_channel(uint8_t *dataBuffer);
 
 
 

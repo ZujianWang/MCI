@@ -2,6 +2,14 @@
 
 void (*Execute[32])(void);
 
+void Init_Fwdgt()
+{
+	rcu_osci_on(RCU_IRC40K);
+	fwdgt_write_enable();
+	fwdgt_config(0xFFFU,FWDGT_PSC_DIV8);//820ms重启
+	fwdgt_enable();
+}
+
 void InitSoftWare()
 {
 	//初始化投币机接收队列
@@ -69,16 +77,17 @@ void master_mcu_main(struct  master_global_vars_t *p_glob)
 	uint8_t head,tail;
 	uint8_t eventID;	
 	
+	Init_Fwdgt();
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
+	IO_Init();
 	TIMx_Init();
 	coin_uartx_init();
 	InitSoftWare();
 #ifdef DEBUG
 	debug_uartx_init();
 	TIM1_Init();
-	rcu_periph_clock_enable(RCU_GPIOE);
-	gpio_init(GPIOE, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_9);
-	gpio_bit_reset(GPIOE, GPIO_PIN_9);	
+	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
+	gpio_bit_reset(GPIOC, GPIO_PIN_0);	
 	printf("systemInit\r\n");
 #endif
 	for(;;)
@@ -91,7 +100,7 @@ void master_mcu_main(struct  master_global_vars_t *p_glob)
 #ifdef DEBUG
 			//打印当前事件ID
 //			printf("\r\neventID:%2d\r\n",eventID);
-			gpio_bit_write(GPIOE, GPIO_PIN_9,(1-gpio_output_bit_get(GPIOE, GPIO_PIN_9)));
+			gpio_bit_write(GPIOC, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_0)));
 			TIM1_DelayMs(500);			
 #endif
 			continue;
