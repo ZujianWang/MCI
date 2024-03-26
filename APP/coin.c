@@ -33,7 +33,7 @@ uint8_t FindCoinInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 			{
 				if (CheckCoinPackageValid((uint8_t *)&dataBuffer[i],bufferLength))
 				{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("QUERY_COIN_RETURN：");
 #endif
 					*ui16CurrentBufferHeadIndex=i;
@@ -42,7 +42,7 @@ uint8_t FindCoinInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 			}
 			else if(dataBuffer[i+1]==COIN_FRAME_HEADER2_COMMAND || dataBuffer[i+1]==COIN_FRAME_HEADER5_COMMAND)
 			{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("COMMAND_COIN_RETURN：");
 #endif
 				*ui16CurrentBufferHeadIndex=i;
@@ -57,7 +57,7 @@ uint8_t FindCoinInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 				{
 					if(dataBuffer[i+4]==0x00)
 					{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("PCL_COMMAND_DISABLED：");
 #endif
 						ucPCLCommandStatus=PCL_COMMAND_DISABLED;
@@ -67,7 +67,7 @@ uint8_t FindCoinInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 					}
 					else if(dataBuffer[i+4]==0xFF)
 					{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("PCL_COMMAND_ENABLED：");
 #endif
 						ucPCLCommandStatus=PCL_COMMAND_ENABLED;
@@ -78,7 +78,7 @@ uint8_t FindCoinInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 				}
 				else if(dataBuffer[i+1]==COIN_FRAME_HEADER2_COMMAND && dataBuffer[i+3]==0xE5)
 				{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("PCL_COMMAND_QUERY：");
 #endif
 					ucPCLCommandStatus=PCL_COMMAND_QUERY;
@@ -90,7 +90,7 @@ uint8_t FindCoinInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 	} 
 	while (i<bufferLength-1);
 	*ui16CurrentBufferHeadIndex=i+2;
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("UNKNOW_COIN_RETURN：");
 #endif
 	return UNKNOW_COIN_RETURN;
@@ -105,7 +105,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 	uint8_t currentCoinType;
 	
 	proccessStatus=COMMAND_COIN_RETURN;
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("PROCESS_DATA：");
 #endif
 	proccessStatus=FindCoinInBufferDataHead((uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex],ui16CurrentBufferHeadIndex,bufferLength,(uint16_t *)&ui16CurrentBufferHeadIndex);
@@ -132,7 +132,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 	else if(proccessStatus==COMMAND_PCL_RETURN)
 	{
 		ucQueryCoinNoResponseCount=0;
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 			printf("pcl return \r\n");
 #endif
 	}
@@ -150,15 +150,15 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 					//保存投币器数据到缓冲区
 					MemoryCopy((uint8_t *)&ucCoinDataBuffer,(uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex],sizeof(ucCoinDataBuffer));   
 			}	
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 			printf("FirstQuery:");
-			//myUART_data_transmit(DEBUG_USART,ucCoinDataBuffer);
+			//printf(ucCoinDataBuffer);
 			printf("\r\n");
 #endif			
 		}
 		if (!isFirstQueryAfterResert && ucCurrentCoinIndex==dataBuffer[ui16CurrentBufferHeadIndex+4] && ucUnsendCardCount==0)
 		{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 			printf("NotFirstQuery\r\n");
 #endif	
 			return TRUE;
@@ -167,12 +167,12 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 		{
 			uint8_t newCoinIndex=ucCurrentCoinIndex;
 			newCoinIndex+=ucTotalCardCount;
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 			printf("NotFirstQuery_Else:");
 #endif	
 			if(!isFirstQueryAfterResert)
 			{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 			printf("NotFirst:");
 #endif	
 				if (ucCurrentCoinIndex!=dataBuffer[ui16CurrentBufferHeadIndex+4])
@@ -211,7 +211,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 			ucCoinDataBuffer[15]=GenerateCoinPackageCheckSum((uint8_t *)&ucCoinDataBuffer[0],15);
 			if(isFirstQueryAfterResert)
 			{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 			printf("First:");
 #endif	
 				return TRUE;
@@ -220,7 +220,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 			//coinIndex待理解
 			printf("CoinIndex:\r\n");
 			printf("newCoinIndex:%2d\t",newCoinIndex);
-			printf("%2d%2d%2d%2d\r\n",ucCurrentCoinIndex,ucCoinDataBuffer[4],ucCoinDataBuffer[5],ucCoinDataBuffer[6]);			
+			printf("%02d%02d%02d%02d\r\n",ucCurrentCoinIndex,ucCoinDataBuffer[4],ucCoinDataBuffer[5],ucCoinDataBuffer[6]);			
 #endif	
 		}
 		ucCurrentCoinIndex=dataBuffer[ui16CurrentBufferHeadIndex+4];
@@ -278,21 +278,21 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 					//投币数据进入投币缓冲区保存
 					AddDataToQueue(coinValue, (typQueuePoint *)&ucCoinInBufferPoint,(uint8_t *)&ucCoinInBuffer);
 					//当前投入是唯一硬币且没有处理硬币，可以立即发送投币数据
-					if (ucCoinInBufferPoint.QueueLen==1 && ucNayaxAfterCoinDelay==0)
-					{
-						ucNayaxCoinInterval=NAYAX_COIN_INTERNAL;
-					}
-					else
-					{
-						if (NAYAX_COIN_INTERNAL>ucNayaxAfterCoinDelay+1)
-						{
-							ucNayaxCoinInterval=NAYAX_COIN_INTERNAL-ucNayaxAfterCoinDelay-1;
-						}
-						else
-						{
-							ucNayaxCoinInterval=0;
-						}
-					}
+//					if (ucCoinInBufferPoint.QueueLen==1 && ucNayaxAfterCoinDelay==0)
+//					{
+//						ucNayaxCoinInterval=NAYAX_COIN_INTERNAL;
+//					}
+//					else
+//					{
+//						if (NAYAX_COIN_INTERNAL>ucNayaxAfterCoinDelay+1)
+//						{
+//							ucNayaxCoinInterval=NAYAX_COIN_INTERNAL-ucNayaxAfterCoinDelay-1;
+//						}
+//						else
+//						{
+//							ucNayaxCoinInterval=0;
+//						}
+//					}
 				}
 				else
 				{
@@ -317,14 +317,13 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 		ui16CurrentBufferHeadIndex+=currentDataLength+3;
 		return proccessStatus;
 	}
-	else
-	{}	
+	else{}	
 	return proccessStatus;
 }
 
 void ProccessCoinUARTInBuffer()
 {
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("ProccessCoinUARTInBuffer：");	
 #endif
 	if (CoinInBufferPoint.QueueLen>=COIN_MIN_FRAME_LEN)
@@ -336,14 +335,14 @@ void ProccessCoinUARTInBuffer()
 		}
 		ClearQueue((typQueuePoint *)&CoinInBufferPoint);
 	}
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("END_PROCESS\r\n");
 #endif	
 }
 
 void ProccessCoinCommand()
 {
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("ProccessCoinCommand：");
 #endif
 	ClearQueue((typQueuePoint *)&CoinInBufferPoint);
@@ -364,16 +363,16 @@ void ProccessCoinCommand()
 	
 	if (ucCoinValidatorStatus==INITIALIZE_COIN_VALIDATOR)
 	{
-		if(ucQueryCoinNoResponseCount<=1 && ucPCLCommandStatus==PCL_COMMAND_UNKNOWN)
+		if(ucQueryCoinNoResponseCount<1 && ucPCLCommandStatus==PCL_COMMAND_UNKNOWN)
 		{			
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("EnableCoinChannel\r\n");
 #endif
 			coin_uart_send_data(ucEnableCoinChannel,sizeof(ucEnableCoinChannel));
 		}
 		else if(ucPCLCommandStatus==PCL_COMMAND_QUERY)
 		{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("PCL_COMMAND_ENABLED\r\n");
 #endif
 //			if(ucToSendPCLCardValue==true && ucMultiPulseCCTalkDelayIndex>=MULTI_PULSE_CCTALK_INTERVAL_COUNT)
@@ -399,7 +398,7 @@ void ProccessCoinCommand()
 	}
 	else if(ucCoinValidatorStatus==QUERY_COIN_VALIDATOR)
 	{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("PollingCredit\r\n");
 #endif
 //		if(ucToSendPCLCardValue==true && ucMultiPulseCCTalkDelayIndex>=MULTI_PULSE_CCTALK_INTERVAL_COUNT+2)
@@ -418,7 +417,7 @@ void ProccessCoinCommand()
 	}
 	else if(ucCoinValidatorStatus==DISABLE_COIN_VALIDATOR)
 	{
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("DisableCoinChannel\r\n");
 #endif	
 //		if(ucToSendPCLCardValue==true)
@@ -432,10 +431,10 @@ void ProccessCoinCommand()
 		//空
 	}
 	/*延时2ms*/
-	//TIM1_DelayMs(2);	
+//	TIM1_DelayMs(1);	
 		/*开启接收中断*/
 	usart_receive_config(COIN_USART, USART_RECEIVE_ENABLE);
-#ifdef DEBUG
+#ifdef COIN_DEBUG
 				printf("\r\n");
 #endif	
 }

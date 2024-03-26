@@ -6,7 +6,7 @@ void Init_Fwdgt()
 {
 	rcu_osci_on(RCU_IRC40K);
 	fwdgt_write_enable();
-	fwdgt_config(0xFFFU,FWDGT_PSC_DIV8);//820ms重启
+	fwdgt_config(0xFFFU,FWDGT_PSC_DIV16);//820*2ms重启
 	fwdgt_enable();
 }
 
@@ -18,10 +18,10 @@ void InitSoftWare()
 	CoinInBufferPoint.QueueLen=0;
 	CoinInBufferPoint.Len=IN_BUFFER_LENGTH;
 	//初始化投币机发送队列
-	CoinOutBufferPoint.Head=0;
-	CoinOutBufferPoint.Tail=0;
-	CoinOutBufferPoint.QueueLen=0;
-	CoinOutBufferPoint.Len=OUT_BUFFER_LENGTH;
+	PaytefInBufferPoint.Head=0;
+	PaytefInBufferPoint.Tail=0;
+	PaytefInBufferPoint.QueueLen=0;
+	PaytefInBufferPoint.Len=OUT_BUFFER_LENGTH;
 	//初始化投币机数据缓冲队列
 	ucCoinInBufferPoint.Head=0;
 	ucCoinInBufferPoint.Tail=0;
@@ -32,6 +32,18 @@ void InitSoftWare()
 	EventQueuePoint.Tail=0;
 	EventQueuePoint.QueueLen=0;
 	EventQueuePoint.Len=EVENT_QUEUE_LENGTH;
+	//读卡器命令队列初始化
+	PaytefCommandBufferPoint.Head=0;
+	PaytefCommandBufferPoint.Tail=0;
+	PaytefCommandBufferPoint.QueueLen=0;
+	PaytefCommandBufferPoint.Len=EVENT_QUEUE_LENGTH;
+	//读卡器接收队列初始化
+	PaytefInBufferPoint.Head=0;
+	PaytefInBufferPoint.Tail=0;
+	PaytefInBufferPoint.QueueLen=0;
+	PaytefInBufferPoint.Len=IN_BUFFER_LENGTH;
+	
+	
 	
 	//初始化枚举变量
 	ucCoinValidatorStatus=INITIALIZE_COIN_VALIDATOR;
@@ -46,7 +58,8 @@ void InitSoftWare()
 	//初始化任务
 	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
 	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
-//	Execute[SEND_COIN_COMMAND-1]=ProccessParameterUARTInBuffer;
+	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
+	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
 
 
 	//初始化变量
@@ -69,7 +82,8 @@ void InitSoftWare()
 	
 	ui16PulseOutTimerIndex=0xFFFF;
 	ui16PulseOutTimerCount=PULSE_OUT_TIMER_COUNT;
-	
+
+	ResetNayaxUnit();
 }
 
 void master_mcu_main(struct  master_global_vars_t *p_glob)
@@ -77,18 +91,21 @@ void master_mcu_main(struct  master_global_vars_t *p_glob)
 	uint8_t head,tail;
 	uint8_t eventID;	
 	
-	Init_Fwdgt();
+//	Init_Fwdgt();
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
-	IO_Init();
-	TIMx_Init();
-	coin_uartx_init();
-	InitSoftWare();
 #ifdef DEBUG
 	debug_uartx_init();
 	TIM1_Init();
+	printf("systemInit\r\n");
+#endif
+	Master_IO_Init();	
+	coin_uartx_init();
+	paytef_uartx_init();
+	InitSoftWare();
+	TIMx_Init();
+#ifdef DEBUG
 	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
 	gpio_bit_reset(GPIOC, GPIO_PIN_0);	
-	printf("systemInit\r\n");
 #endif
 	for(;;)
 	{					
@@ -99,9 +116,8 @@ void master_mcu_main(struct  master_global_vars_t *p_glob)
 			eventID=0;
 #ifdef DEBUG
 			//打印当前事件ID
-//			printf("\r\neventID:%2d\r\n",eventID);
 			gpio_bit_write(GPIOC, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_0)));
-			TIM1_DelayMs(500);			
+			TIM1_DelayMs(500);
 #endif
 			continue;
 		}

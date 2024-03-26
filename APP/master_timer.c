@@ -199,11 +199,11 @@ void TIM2_Init(void)//100ms
     
     tim_struct.counterdirection = TIMER_COUNTER_UP; 
     tim_struct.prescaler = (1200 - 1);  // 120MHz / 1200 = 100kHz
-    tim_struct.period = (10000 - 1);  // 10000 / 100khz = 100ms
+    tim_struct.period = (15000 - 1);  // 10000 / 100khz = 100ms ¸ÄÎª200ms
     
     timer_init(TIMER2, &tim_struct);
 
-    nvic_irq_enable(TIMER2_IRQn, 0, 1);
+    nvic_irq_enable(TIMER2_IRQn, 1, 1);
     
     timer_interrupt_flag_clear(TIMER2, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER2, TIMER_INT_UP);
@@ -220,7 +220,7 @@ void TIM3_Init(void)//20ms
     
     timer_init(TIMER3, &tim_struct);
     
-    nvic_irq_enable(TIMER3_IRQn, 0, 0);
+    nvic_irq_enable(TIMER3_IRQn, 1, 0);
     
     timer_interrupt_flag_clear(TIMER3, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER3, TIMER_INT_UP);
@@ -237,7 +237,7 @@ void TIM4_Init(void)//250ms
     
     timer_init(TIMER4, &tim_struct);
     
-    nvic_irq_enable(TIMER4_IRQn, 0, 2);
+    nvic_irq_enable(TIMER4_IRQn, 1, 2);
     
     timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER4, TIMER_INT_UP);
@@ -255,43 +255,43 @@ void TIMER2_IRQHandler(void)//100ms
 	{
 		timer_interrupt_flag_clear(TIMER2, TIMER_INT_FLAG_UP);
 		
-//		if (ucNayaxWaitLabel == TELEVEND_CMD_RESET)
-//			{
-//				if (ucNayaxCommandWaitIndex >= TELEVEND_RESET_DELAY)
-//				{
-//					AddDataToQueue(TELEVEND_CMD_RESET, (typQueuePoint*)&nayaxCommandQueuePoint, (uchar*)&ucNayaxCommandBuffer);
-//					AddDataToQueue(SEND_NAYAX_COMMAND, (typQueuePoint*)&highEventQueuePoint, (uchar*)&highEventQueue);
-//					ucNayaxCommandWaitIndex = 0;
-//				}
-//				else
-//				{
-//					ucNayaxCommandWaitIndex++;
-//				}					
-//			}
-//			else
-//			{
-//				//å‘é€Nayaxå‘½ä»¤
-//				if (ucNayaxCommandWaitIndex >= TELEVEND_CMD_DELAY && nayaxCommandQueuePoint.ui16QueueLen > 0)
-//				{
-//					//åœ¨å…¶å®ƒæ–¹æ³•ä¸­ï¼Œç›´æŽ¥ä¿®æ”¹ucNayaxCommandWaitIndexå€¼
-//					//ä¸å†è¿™é‡Œæ¸…0
-//					AddDataToQueue(SEND_NAYAX_COMMAND, (typQueuePoint*)&highEventQueuePoint, (uchar*)&highEventQueue);
-//				}
-//				else
-//				{
-//					ucNayaxCommandWaitIndex++;
-//				}
-//			}
-//			if (ui16StartToWaitPulse>0)
-//			{
-//				ui16StartToWaitPulse++;
-//			}
-//			if(ucNayaxWaitLabel>0)
-//			{
-//				AddDataToQueue(CHECK_TOUCHLESS_CARD_UART_BUFFER, (typQueuePoint *)&highEventQueuePoint,(uchar *)&highEventQueue);
-//			}		
+
+		if (ucNayaxWaitLabel == TELEVEND_CMD_RESET)
+		{
+			if (ucNayaxCommandWaitIndex >= TELEVEND_CMD_DELAY)
+			{	
+				AddDataToQueue(TELEVEND_CMD_RESET, (typQueuePoint*)&PaytefCommandBufferPoint, (uint8_t*)&PaytefCommandBuffer);
+				AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+				ucNayaxCommandWaitIndex = 0;
+			}
+			else
+			{
+				ucNayaxCommandWaitIndex++;
+			}					
+		}
+		else
+		{
+			//·¢ËÍpaytefÃüÁî
+			if (ucNayaxCommandWaitIndex >= TELEVEND_CMD_DELAY && PaytefCommandBufferPoint.QueueLen > 0)
+			{
+				//ÔÚÆäËûÍ¨ÐÅÖÐ£¬Ö±½ÓÐÞ¸ÄucNayaxCommandWaitIndexµÄÖµ
+				AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+			}
+			else
+			{
+				ucNayaxCommandWaitIndex++;
+			}
+		}
+		if (ui16StartToWaitPulse>0)
+		{
+			ui16StartToWaitPulse++;
+		}
+		if(ucNayaxWaitLabel>0)
+		{
+			AddDataToQueue(CHECK_PAYTEF_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+		}		
 		
-		
+		//Í¶±Ò»ú
 		if (ucSendCoinCommandIndex>=2)
 		{
 			AddDataToQueue(SEND_COIN_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
@@ -307,8 +307,7 @@ void TIMER3_IRQHandler(void)//20ms
 {
     if(SET == timer_interrupt_flag_get(TIMER3, TIMER_INT_FLAG_UP))
 		{
-        timer_interrupt_flag_clear(TIMER3, TIMER_INT_FLAG_UP);
-				
+       timer_interrupt_flag_clear(TIMER3, TIMER_INT_FLAG_UP);				
        if (ucCoinOutEnable)
 			{
 				ProcessChannelOut();

@@ -6,15 +6,15 @@
 */
 #include "gd32f30x.h"
 #include <stdio.h>
-
-#define DEBUG_USART 					USART1
-#define DEBUG_USART_RCC 			RCU_USART1
-#define	DEBUG_USART_TX_RCC		RCU_GPIOA//PA2:TX
-#define	DEBUG_USART_RX_RCC		RCU_GPIOA//PA3:RX
-#define	DEBUG_USART_TX_GPIO		GPIOA
-#define	DEBUG_USART_RX_GPIO		GPIOA
-#define	DEBUG_USART_TX_PIN		GPIO_PIN_2
-#define	DEBUG_USART_RX_PIN		GPIO_PIN_3
+//uart3  RX:PC11 TX:PC10
+#define DEBUG_USART 					UART3
+#define DEBUG_USART_RCC 			RCU_UART3
+#define	DEBUG_USART_TX_RCC		RCU_GPIOC
+#define	DEBUG_USART_RX_RCC		RCU_GPIOC
+#define	DEBUG_USART_TX_GPIO		GPIOC
+#define	DEBUG_USART_RX_GPIO		GPIOC
+#define	DEBUG_USART_TX_PIN		GPIO_PIN_10
+#define	DEBUG_USART_RX_PIN		GPIO_PIN_11
 
 void debug_uartx_init(void);
 int fputc(int ch, FILE *f);

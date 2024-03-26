@@ -9,9 +9,7 @@ void coin_uartx_init(void)
 {
 	/* 初始化时钟和对应的io口 */	//给投币机供电需要打开PB5,并设置为高电平
 	rcu_periph_clock_enable(COIN_USART_RCC);
-//	rcu_periph_clock_enable(COIN_USART_TX_RCC);
-//	rcu_periph_clock_enable(COIN_USART_RX_RCC);
-//	rcu_periph_clock_enable(COIN_POWER_RCC);
+
 	//PC12:TX  PD2:RX
 	gpio_init(COIN_USART_TX_GPIO, GPIO_MODE_AF_PP, GPIO_OSPEED_50MHZ, COIN_USART_TX_PIN);
 	gpio_init(COIN_USART_RX_GPIO, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, COIN_USART_RX_PIN);
@@ -30,7 +28,7 @@ void coin_uartx_init(void)
 	usart_enable(COIN_USART);
 	
 	usart_interrupt_enable(COIN_USART, USART_INT_RBNE);
-  nvic_irq_enable(UART4_IRQn,1,0);
+  nvic_irq_enable(UART4_IRQn,0,2);
 }
 
 
@@ -69,7 +67,7 @@ void UART4_IRQHandler(void){
 	{
 		usart_interrupt_flag_clear(UART4, USART_INT_FLAG_RBNE);
 		temp = usart_data_receive(UART4);
-		
+	//	printf("%2x ",temp);
 		/*		投币器处于什么状态时禁用*/
 		if(ucControlCardReaderStatus==COIN_VALIDATOR_STOP)
 		{

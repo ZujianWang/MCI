@@ -28,7 +28,7 @@ void TIM1_Init(void)
     timer_init(TIMER1, &tim_struct);
     
     nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
-    nvic_irq_enable(TIMER1_IRQn, 2, 1);
+    nvic_irq_enable(TIMER1_IRQn, 0, 0);
     
     timer_interrupt_flag_clear(TIMER1, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER1, TIMER_INT_UP);

@@ -4,9 +4,11 @@
 #define __MCI2_MASTER_MCU_H__
 
 #include <stdint.h>
+#include "variables.h"
 #include "coin.h"
 #include "coin_usart.h"
-#include "variables.h"
+#include "paytef.h"
+#include "paytef_usart.h"
 #include "debug_usart.h"
 #include "master_timer.h"
 #include "timer1.h"

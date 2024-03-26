@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 #define DEBUG
+//#define COIN_DEBUG
 
 #define IN_BUFFER_LENGTH 	1024	//接收缓存长度
 #define OUT_BUFFER_LENGTH 256		//发送缓存长度
@@ -14,8 +15,11 @@
 
 
 /*后面挪到Nayax.c*/
-#define NAYAX_COIN_INTERNAL				9
+//500ms,延时2s
+#define NAYAX_COIN_INTERNAL		2*2
 #define PULSE_OUT_TIMER_COUNT	6
+//在100ms定时器延时5*100=500ms
+#define TELEVEND_CMD_DELAY				5
 
 /****************/
 
@@ -30,7 +34,9 @@ enum EventId//事件ID
 {
 	SEND_COIN_COMMAND=1,
 	CHECK_COIN_UART_BUFFER=2,
-	EVENTID=3
+	SEND_PAYTEF_COMMAND,
+	CHECK_PAYTEF_UART_BUFFER,
+	EVENTID
 };
 enum CoinValidatorStatus//投币机状态
 {
@@ -77,94 +83,32 @@ enum PulseOutType
 };
 enum NayaxLabel
 {
-	TELEVEND_CMD_IDLE		=0x00,
-	TELEVEND_CMD_RESET		=0x01,
-	TELEVEND_CMD_KEEP_ALIVE	=0x02,
-	TELEVEND_CMD_INFO		=0x03,
+	TELEVEND_CMD_IDLE						=0x00,
+	TELEVEND_CMD_RESET					=0x01,
+	TELEVEND_CMD_KEEP_ALIVE			=0x02,
+	TELEVEND_CMD_INFO						=0x03,
 	TELEVEND_CMD_QUERY_MCI_PARA	=0x04,
 	TELEVEND_CMD_QUERY_PLC_PARA	=0x05,
-	TELEVEND_CMD_UPLOAD_MCI_PARA	=0x06,
-	TELEVEND_CMD_UPLOAD_PLC_PARA	=0x07,
-	TELEVEND_CMD_TIME		=0x08,
-	TELEVEND_CMD_ALARM		=0x09,
-	TELEVEND_CMD_ENABLE		=0x0A,
-	TELEVEND_CMD_DISABLE		=0x0B,
+	TELEVEND_CMD_UPLOAD_MCI_PARA=0x06,
+	TELEVEND_CMD_UPLOAD_PLC_PARA=0x07,
+	TELEVEND_CMD_TIME						=0x08,
+	TELEVEND_CMD_ALARM					=0x09,
+	TELEVEND_CMD_ENABLE					=0x0A,
+	TELEVEND_CMD_DISABLE				=0x0B,
 	TELEVEND_CMD_NORMAL_SESSION	=0x0C,
-	TELEVEND_CMD_AUTH_SESSION	=0x0D,
-	TELEVEND_CMD_SUMMARY		=0x0E,
-	TELEVEND_CMD_QUERY_CARD	=0x0F,
-	TELEVEND_CMD_START_TRANS	=0x10,
-	TELEVEND_CMD_QUERY_TRANS	=0x11,
-	TELEVEND_CMD_END_SESSION	=0x12,
-	TELEVEND_CMD_START_TCP	=0x13,
-	TELEVEND_CMD_CLOSE_TCP	=0x14,
+	TELEVEND_CMD_AUTH_SESSION		=0x0D,
+	TELEVEND_CMD_SUMMARY				=0x0E,
+	TELEVEND_CMD_QUERY_CARD			=0x0F,
+	TELEVEND_CMD_START_TRANS		=0x10,
+	TELEVEND_CMD_QUERY_TRANS		=0x11,
+	TELEVEND_CMD_END_SESSION		=0x12,
+	TELEVEND_CMD_START_TCP			=0x13,
+	TELEVEND_CMD_CLOSE_TCP			=0x14,
 	TELEVEND_CMD_SEND_TCP_DATA	=0x15,
 	TELEVEND_CMD_RECE_TCP_DATA	=0x16,
-	TELEVEND_CMD_QUERY_TCP	=0x17,
+	TELEVEND_CMD_QUERY_TCP			=0x17,
 	TELEVEND_CMD_QUERY_FIRMWARE	=0x18,
-	TELEVEND_CMD_COIN_TRANS	=0x19
-		
-//	//初始化
-//	NAYAX_IDLE						=0x00,
-//	
-//	NAYAX_WAIT_RESET			=0x01,
-//	NAYAX_SEND_INFO				=0x02,
-//	NAYAX_WAIT_CONFIG			=0x03,
-//	//等待交易维持心跳
-//	NAYAX_SEND_ALIVE			=0x04,
-//	NAYAX_WAIT_ALIVE_ACK	=0x05,
-//	//交易过程，结束后返回心跳命令，发生超时等异常，返回初始化
-//	NAYAX_SEND_ENABLE			=0x06,
-//	NAYAX_WAIT_ENABLE_ACK	=0x07,
-//	NAYAX_WAIT_BEGIN			=0x08,
-//	NAYAX_SEND_BEGIN_ACK	=0x09,
-//	NAYAX_SEND_REQUEST		=0x0A,
-//	NAYAX_WAIT_REQUEST_ACK=0x0B,
-//	NAYAX_WAIT_TRANS_DATA	=0x0C,
-//	NAYAX_SEND_TRANS_ACK	=0x0D,
-//	NAYAX_WAIT_APPROVE		=0x0E,
-//	NAYAX_SEND_APPROVE_ACK=0x0F,
-//	NAYAX_SEND_VEND_SUC		=0x10,
-//	NAYAX_WAIT_SUC_ACK		=0x11,
-//	NAYAX_SEND_COMPLETE		=0x12,
-//	NAYAX_WAIT_COMPLETE_ACK=0x13,
-//	NAYAX_WAIT_END				=0x14,
-//	NAYAX_SEND_END_ACK		=0x15,
-//	NAYAX_SEND_DISABLE		=0x16,
-//	NAYAX_WAIT_DISABLE_ACK=0x17,
-
-//	NAYAX_DENIED_REPSONSE	=0x18,
-//	NAYAX_SEND_DENIED_ACK	=0x19,
-//	NAYAX_SEND_GET_TIME		=0x1A,
-//	NAYAX_WAIT_TIME_ACK		=0x1B,
-//	NAYAX_SEND_MESSAGE		=0x1C,
-//	NAYAX_WAIT_MESSAGE_STATUS=0x1D,
-//	NAYAX_DOWNLOAD_SETTING=0x1E,
-//	//延时500ms
-//	NAYAX_WAIT_SOCKET_STATUS=0x1F,
-//	
-//	NAYAX_DOWNLOAD_FIRMWARE=0x20,
-//	NAYAX_SOCKET_STATUS_ACK=0x21,
-//	NAYAX_WAIT_SETTING_DATA=0x22,
-//	NAYAX_FTP_DATA_ACK		=0x23,
-//	NAYAX_CONNECT_TCP_SOCKET=0x24,
-//	//延时400*100
-//	NAYAX_WAIT_TCP_CONNECTION=0x25,
-//	NAYAX_TCP_CONNECTION_ACK=0x26,
-//	NAYAX_SEND_TCP_DATA			=0x27,
-//	//延时100*100
-//	NAYAX_WAIT_TCP_DATA			=0x28,
-//	NAYAX_TCP_DATA_ACK			=0x29,
-//	NAYAX_CLOSE_SOCKET			=0x2A,
-//	NAYAX_WAIT_CLOSE_SOCKET	=0x2B,
-//	NAYAX_CLOSE_SOCKET_ACK	=0x2C,
-//	NAYAX_SEND_ALERT				=0x2D,
-//	NAYAX_WAIT_ALERT_ACK		=0x2E,
-//	NAYAX_OPEN_FTP_SOCKET		=0x30,
-//	NAYAX_SEND_LAYOUT				=0x31,
-//	NAYAX_WAIT_LAYOUT_ACK		=0x32,
-//	NAYAX_SEND_COIN_REQUEST	=0x3A,
-//	NAYAX_WAIT_FLOW_PULSE		=0x3B
+	TELEVEND_CMD_COIN_TRANS			=0x19
 };
 typedef struct														
 {
@@ -207,30 +151,97 @@ typedef struct
 	uint16_t ui16CheckSum;			//=2	 
 }typNayaxConfig;
 
+enum ResponseFunctionCode
+{
+	TELEVEND_CODE_NA							=0x00,
+	TELEVEND_CODE_RESET						=0x01,
+	TELEVEND_CODE_KEEP_ALIVE			=0x02,
+	TELEVEND_CODE_INFO						=0x03,
+	TELEVEND_CODE_QUERY_MCI_PARA	=0x04,
+	TELEVEND_CODE_QUERY_PLC_PARA	=0x05,
+	TELEVEND_CODE_UPLOAD_MCI_PARA	=0x06,
+	TELEVEND_CODE_UPLOAD_PLC_PARA	=0x07,
+	TELEVEND_CODE_TIME						=0x08,
+	TELEVEND_CODE_ALARM						=0x09,
+	TELEVEND_CODE_ENABLE					=0x10,
+	TELEVEND_CODE_DISABLE					=0x11,
+	TELEVEND_CODE_BEGIN_SESSION		=0x12,
+	TELEVEND_CODE_SUMMARY					=0x13,
+	TELEVEND_CODE_QUERY_CARD			=0x14,
+	TELEVEND_CODE_START_TRANS			=0x15,
+	TELEVEND_CODE_QUERY_TRANS			=0x16,
+	TELEVEND_CODE_END_SESSION			=0x17,
+	TELEVEND_CODE_QUERY_FIRMWARE	=0x18,
+	TELEVEND_CODE_START_TCP				=0x31,
+	TELEVEND_CODE_CLOSE_TCP				=0x32,
+	TELEVEND_CODE_SEND_TCP_DATA		=0x33,
+	TELEVEND_CODE_RECE_TCP_DATA		=0x34,
+	TELEVEND_CODE_QUERY_TCP				=0x35
+};
+enum TransactionType
+{
+	TELEVEND_TRANS_IDLE,
+	TELEVEND_TRANS_CARD,
+	TELEVEND_TRANS_COIN,
+	TELEVEND_TRANS_SUM
+};
+typedef struct														
+{
+	uint16_t ui16ParameterIniFlag;							//=2	
+	uint16_t ui16NormalTouchlessCardValue;
+	uint16_t ui16AdBlueFlowDelayCount;
+	uint16_t ui16ContinuousOutPutDelayCount;
+	uint16_t ui16CurrentAdBluePulseFactor;
+	//默认脉冲数参数
+	uint16_t ui16DefaultPulse;
+	//脉冲价格
+	uint16_t ui16OnePulsePrice;
+	uint16_t ui16DefaultVolume;
+	uint16_t ui16CheckSum;									//=2	 
+}typRunConfig;
+enum typedefsession
+{
+	 TELEVEND_NO_VEND_RESULT	=0,
+	 TELEVEND_VEND_APPV				=1,
+	 TELEVEND_VEND_DENY				=2,
+	 TELEVEND_VEND_FAIL				=3,
+	 TELEVEND_VEND_OT					=4,
+	 TELEVEND_VEND_CANCEL			=5,
+	 TELEVEND_VEND_ERROR			=6
+};
+
 extern uint8_t EventQueue[EVENT_QUEUE_LENGTH];
 extern uint8_t CoinInBuffer[IN_BUFFER_LENGTH];//投币机接收缓存
 extern uint8_t CoinOutBuffer[OUT_BUFFER_LENGTH];//投币机发送缓存
-
+extern uint8_t PaytefInBuffer[IN_BUFFER_LENGTH];
+extern uint8_t PaytefOutBuffer[OUT_BUFFER_LENGTH];
+extern uint8_t PaytefCommandBuffer[EVENT_QUEUE_LENGTH];
 
 extern enum CoinValidatorStatus ucCoinValidatorStatus;
 extern enum PCLCommandStatus ucPCLCommandStatus;
 extern enum ControlCardReaderStatus ucControlCardReaderStatus;
 extern enum TRUE_OR_FALSE ucCoinResponseStatus;
 extern enum PulseOutType ucPulseOutType;
-extern enum NayaxLabel ucNayaxWaitLabel;//未初始化
+extern enum NayaxLabel ucNayaxWaitLabel;
 extern enum TRUE_OR_FALSE ucCoinOutEnable;//未初始化
 extern enum TRUE_OR_FALSE ucWaitNextPulse;//未初始化 
 extern enum TRUE_OR_FALSE ucRelayOutputStatus;
 extern enum TRUE_OR_FALSE ucIsMultiPulseAdBlueMode;
 extern enum TRUE_OR_FALSE ucCoinOutputStatus;
+extern enum ResponseFunctionCode ucResponseFunctionCode;
+extern enum TransactionType ucTransactionType;
+extern enum typedefsession ucSessionStatus;
 
 
 extern typQueuePoint CoinInBufferPoint;
-extern typQueuePoint CoinOutBufferPoint;
+extern typQueuePoint PaytefInBufferPoint;
 extern typQueuePoint EventQueuePoint;
 extern typQueuePoint ucCoinInBufferPoint;
+extern typQueuePoint PaytefCommandBufferPoint;
+extern typQueuePoint PaytefInBufferPoint;
 
 extern typNayaxConfig nayaxConfig;//未初始化
+extern typRunConfig runConfig;
 
 
 extern uint8_t ucCoinDataBuffer[16];
@@ -250,11 +261,22 @@ extern uint8_t ucMultiChannelPulses[10][5];
 extern uint8_t ucMultiPulseIndex;
 extern uint8_t ucMultipulseCoinIndex;
 
+extern uint8_t ucNayaxCommandWaitIndex;
 extern uint8_t ucNayaxAfterCoinDelay;//未初始化
 extern uint8_t ucNayaxCoinInterval;//未初始化
 extern uint16_t ui16PulseOutTimerCount;
 extern uint16_t ui16PulseOutTimerIndex;
 extern uint8_t ucMultiPulseDelay;
+extern uint8_t ucNayaxResponseBytesCount;
+extern uint16_t ui16TCROverTimeCount;
+extern uint16_t ui16TCROverTimeIndex;
+extern uint8_t ucBootAppVersion[4];
+extern uint8_t ucDebugBuffer[512];
+extern uint16_t ui16StartToWaitPulse;
+extern uint16_t ui16TouchlessCardValue;
+extern uint16_t ui16CurrentUpdatePackageID;
+extern uint16_t ui16CashValue;
+extern uint16_t ui32PreauthorizePulseCount;
 
 
 extern const uint8_t ucDefaultCoinBytes[16];
@@ -265,4 +287,22 @@ extern const uint8_t ucDefaultCoinChannelReply[5];
 
 extern const uint8_t ucNayaxCoinValues[];
 extern const uint8_t ucNayaxCoinSumValues[];
+
+extern const uint8_t ucDefaultACKBytes[9];
+extern const uint8_t ucDefaultCommandBytes[8];
+extern const uint8_t ucDefaultKeepAliveCommandBytes[9];
+extern const uint8_t ucDefaultMCIInfoBytes[44];
+extern const uint8_t ucDefaultBeginSessionCommandBytes[13]; 
+extern const uint8_t ucDefaultStartTransactionCommandBytes[13];
+extern const uint8_t ucDefaultCoinSummaryCommandBytes[24];
+extern const uint8_t ucDefaultTCPConnectionCommandBytes[28];
+extern const uint8_t ucDefaultEndSessionCommandBytes[9];
+extern const uint8_t ucDefaultQueryFirmwareCommandBytes[10];
+
+extern const uint16_t ui16DefaultNayaxOverTimeCount[];
+
+
+
+
+
 #endif /*__VARIABIES_H__ */

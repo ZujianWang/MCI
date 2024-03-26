@@ -1,5 +1,11 @@
 #include "libarary.h"
 
+static const uint16_t ui16CRC16Table[] = 
+{
+	0x0000, 0xcc01, 0xd801, 0x1400, 0xf001, 0x3c00, 0x2800, 0xe401, 
+	0xa001, 0x6c00, 0x7800, 0xb401, 0x5000, 0x9c01, 0x8801, 0x4400
+};
+
 void AddDataToQueue(uint8_t data,typQueuePoint *queuePoint,uint8_t *queue)
 {
 	*(queue+queuePoint->Tail)=data;
@@ -91,4 +97,42 @@ uint16_t CalculateCRCforCCITT(uint8_t * buf, uint16_t start_index, uint16_t len,
 uint8_t CheckCRCforCCITT(uint16_t crcValue,uint8_t *data,uint16_t startIndex,uint16_t length)
 {	
 	return (crcValue==CalculateCRCforCCITT(data,startIndex,length,SEED_CCITT));
+}
+
+uint16_t GenerateCRC16Value(const uint8_t *data,uint16_t ui16Length)
+{
+	uint16_t ui16Crc;
+	uint16_t i;
+	uint8_t ucChar;
+
+	if (data == 0) return (0);
+
+	ui16Crc = 0xFFFF;
+	for (i=0;i<ui16Length;i++)
+	{
+		ucChar = *data++;
+		ui16Crc = ui16CRC16Table[(ucChar ^ ui16Crc) & 15] ^ (ui16Crc >> 4);
+		ui16Crc = ui16CRC16Table[((ucChar >> 4) ^ ui16Crc) & 15] ^ (ui16Crc >> 4);
+	}
+	ui16Crc = ((ui16Crc >> 8) & 0x00FF) | ((ui16Crc << 8) & 0xFF00);
+	return ui16Crc;
+}
+uint16_t StringCopy(uint8_t* destination, uint8_t* source, uint16_t len)
+{
+	uint16_t actualLen = 0;
+	uint16_t i;
+	for (i = 0; i < len; i++)
+	{
+		uint8_t value = *(source + i);
+		if (value > 0)
+		{
+			*(destination + i) = *(source + i);
+			actualLen++;
+		}
+		else
+		{
+			break;
+		}
+	}
+	return actualLen;
 }
