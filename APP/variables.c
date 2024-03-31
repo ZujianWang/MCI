@@ -2,6 +2,9 @@
 
 uint8_t EventQueue[EVENT_QUEUE_LENGTH];				//事件队列
 uint8_t CoinInBuffer[IN_BUFFER_LENGTH];				//投币机接收缓存
+uint8_t PaytefInBuffer[IN_BUFFER_LENGTH];			//读卡器接收缓存
+uint8_t PaytefOutBuffer[OUT_BUFFER_LENGTH];		//读卡器发送缓存
+uint8_t PaytefCommandBuffer[EVENT_QUEUE_LENGTH];//读卡器命令缓冲
 
 enum CoinValidatorStatus ucCoinValidatorStatus;//投币机状态
 enum PulseOutType ucPulseOutType;
@@ -26,6 +29,17 @@ uint8_t ucRelayOutputStatus;
 uint16_t ui16PulseOutTimerCount;
 uint16_t ui16PulseOutTimerIndex;
 
-//uint8_t PaytefInBuffer[IN_BUFFER_LENGTH];			//读卡器接收缓存
-//uint8_t PaytefCommandBuffer[EVENT_QUEUE_LENGTH];//读卡器命令缓冲
+//读卡器相关变量
+enum PaytefStatus ucNayaxWaitLabel;
+enum PaytedEvent PaytefEventCode;
 
+
+typQueuePoint PaytefInBufferPoint;
+typQueuePoint PaytefCommandBufferPoint;
+
+uint8_t ucNayaxResponseBytesCount;
+uint8_t ucNayaxCommandWaitIndex;
+uint16_t ui16TCROverTimeCount;
+uint16_t ui16TCROverTimeIndex;
+
+const uint8_t ucDefaultCommandBytes[14] = {0xFA,0xFA,0x00,0x0A,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};

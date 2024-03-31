@@ -161,7 +161,6 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 		printf("Coin in channel pulse on \r\n");
 #endif				
 				ucCoinOutEnable=TRUE;
-				ucPulseOutType=PULSE_OUT_NA;
 				ui16PulseOutTimerIndex=0;
 				ui16PulseOutTimerCount=PULSE_OUT_TIMER_COUNT;
 			}

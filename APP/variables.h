@@ -14,7 +14,7 @@
 #define OUT_BUFFER_LENGTH 256			//发送缓存长度
 #define EVENT_QUEUE_LENGTH 16			//事件队列长度
 
-#define PULSE_OUT_TIMER_COUNT	6
+#define PULSE_OUT_TIMER_COUNT	6  //投币机脉冲延时时间
 
 typedef struct
 {
@@ -33,7 +33,6 @@ enum EventId
 	CHECK_PAYTEF_UART_BUFFER,
 	EVENTID
 };
-
 enum CoinValidatorStatus
 {
 	INITIALIZE_COIN_VALIDATOR=0,
@@ -48,9 +47,10 @@ enum PulseOutType
 	PULSE_OUT_COIN,
 	PULSE_OUT_CARD
 };
-
 extern uint8_t EventQueue[EVENT_QUEUE_LENGTH];				//事件队列
 extern uint8_t CoinInBuffer[IN_BUFFER_LENGTH];				//投币机接收缓存
+extern uint8_t PaytefInBuffer[IN_BUFFER_LENGTH];			//读卡器接收缓存
+extern uint8_t PaytefOutBuffer[OUT_BUFFER_LENGTH];		//读卡器发送缓存
 
 extern enum CoinValidatorStatus ucCoinValidatorStatus;//投币机状态
 extern enum PulseOutType ucPulseOutType;//脉冲类型
@@ -75,4 +75,41 @@ extern uint8_t ucRelayOutputStatus;
 extern uint16_t ui16PulseOutTimerCount;
 extern uint16_t ui16PulseOutTimerIndex;
 
+//读卡器
+//发送命令延时时间5*100ms
+#define TELEVEND_CMD_DELAY				5
+enum PaytefStatus
+{
+	TELEVEND_CMD_IDLE		=0x00,
+	TELEVEND_CMD_RESET	=0x01,
+	TELEVEND_CMD_INFO		=0x02,
+	TELEVEND_CMD_TIME		=0x03,
+	TELEVEND_CMD_ENABLE	=0x04,
+	TELEVEND_CMD_KEEP_ALIVE=0x05,
+	TELEVEND_CMD_EVENT_ACK
+};
+enum PaytedEvent
+{
+	Event_IDLE		=0x00,
+	Event_Botton	=0x01
+};
+
+
+
+
+extern uint8_t PaytefCommandBuffer[EVENT_QUEUE_LENGTH];
+
+extern enum PaytefStatus ucNayaxWaitLabel;
+extern enum PaytedEvent PaytefEventCode;
+
+extern typQueuePoint PaytefInBufferPoint;
+extern typQueuePoint PaytefCommandBufferPoint;
+
+extern uint8_t ucNayaxResponseBytesCount;
+extern uint8_t ucNayaxCommandWaitIndex;
+
+extern uint16_t ui16TCROverTimeCount;
+extern uint16_t ui16TCROverTimeIndex;
+
+extern const uint8_t ucDefaultCommandBytes[14];
 #endif /*__VARIABIES_H__ */

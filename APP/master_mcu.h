@@ -6,8 +6,7 @@
 #include <stdint.h>
 #include "variables.h"
 #include "coin.h"
-#include "coin_usart.h"
-
+#include "paytef.h"
 #include "master_io.h"
 #include "master_timer.h"
 

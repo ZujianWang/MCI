@@ -3,22 +3,17 @@
 void ProcessChannelOut()
 {
 	uint8_t i=0;
-	if (ui16PulseOutTimerIndex==0xFFFF)
+	if(ucPulseOutType==PULSE_OUT_COIN)//处理投币脉冲
 	{
-		return;
-	}
-	if (ui16PulseOutTimerIndex==0)
-	{
-		//处理脉冲	
-		COIN_CHANNEL[ucCoinOutChannel-1]|=1;
-		coin_channel(COIN_CHANNEL);		
-		ui16PulseOutTimerIndex++;
+		if(ui16PulseOutTimerIndex==0)
+		{
+			COIN_CHANNEL[ucCoinOutChannel-1]|=1;
+			coin_channel(COIN_CHANNEL);		
+			ui16PulseOutTimerIndex++;
 #ifdef DEBUG
-		printf("Norm p Start\r\n");
+		printf("oin p Start\r\n");
 #endif
-	}
-	else
-	{
+		}
 		if (ui16PulseOutTimerIndex<ui16PulseOutTimerCount)
 		{
 			ui16PulseOutTimerIndex++;
@@ -27,20 +22,50 @@ void ProcessChannelOut()
 		{
 			ucCoinOutEnable=FALSE;
 			ui16PulseOutTimerIndex=0xFFFF;
-			//ucWaitNextPulse=FALSE;
 			//清空脉冲
 			for(i=0;i<6;i++)
 			{
 				COIN_CHANNEL[i]=0;                                                                                                                                                                                                                                                                                                                                                                                                                               
 			}
 			coin_channel(COIN_CHANNEL);
-			if (ucPulseOutType==PULSE_OUT_NA)
-			{
-#ifdef DEBUG
-		printf("Norm p end \r\n");
-#endif
-			}
+			ucPulseOutType=PULSE_OUT_NA;
 			ucCoinOutChannel=0;
+#ifdef DEBUG
+		printf("Coin p end \r\n");
+#endif		
+		}
+		
+	}
+	else if(ucPulseOutType==PULSE_OUT_CARD)//处理卡脉冲
+	{
+		if(ui16PulseOutTimerIndex==0)
+		{
+			COIN_CHANNEL[ucCoinOutChannel-1]|=1;
+			coin_channel(COIN_CHANNEL);	
+			ui16PulseOutTimerIndex++;
+#ifdef DEBUG
+		printf("Card p start \r\n");
+#endif
+		}
+		if(ui16PulseOutTimerIndex<ui16PulseOutTimerCount)
+		{
+			ui16PulseOutTimerIndex++;
+		}
+		else
+		{
+			ui16PulseOutTimerIndex=0xFFFF;
+			ucCoinOutEnable=FALSE;
+			//清空脉冲
+			for(i=0;i<6;i++)
+			{
+				COIN_CHANNEL[i]=0;                                                                                                                                                                                                                                                                                                                                                                                                                               
+			}
+			coin_channel(COIN_CHANNEL);			
+			ucPulseOutType=PULSE_OUT_NA;
+			ucCoinOutChannel=0;
+#ifdef DEBUG
+		printf("Card p end \r\n");
+#endif			
 		}
 	}
 }
@@ -69,7 +94,7 @@ void TIM3_Init(void)//15ms
     
     tim_struct.counterdirection = TIMER_COUNTER_UP;  // 
     tim_struct.prescaler = (1200 - 1);  // 120MHz / 1200 = 100kHz
-    tim_struct.period = (1500 - 1);  //  1500 / 100khz  =15ms
+    tim_struct.period = (1562 - 1);  //  1562 / 100khz  =15.62ms
     
     timer_init(TIMER3, &tim_struct);
     
@@ -108,6 +133,38 @@ void TIMER2_IRQHandler(void)//100ms
 	{
 		timer_interrupt_flag_clear(TIMER2, TIMER_INT_FLAG_UP);
 	}
+	
+	if (ucNayaxWaitLabel == TELEVEND_CMD_RESET)
+	{
+		if (ucNayaxCommandWaitIndex >= TELEVEND_CMD_DELAY)
+		{	
+			AddDataToQueue(TELEVEND_CMD_RESET, (typQueuePoint*)&PaytefCommandBufferPoint, (uint8_t*)&PaytefCommandBuffer);
+			AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+			ucNayaxCommandWaitIndex = 0;
+		}
+		else
+		{
+			ucNayaxCommandWaitIndex++;
+		}					
+	}
+	else
+	{
+		//发送paytef命令
+		if (ucNayaxCommandWaitIndex >= TELEVEND_CMD_DELAY && PaytefCommandBufferPoint.QueueLen > 0)
+		{
+			//在其他通信中，直接修改ucNayaxCommandWaitIndex的值
+			AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+		}
+		else
+		{
+			ucNayaxCommandWaitIndex++;
+		}
+	}
+	if(ucNayaxWaitLabel>0)
+	{
+		AddDataToQueue(CHECK_PAYTEF_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+	}		
+	
 	//投币机
 	if (ucSendCoinCommandIndex>=2)
 	{

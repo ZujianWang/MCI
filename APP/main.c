@@ -8,7 +8,8 @@
 
 int main(void)
 {
-    SystemInit();	  
-    master_mcu_main();
-    while(1){ }
+	SystemInit();	  
+	master_mcu_main();
+	while(1)
+	{ }
 }

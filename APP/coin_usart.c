@@ -27,7 +27,7 @@ void coin_uartx_init(void)
 	usart_enable(COIN_USART);
 	
 	usart_interrupt_enable(COIN_USART, USART_INT_RBNE);
-  nvic_irq_enable(UART4_IRQn,1,1);
+  nvic_irq_enable(UART4_IRQn,0,2);
 }
 
 
