@@ -392,6 +392,11 @@
               <FilePath>.\APP\master_mcu.c</FilePath>
             </File>
             <File>
+              <FileName>master_timer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\master_timer.c</FilePath>
+            </File>
+            <File>
               <FileName>coin.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\coin.c</FilePath>
@@ -400,26 +405,6 @@
               <FileName>coin_usart.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\coin_usart.c</FilePath>
-            </File>
-            <File>
-              <FileName>paytef.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\paytef.c</FilePath>
-            </File>
-            <File>
-              <FileName>paytef_usart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\paytef_usart.c</FilePath>
-            </File>
-            <File>
-              <FileName>master_timer.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\master_timer.c</FilePath>
-            </File>
-            <File>
-              <FileName>master_io.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\master_io.c</FilePath>
             </File>
             <File>
               <FileName>libarary.c</FileName>
@@ -440,6 +425,11 @@
               <FileName>timer1.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\timer1.c</FilePath>
+            </File>
+            <File>
+              <FileName>master_io.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\master_io.c</FilePath>
             </File>
           </Files>
         </Group>

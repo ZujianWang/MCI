@@ -6,23 +6,9 @@
 #include <stdio.h>
 //#include "printf.h"
 
-union global_vars_t {
-    struct master_global_vars_t  master_glob;
-    struct aux_global_vars_t     aux_glob;
-};
-
-static union global_vars_t glob_instance;
-
 int main(void)
 {
-//    if (platform_is_master_mcu())
-//        return master_mcu_main(&glob_instance.master_glob);
-//    else
-//        return aux_mcu_main(&glob_instance.aux_glob);
-    SystemInit();
-	  
-    master_mcu_main(&glob_instance.master_glob);
-
-    while(1){
-    }
+    SystemInit();	  
+    master_mcu_main();
+    while(1){ }
 }

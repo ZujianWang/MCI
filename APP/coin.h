@@ -3,9 +3,15 @@
 
 #include <stdint.h>
 #include "variables.h"
-#include "coin_usart.h"
+#include "libarary.h"
 #include "debug_usart.h"
+#include "coin_usart.h"
 #include "timer1.h"
+
+#define UNKNOW_COIN_RETURN			0
+#define COMMAND_COIN_RETURN			1
+#define QUERY_COIN_RETURN				2
+
 
 #define COIN_MIN_FRAME_LEN					5
 
@@ -38,10 +44,7 @@
 
 
 
-uint8_t GenerateCoinPackageCheckSum(uint8_t *dataBuffer,uint8_t bufferLength);
-uint8_t CheckCoinPackageValid(uint8_t *dataBuffer,uint8_t bufferLength);
-uint8_t FindCoinInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t bufferLength, uint16_t *ui16CurrentBufferHeadIndex);
-
 void ProccessCoinUARTInBuffer();
 void ProccessCoinCommand();
+
 #endif /*__MCI2_COIN_H__ */

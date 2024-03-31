@@ -24,7 +24,7 @@ void debug_uartx_init(void)
 	usart_enable(DEBUG_USART);
 	
 //	usart_interrupt_enable(DEBUG_USART, USART_INT_RBNE);
-  nvic_irq_enable(USART1_IRQn,2,2);
+//  nvic_irq_enable(USART1_IRQn,2,3);
 }
 
 int fputc(int ch, FILE *f)
