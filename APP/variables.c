@@ -39,7 +39,10 @@ typQueuePoint PaytefCommandBufferPoint;
 
 uint8_t ucNayaxResponseBytesCount;
 uint8_t ucNayaxCommandWaitIndex;
+uint8_t ui16PaytefCommunicationID;
+uint8_t ucBottonID;
 uint16_t ui16TCROverTimeCount;
 uint16_t ui16TCROverTimeIndex;
+
 
 const uint8_t ucDefaultCommandBytes[14] = {0xFA,0xFA,0x00,0x0A,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};

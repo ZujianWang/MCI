@@ -17,13 +17,6 @@
 #define Version_2_Value         0x00
 #define Version_3_Value         0x01
 
-#define Version_1_High				(Version_1_Value>>4)+0x30
-#define Version_1_Low					(Version_1_Value &0x0F)+0x30
-#define Version_2_High				(Version_2_Value>>4)+0x30
-#define Version_2_Low					(Version_2_Value &0x0F)+0x30
-#define Version_3_High				(Version_3_Value>>4)+0x30
-#define Version_3_Low					(Version_3_Value &0x0F)+0x30
-
 #define TELEVEND_HEADER								0xFA
 
 extern const uint16_t ui16DefaultNayaxOverTimeCount[];

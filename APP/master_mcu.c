@@ -56,6 +56,8 @@ void InitSoftWare()
 	PaytefCommandBufferPoint.QueueLen=0;
 	PaytefCommandBufferPoint.Len=EVENT_QUEUE_LENGTH;
 	
+	ui16PaytefCommunicationID=0;
+	ucBottonID=0;
 	//初始化任务
 	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
 	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
@@ -93,9 +95,6 @@ void master_mcu_main()
 		tail=EventQueuePoint.Tail;
 		if(head==tail)//若没有事件发生，则重新查询
 		{
-//#ifdef DEBUG
-//			gpio_bit_write(GPIOC, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_0)));
-//#endif
 			eventID=0;
 			continue;
 		}
@@ -110,6 +109,9 @@ void master_mcu_main()
 				if(Execute[eventID]!=0)
 				{
 					(Execute[eventID])();
+#ifdef DEBUG
+			gpio_bit_write(GPIOC, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_0)));
+#endif
 					//喂狗操作//
 					//fwdgt_counter_reload();
 				}

@@ -11,10 +11,10 @@ void ProcessChannelOut()
 			coin_channel(COIN_CHANNEL);		
 			ui16PulseOutTimerIndex++;
 #ifdef DEBUG
-		printf("oin p Start\r\n");
+		printf("coin p Start\r\n");
 #endif
 		}
-		if (ui16PulseOutTimerIndex<ui16PulseOutTimerCount)
+		if (ui16PulseOutTimerIndex<=ui16PulseOutTimerCount)
 		{
 			ui16PulseOutTimerIndex++;
 		}
@@ -47,7 +47,7 @@ void ProcessChannelOut()
 		printf("Card p start \r\n");
 #endif
 		}
-		if(ui16PulseOutTimerIndex<ui16PulseOutTimerCount)
+		if(ui16PulseOutTimerIndex<=ui16PulseOutTimerCount)
 		{
 			ui16PulseOutTimerIndex++;
 		}
@@ -133,7 +133,6 @@ void TIMER2_IRQHandler(void)//100ms
 	{
 		timer_interrupt_flag_clear(TIMER2, TIMER_INT_FLAG_UP);
 	}
-	
 	if (ucNayaxWaitLabel == TELEVEND_CMD_RESET)
 	{
 		if (ucNayaxCommandWaitIndex >= TELEVEND_CMD_DELAY)
@@ -192,7 +191,6 @@ void TIMER4_IRQHandler(void)//250ms
 {
     if(SET == timer_interrupt_flag_get(TIMER4, TIMER_INT_FLAG_UP))
 		{
-        timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);			
-        
-    }
+        timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);        
+    }		
 }

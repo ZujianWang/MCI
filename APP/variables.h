@@ -5,6 +5,7 @@
 
 #define DEBUG
 //#define COIN_DEBUG
+#define PAYTEF_DEBUG
 
 #define FALSE 0
 #define TRUE 1
@@ -107,9 +108,11 @@ extern typQueuePoint PaytefCommandBufferPoint;
 
 extern uint8_t ucNayaxResponseBytesCount;
 extern uint8_t ucNayaxCommandWaitIndex;
-
+extern uint8_t ui16PaytefCommunicationID;
+extern uint8_t ucBottonID;
 extern uint16_t ui16TCROverTimeCount;
 extern uint16_t ui16TCROverTimeIndex;
+
 
 extern const uint8_t ucDefaultCommandBytes[14];
 #endif /*__VARIABIES_H__ */

@@ -1,6 +1,6 @@
 #include "paytef.h"
 
-const uint8_t ucVersionString[]={Version_1_High,Version_1_Low,Version_2_High,Version_2_Low,Version_3_High,Version_3_Low};
+const uint8_t ucVersionString[]={Version_1_Value,Version_2_Value,Version_3_Value};
 const uint16_t ui16DefaultNayaxOverTimeCount[] = {5,6,40,40,5,5,5,};
 
 uint16_t GenerateMCICommand(uint8_t commandCode)
@@ -22,6 +22,7 @@ uint16_t GenerateMCIEventCommand(uint8_t commandCode,uint8_t eventCode)
 	MemoryCopy((uint8_t*)&PaytefOutBuffer[0], (uint8_t*)&ucDefaultCommandBytes[0], sizeof(ucDefaultCommandBytes));
 	PaytefOutBuffer[TELEVEND_COMMAND_INDEX]= commandCode;
 	PaytefOutBuffer[TELEVEND_DATA_INDEX]= eventCode;
+	PaytefOutBuffer[TELEVEND_DATA_INDEX+2]= ui16PaytefCommunicationID;
 	return sizeof(ucDefaultCommandBytes);
 }
 void SendPaytefCommand()
@@ -37,55 +38,66 @@ void SendPaytefCommand()
 			uint16_t bufferLength = 0;
 			if (command == TELEVEND_CMD_RESET)
 			{
+				gpio_bit_reset(GPIOC, GPIO_PIN_2);
 				bufferLength = GenerateMCICommand(TELEVEND_CMD_RESET);
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 		printf("Send Reset command, wait ACK\r\n");
 #endif
 			}
 			else if(command== TELEVEND_CMD_INFO)
 			{
+				gpio_bit_set(GPIOC, GPIO_PIN_2);
 				bufferLength=GenerateMCIInfoCommand(TELEVEND_CMD_INFO);
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 				printf("Send MCI info, wait ACK\r\n");
 #endif
 			}
 			else if (command == TELEVEND_CMD_TIME)
 			{
 				bufferLength = GenerateMCICommand(TELEVEND_CMD_TIME);
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 		printf("Send Time Command, wait ACK\r\n");
 #endif
 			}
 			else if (command == TELEVEND_CMD_ENABLE)
 			{
 				bufferLength = GenerateMCICommand(TELEVEND_CMD_ENABLE);
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 		printf("Send Enable Command, wait ACK\r\n");
 #endif
 			}
 			else if (command == TELEVEND_CMD_KEEP_ALIVE)
 			{
 				bufferLength = GenerateMCICommand(TELEVEND_CMD_KEEP_ALIVE);
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 		printf("Keep Alive, wait ACK\r\n");
 #endif
 			}
 			else if (command == TELEVEND_CMD_EVENT_ACK)
 			{			
 				bufferLength = GenerateMCIEventCommand(TELEVEND_CMD_EVENT_ACK,PaytefEventCode);
-				PaytefEventCode = Event_IDLE;
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 		printf("Send Event Return, wait ACK\r\n");
 #endif
 			}
 			if(bufferLength>0)
 			{
+				uint8_t j;
 				ucNayaxWaitLabel = command;
 				ui16TCROverTimeCount = ui16DefaultNayaxOverTimeCount[ucNayaxWaitLabel];
 				ui16TCROverTimeIndex = 0;
 				crcData = GenerateCRC16Value((uint8_t*)&PaytefOutBuffer[0], bufferLength - 2);
 				PaytefOutBuffer[bufferLength - 2] = (uint8_t)(crcData >> 8);
 				PaytefOutBuffer[bufferLength - 1] = crcData;
+#ifdef PAYTEF_DEBUG
+		printf("TX:%d\t",bufferLength);
+		for(j=0;j<bufferLength;j++)
+		{
+			uint8_t dataValue=PaytefOutBuffer[j];
+			printf("%02x ",dataValue);
+		}
+		printf("\r\n");
+#endif				
 				paytef_uart_send_data((uint8_t *)&PaytefOutBuffer,bufferLength);
 			}
 		}
@@ -132,7 +144,7 @@ uint16_t FindNayaxInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint
 			}
 			else
 			{
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 		printf("check crc error\r\n");
 #endif				
 				return 0;
@@ -155,7 +167,7 @@ void ResetNayaxUnit()
 	PaytefEventCode=Event_IDLE;
 	if(ucNayaxWaitLabel!= TELEVEND_CMD_RESET)
 	{
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 		printf("Start to send Reset Command\r\n");
 #endif
 	}	
@@ -247,28 +259,29 @@ void SetMciTime(uint8_t* televendTime)
 	timeData[7] = televendTime[5];//秒
 //UpdatePcbRTC((uchar*)&timeData[0]);	
 	
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 	printf("Time：%04d/%02d/%02d.%02d:%02d:%02d\r\n",year,timeData[2],timeData[3],timeData[5],timeData[6],timeData[7]);
 #endif	
 	
 }
 uint8_t ProcessEventCode(uint16_t startIndex,uint16_t currentDataLength)
 {
-	uint8_t ucCommand;
-#ifdef DEBUG
-	printf("PaytefEventCode:%02d\r\n",PaytefEventCode);
+	uint8_t ucCommand=0;
+#ifdef PAYTEF_DEBUG
+	printf("PaytefEventCode:%02x\r\n",PaytefEventCode);
 #endif
 	if(PaytefEventCode == Event_Botton)
 	{
 		ucCommand=TELEVEND_CMD_EVENT_ACK;
-		ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;				
+		ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;	
+		ucBottonID=PaytefInBuffer[startIndex+1];
 		//处理脉冲
 		ucCoinOutChannel=1;		
 		ucCoinOutEnable=TRUE;
 		ucPulseOutType=PULSE_OUT_CARD;
 		ui16PulseOutTimerIndex=0;
-#ifdef DEBUG
-	printf("Find botton event code\r\n");
+#ifdef PAYTEF_DEBUG
+	printf("Find botton code：%02x\r\n",ucBottonID);
 	printf("Card channel pulse on \r\n");
 #endif		
 	}
@@ -276,7 +289,7 @@ uint8_t ProcessEventCode(uint16_t startIndex,uint16_t currentDataLength)
 	{
 		ucCommand=TELEVEND_CMD_KEEP_ALIVE;
 		ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;				
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 	printf("Find undefined event code!\r\n");
 #endif		
 	}
@@ -295,9 +308,9 @@ void ProccessPaytefUARTInBuffer()
 	
 	if(PaytefInBufferPoint.QueueLen>=ucNayaxResponseBytesCount)
 	{
-#ifdef DEBUG
-		printf("RX:%d\r\n",PaytefInBufferPoint.QueueLen);
-		for(i=0;i<Length;i++)
+#ifdef PAYTEF_DEBUG
+		printf("RX:%d\t",PaytefInBufferPoint.QueueLen);
+		for(i=0;i<PaytefInBufferPoint.QueueLen;i++)
 		{
 			uint8_t dataValue=PaytefInBuffer[i];
 			printf("%02x ",dataValue);
@@ -309,8 +322,8 @@ void ProccessPaytefUARTInBuffer()
 		{
 			ucCommandCode=PaytefInBuffer[ui16CurrentBufferHeadIndex+ TELEVEND_COMMAND_INDEX];
 			ucResponseCode = PaytefInBuffer[ui16CurrentBufferHeadIndex + TELEVEND_COMMAND_INDEX+1];
-#ifdef DEBUG
-		printf("Reply Command Code:%d\r\n",ucCommandCode);
+#ifdef PAYTEF_DEBUG
+		printf("Command Code:%d\r\n",ucCommandCode);
 		printf("Reply ACK Code:%d\r\n",ucResponseCode);
 #endif	
 			proccessStatus = (ucCommandCode==ucResponseCode);
@@ -320,72 +333,117 @@ void ProccessPaytefUARTInBuffer()
 	{
 		if (ucNayaxWaitLabel== TELEVEND_CMD_RESET)
 		{
+			if(ucCommandCode == TELEVEND_CMD_RESET)
+			{
 //			ResetCoinBuffer(TRUE);
 				ucCommand= TELEVEND_CMD_INFO;
 				ucNayaxWaitLabel= TELEVEND_CMD_IDLE;
 				//立即发送
 				ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 			printf("Find Reset ACK\r\n");
-#endif		
+#endif	
+			}			
 		}
 		else if (ucNayaxWaitLabel== TELEVEND_CMD_INFO)
 		{
+			if(ucCommandCode == TELEVEND_CMD_INFO)
+			{
 				ucNayaxCommandWaitIndex= TELEVEND_CMD_DELAY;
 				ucCommand= TELEVEND_CMD_TIME;
 				ucNayaxWaitLabel= TELEVEND_CMD_IDLE;
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 			printf("Find Info ACK\r\n");
 #endif
+			}
 		}
 		else if (ucNayaxWaitLabel== TELEVEND_CMD_TIME)
 		{
+			if(ucCommandCode == TELEVEND_CMD_TIME)
+			{
 				ucNayaxCommandWaitIndex= TELEVEND_CMD_DELAY;
 				ucCommand= TELEVEND_CMD_ENABLE;
 				ucNayaxWaitLabel= TELEVEND_CMD_IDLE;
 				//设置时间:
 				SetMciTime((uint8_t *)&PaytefInBuffer[ui16CurrentBufferHeadIndex+ TELEVEND_DATA_INDEX]);
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 			printf("Find Time Data\r\n");
 #endif
+			}
 		}
 		else if (ucNayaxWaitLabel == TELEVEND_CMD_ENABLE)
 		{
+			if(ucCommandCode == TELEVEND_CMD_ENABLE)
+			{
 				ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;
 				ucCommand = TELEVEND_CMD_KEEP_ALIVE;
 				ucNayaxWaitLabel = TELEVEND_CMD_IDLE;
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 				printf("Find Enable ACK\r\n");
 #endif
+			}
 		}
 		else if (ucNayaxWaitLabel == TELEVEND_CMD_KEEP_ALIVE)
 		{
-			PaytefEventCode = PaytefInBuffer[ui16CurrentBufferHeadIndex + TELEVEND_DATA_INDEX];
-			//无事件应答
-			if (PaytefEventCode == Event_IDLE)
+			if(ucCommandCode == TELEVEND_CMD_KEEP_ALIVE)
 			{
-				ucCommand=TELEVEND_CMD_KEEP_ALIVE;
-				//重复发送KEEP_ALIVE命令--等待命令
-				ucNayaxCommandWaitIndex = 0;				
-				ucNayaxWaitLabel = TELEVEND_CMD_IDLE;
-#ifdef DEBUG
-			printf("Find Keep Alive ACK\r\n");
+				uint8_t CurrentCommunicationID=0;
+				PaytefEventCode = PaytefInBuffer[ui16CurrentBufferHeadIndex + TELEVEND_DATA_INDEX];
+				CurrentCommunicationID=PaytefInBuffer[ui16CurrentBufferHeadIndex + TELEVEND_DATA_INDEX+2];
+				//无事件应答
+				if (PaytefEventCode == Event_IDLE)
+				{
+					ucCommand=TELEVEND_CMD_KEEP_ALIVE;
+					//重复发送KEEP_ALIVE命令--等待命令
+					ucNayaxCommandWaitIndex = 0;				
+					ucNayaxWaitLabel = TELEVEND_CMD_IDLE;
+#ifdef PAYTEF_DEBUG
+		printf("Find Keep Alive ACK\r\n");
 #endif
-			}
-			else
-			{
-				ucCommand = ProcessEventCode(ui16CurrentBufferHeadIndex + TELEVEND_DATA_INDEX, currentDataLength);
-				ucNayaxWaitLabel = TELEVEND_CMD_IDLE;
+				}
+				else if((uint8_t)(ui16PaytefCommunicationID+1) == CurrentCommunicationID)
+				{
+#ifdef PAYTEF_DEBUG
+	printf("ui16PaytefCommunicationID:%02x\r\n",ui16PaytefCommunicationID);
+	printf("CurrentCommunicationID:%02x\r\n",CurrentCommunicationID);
+#endif					
+					ucCommand = ProcessEventCode(ui16CurrentBufferHeadIndex + TELEVEND_DATA_INDEX, currentDataLength);
+					ucNayaxWaitLabel = TELEVEND_CMD_IDLE;
+					ui16PaytefCommunicationID++;
+				}
+				else if(ui16PaytefCommunicationID == CurrentCommunicationID)//该任务已经处理，直接发送ack  
+				{
+					ucCommand=TELEVEND_CMD_EVENT_ACK;
+					ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;
+#ifdef PAYTEF_DEBUG
+		printf("Resend Event Return\r\n");
+#endif						
+				}
+				else//丢包过多
+				{
+#ifdef PAYTEF_DEBUG
+		printf("loss a lot of Event\r\n");
+#endif	
+					ucCommand=TELEVEND_CMD_KEEP_ALIVE;
+					ui16PaytefCommunicationID=PaytefInBuffer[ui16CurrentBufferHeadIndex + TELEVEND_DATA_INDEX+2]-1;
+					ucNayaxWaitLabel = TELEVEND_CMD_IDLE;
+					ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;
+				}
 			}
 		}
 		else if (ucNayaxWaitLabel == TELEVEND_CMD_EVENT_ACK)
 		{
-			ucCommand=TELEVEND_CMD_KEEP_ALIVE;
-			ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;				
-			ucNayaxWaitLabel = TELEVEND_CMD_IDLE;
-#ifdef DEBUG
+			if(ucCommandCode == TELEVEND_CMD_KEEP_ALIVE)
+			{
+				ucCommand=TELEVEND_CMD_KEEP_ALIVE;
+				ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;				
+				ucNayaxWaitLabel = TELEVEND_CMD_IDLE;
+				PaytefEventCode = Event_IDLE;
+				ucBottonID=0;
+#ifdef PAYTEF_DEBUG
 			printf("Find Event ACK\r\n");
 #endif
+			}
 		}
 		if(ucCommand!= TELEVEND_CMD_IDLE)
 		{
@@ -404,7 +462,7 @@ void ProccessPaytefUARTInBuffer()
 		{
 			ClearQueue((typQueuePoint*)&PaytefCommandBufferPoint);
 			ClearQueue((typQueuePoint*)&PaytefInBufferPoint);
-#ifdef DEBUG
+#ifdef PAYTEF_DEBUG
 		printf("No response for process: 0x%02x\r\n",ucNayaxWaitLabel);
 		printf("OverTime,go to reset! \r\n");
 #endif	
