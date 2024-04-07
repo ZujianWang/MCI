@@ -275,6 +275,23 @@ uint8_t ProcessEventCode(uint16_t startIndex,uint16_t currentDataLength)
 		ucCommand=TELEVEND_CMD_EVENT_ACK;
 		ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;	
 		ucBottonID=PaytefInBuffer[startIndex+1];
+		if(ucBottonID == 1)
+		{
+			ui16PulseOutTimerCount = 2;
+		}
+		else if(ucBottonID == 2)
+		{
+			ui16PulseOutTimerCount = 3;
+		}
+		else if(ucBottonID == 3)
+		{
+			ui16PulseOutTimerCount = 4;
+		}
+		else
+		{
+			ui16PulseOutTimerCount = 5;
+		}
+				
 		//´¦ÀíÂö³å
 		ucCoinOutChannel=1;		
 		ucCoinOutEnable=TRUE;
