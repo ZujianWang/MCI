@@ -450,7 +450,7 @@ void ProccessPaytefUARTInBuffer()
 		}
 		else if (ucNayaxWaitLabel == TELEVEND_CMD_EVENT_ACK)
 		{
-			if(ucCommandCode == TELEVEND_CMD_KEEP_ALIVE)
+			if(ucCommandCode == TELEVEND_CMD_EVENT_ACK)
 			{
 				ucCommand=TELEVEND_CMD_KEEP_ALIVE;
 				ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;				
