@@ -7,6 +7,7 @@ void Init_Fwdgt()
 	rcu_osci_on(RCU_IRC40K);
 	fwdgt_write_enable();
 	fwdgt_config(0xFFFU,FWDGT_PSC_DIV16);//820*2ms÷ÿ∆Ù
+	fwdgt_write_disable();
 	fwdgt_enable();
 }
 
