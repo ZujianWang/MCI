@@ -7,6 +7,7 @@
 #include "gd32f30x.h"
 #include "libarary.h"
 #include "variables.h"
+#include "debug_usart.h"
 
 #define PAYTEF_USART 					USART1
 #define PAYTEF_USART_RCC 			RCU_USART1

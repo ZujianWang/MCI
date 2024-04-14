@@ -47,7 +47,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 	uint8_t currentCoinType;
 
 	proccessStatus=FindCoinInBufferDataHead((uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex],ui16CurrentBufferHeadIndex,bufferLength,(uint16_t *)&ui16CurrentBufferHeadIndex);
-#ifdef COIN_DEBUG
+#ifdef DEBUG_COIN
 		printf("proccessStatus:%02d\r\n",proccessStatus);
 #endif	
 	TIM1_DelayMs(2);
@@ -56,13 +56,13 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 		if (ucCoinValidatorStatus==INITIALIZE_COIN_VALIDATOR)
 		{
 			ucCoinValidatorStatus=QUERY_COIN_VALIDATOR;
-#ifdef DEBUG
+#ifdef DEBUG_MAIN
 			printf("coin ini \r\n");
 #endif
 		}
 		else if(ucCoinValidatorStatus==DISABLE_COIN_VALIDATOR)
 		{
-#ifdef DEBUG
+#ifdef DEBUG_COIN
 			printf("coin disable \r\n");
 #endif
 		}
@@ -72,7 +72,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 	{
 		uint8_t isFirstQueryAfterResert;
 		isFirstQueryAfterResert=(ucCoinDataBuffer[0]==0);
-#ifdef COIN_DEBUG
+#ifdef DEBUG_COIN
 		printf("ucCurrentCoinIndex:%02d\r\n",ucCurrentCoinIndex);
 #endif		
 		if(isFirstQueryAfterResert)
@@ -84,14 +84,14 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 					//保存投币器数据到缓冲区
 					MemoryCopy((uint8_t *)&ucCoinDataBuffer,(uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex],sizeof(ucCoinDataBuffer));   
 			}	
-#ifdef COIN_DEBUG
+#ifdef DEBUG_COIN
 			printf("FirstQuery\r\n");
 #endif	
 					return TRUE;			
 		}
 		if (!isFirstQueryAfterResert && (ucCurrentCoinIndex==dataBuffer[ui16CurrentBufferHeadIndex+4]))
 		{
-#ifdef COIN_DEBUG
+#ifdef DEBUG_COIN
 			printf("no new coin\r\n");
 #endif	
 			return TRUE;
@@ -105,11 +105,11 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 				MemoryCopy((uint8_t *)&ucCoinDataBuffer[4],(uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex+4],12);
 				ucPulseOutType=PULSE_OUT_COIN;
 				newCoinIndex=ucCoinDataBuffer[4];
-#ifdef DEBUG
+#ifdef DEBUG_MAIN
 			printf("new coin\r\n");			
 #endif				
 			}
-#ifdef DEBUG
+#ifdef DEBUG_MAIN
 			printf("CoinIndex:\r\n");
 			printf("ucCurrentCoinIndex:%02x :",ucCurrentCoinIndex);
 			printf("%02x %02x %02x %02x %02x\r\n",ucCoinDataBuffer[4],ucCoinDataBuffer[5],ucCoinDataBuffer[6],ucCoinDataBuffer[7],ucCoinDataBuffer[8]);
@@ -148,7 +148,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 			{
 				ucCoinOutChannel=GB100A;
 			}
-#ifdef DEBUG
+#ifdef DEBUG_MAIN
 			//ch
 		printf("ch:%2d\r\n",ucCoinOutChannel);
 #endif			
@@ -157,7 +157,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 		{
 			if(ucPulseOutType==PULSE_OUT_COIN)
 			{
-#ifdef DEBUG
+#ifdef DEBUG_MAIN
 		printf("Coin in channel pulse on \r\n");
 #endif				
 				ucCoinOutEnable=TRUE;
@@ -181,7 +181,7 @@ void ProccessCoinUARTInBuffer()
 	uint8_t proccessStatus=FALSE;
 	if (CoinInBufferPoint.QueueLen>=COIN_MIN_FRAME_LEN)
 	{
-#ifdef COIN_DEBUG
+#ifdef DEBUG_COIN
 		printf("RX:%d\r\n",CoinInBufferPoint.QueueLen);
 		for(i=0;i<CoinInBufferPoint.QueueLen;i++)
 		{
@@ -216,21 +216,21 @@ void ProccessCoinCommand()
 	
 	if (ucCoinValidatorStatus==INITIALIZE_COIN_VALIDATOR &&ucQueryCoinNoResponseCount<1)
 	{
-#ifdef COIN_DEBUG
+#ifdef DEBUG_COIN
 				printf("EnableCoinChannel\r\n");
 #endif
 			coin_uart_send_data(ucEnableCoinChannel,sizeof(ucEnableCoinChannel));
 	}
 	else if(ucCoinValidatorStatus==QUERY_COIN_VALIDATOR)
 	{
-#ifdef COIN_DEBUG
+#ifdef DEBUG_COIN
 				printf("PollingCredit\r\n");
 #endif
 			coin_uart_send_data(ucPollingCredit,sizeof(ucPollingCredit));
 	}
 	else if(ucCoinValidatorStatus==DISABLE_COIN_VALIDATOR)
 	{
-#ifdef COIN_DEBUG
+#ifdef DEBUG_COIN
 				printf("DisableCoinChannel\r\n");
 #endif	
 		coin_uart_send_data(ucDisableCoinChannel,sizeof(ucDisableCoinChannel));//发送失能协议

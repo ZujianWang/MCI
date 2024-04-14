@@ -30,19 +30,31 @@ uint16_t ui16PulseOutTimerCount;
 uint16_t ui16PulseOutTimerIndex;
 
 //读卡器相关变量
-enum PaytefStatus ucNayaxWaitLabel;
+enum PaytefStatus ucPaytefWaitLabel;
 enum PaytedEvent PaytefEventCode;
 
 
 typQueuePoint PaytefInBufferPoint;
 typQueuePoint PaytefCommandBufferPoint;
 
-uint8_t ucNayaxResponseBytesCount;
+typRunConfig runConfig;
+
+uint8_t ucPaytefResponseBytesCount;
 uint8_t ucNayaxCommandWaitIndex;
 uint8_t ui16PaytefCommunicationID;
 uint8_t ucBottonID;
+uint8_t ucBottonPluse;
+uint8_t ucMultiPulseDelay;
+uint8_t ucMultiChannelPulses[10][5];
+uint8_t ucMultiPulseIndex;
+uint8_t ucMultipulseCoinIndex;
+//uint8_t ucMultipluseCount;
+
 uint16_t ui16TCROverTimeCount;
 uint16_t ui16TCROverTimeIndex;
+uint16_t ui16BottonPrice;
+uint16_t ui16StartToWaitPulse;
 
-
+const uint8_t ucCoinTypeValues[]	={20,10,5,2,1};
+const uint8_t ucCoinTypeValueChannel[]={6,5,4,3,2};
 const uint8_t ucDefaultCommandBytes[14] = {0xFA,0xFA,0x00,0x0A,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};

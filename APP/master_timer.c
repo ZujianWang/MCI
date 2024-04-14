@@ -10,7 +10,7 @@ void ProcessChannelOut()
 			COIN_CHANNEL[ucCoinOutChannel-1]|=1;
 			coin_channel(COIN_CHANNEL);		
 			ui16PulseOutTimerIndex++;
-#ifdef DEBUG
+#ifdef DEBUG_PLUSE
 		printf("coin p Start\r\n");
 #endif
 		}
@@ -30,7 +30,7 @@ void ProcessChannelOut()
 			coin_channel(COIN_CHANNEL);
 			ucPulseOutType=PULSE_OUT_NA;
 			ucCoinOutChannel=0;
-#ifdef DEBUG
+#ifdef DEBUG_PLUSE
 		printf("Coin p end \r\n");
 #endif		
 		}
@@ -40,10 +40,109 @@ void ProcessChannelOut()
 	{
 		if(ui16PulseOutTimerIndex==0)
 		{
-			COIN_CHANNEL[ucCoinOutChannel-1]|=1;
-			coin_channel(COIN_CHANNEL);	
-			ui16PulseOutTimerIndex++;
-#ifdef DEBUG
+			//=0:ÕÒµ½Âö³å,1=Ã»ÓÐÂö³å,2=ÑÓÊ±½×¶Î
+			uint8_t isNotFoundPulse=2;
+			if(ucMultiPulseDelay>=MULTI_PULSE_INTERVAL_COUNT)
+			{
+				ucMultiPulseDelay=0;
+				if (ucMultiChannelPulses[ucMultiPulseIndex][ucMultipulseCoinIndex]==1)
+				{
+					isNotFoundPulse=0;
+					COIN_CHANNEL[ucMultipulseCoinIndex]|=1;
+					coin_channel(COIN_CHANNEL);	
+#ifdef DEBUG_PLUSE
+					printf("Multi p Start\r\n");
+					printf("ucMultipulseCoinIndex:%d\r\n",ucMultipulseCoinIndex);
+#endif
+				}
+				else
+				{
+					isNotFoundPulse=1;
+				}
+			}
+			else
+			{
+				ucMultiPulseDelay++;
+			}
+			
+			if (isNotFoundPulse==1)
+			{
+				for(i=0;i<6;i++)
+				{
+					COIN_CHANNEL[i]=0;                                                                                                                                                                                                                                                                                                                                                                                                                               
+				}
+				coin_channel(COIN_CHANNEL);	
+				ucMultiPulseIndex=0;
+				ucMultipulseCoinIndex=0;
+
+				ucCoinOutEnable=FALSE;
+//				ucWaitNextPulse=false;
+//				ui16PulseOutTimerIndex=0xFFFF;
+				ucCoinOutChannel=0;
+#ifdef DEBUG_PLUSE
+				printf("m-pulse  stop\r\n");
+#endif
+				MemorySet((uint8_t *)&ucMultiChannelPulses,0,5*10);
+			}
+			else if (isNotFoundPulse==0)//Ñ°ÕÒÏÂÒ»¸öÂö³åÖµ
+			{
+				uint8_t isFoundNewPulse=FALSE;
+				uint8_t j;
+#ifdef DEBUG_PLUSE
+				printf("next p\r\n");
+#endif
+				ucMultiPulseIndex++;
+				do
+				{
+					j=ucMultiPulseIndex;
+					if(j==10)
+					{
+						ucMultiPulseIndex=1;
+					}
+					else
+					{
+						if(ucMultiChannelPulses[j][ucMultipulseCoinIndex]==1)
+						{
+							ucMultiPulseIndex=j;
+							isFoundNewPulse=TRUE;
+							break;
+						}
+						else
+						{
+							ucMultiPulseIndex=1;
+						}
+					}
+					ucMultipulseCoinIndex--;
+				}while(ucMultipulseCoinIndex>=0 && ucMultipulseCoinIndex<5);
+				ui16PulseOutTimerIndex++;
+				if(!isFoundNewPulse)
+				{
+					ucMultipulseCoinIndex=0;
+					ucMultiPulseIndex=0;
+					ucMultiChannelPulses[ucMultiPulseIndex][ucMultipulseCoinIndex]=0;
+#ifdef	DEBUG_PLUSE
+					printf("Not New P\r\n");
+#endif
+				}
+				else
+				{
+#ifdef	DEBUG_PLUSE
+					printf("New P\r\n");
+#endif					
+				}
+			}
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+#ifdef DEBUG_PLUSE
 		printf("Card p start \r\n");
 #endif
 		}
@@ -53,8 +152,7 @@ void ProcessChannelOut()
 		}
 		else
 		{
-			ui16PulseOutTimerIndex=0xFFFF;
-			ucCoinOutEnable=FALSE;
+			ui16PulseOutTimerIndex=0;
 			//Çå¿ÕÂö³å
 			for(i=0;i<6;i++)
 			{
@@ -62,8 +160,7 @@ void ProcessChannelOut()
 			}
 			coin_channel(COIN_CHANNEL);			
 			ucPulseOutType=PULSE_OUT_NA;
-			ucCoinOutChannel=0;
-#ifdef DEBUG
+#ifdef DEBUG_PLUSE
 		printf("Card p end \r\n");
 #endif			
 		}
@@ -133,7 +230,7 @@ void TIMER2_IRQHandler(void)//100ms
 	{
 		timer_interrupt_flag_clear(TIMER2, TIMER_INT_FLAG_UP);
 	}
-	if (ucNayaxWaitLabel == TELEVEND_CMD_RESET)
+	if (ucPaytefWaitLabel == TELEVEND_CMD_RESET)
 	{
 		if (ucNayaxCommandWaitIndex >= TELEVEND_CMD_DELAY)
 		{	
@@ -159,7 +256,7 @@ void TIMER2_IRQHandler(void)//100ms
 			ucNayaxCommandWaitIndex++;
 		}
 	}
-	if(ucNayaxWaitLabel>0)
+	if(ucPaytefWaitLabel>0)
 	{
 		AddDataToQueue(CHECK_PAYTEF_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 	}		

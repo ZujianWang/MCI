@@ -422,6 +422,16 @@
               <FilePath>.\APP\paytef_usart.c</FilePath>
             </File>
             <File>
+              <FileName>4G_module.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\4G_module.c</FilePath>
+            </File>
+            <File>
+              <FileName>4G_module_usart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\4G_module_usart.c</FilePath>
+            </File>
+            <File>
               <FileName>libarary.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\libarary.c</FilePath>

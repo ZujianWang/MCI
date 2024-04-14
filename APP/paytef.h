@@ -22,8 +22,9 @@
 extern const uint16_t ui16DefaultNayaxOverTimeCount[];
 
 void SendPaytefCommand();
-void ProccessPaytefUARTInBuffer();
 void ResetNayaxUnit();
+void ProccessPaytefUARTInBuffer();
+
 
 
 #endif /*__MCI2_COIN_H__ */

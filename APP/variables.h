@@ -4,8 +4,13 @@
 #include <stdint.h>
 
 #define DEBUG
-//#define COIN_DEBUG
-#define PAYTEF_DEBUG
+
+#ifdef DEBUG
+#define DEBUG_MAIN
+//#define DEBUG_COIN
+#define DEBUG_PAYTEF
+#define DEBUG_PLUSE
+#endif
 
 #define FALSE 0
 #define TRUE 1
@@ -78,7 +83,12 @@ extern uint16_t ui16PulseOutTimerIndex;
 
 //读卡器
 //发送命令延时时间5*100ms
-#define TELEVEND_CMD_DELAY				5
+#define TELEVEND_CMD_DELAY						5
+//脉冲发送间隔3s
+#define MULTI_PULSE_INTERVAL_COUNT 		64*3
+//默认流量延时次数
+#define DEFAULT_FLOW_DELAY_COUNT			300
+
 enum PaytefStatus
 {
 	TELEVEND_CMD_IDLE		=0x00,
@@ -87,32 +97,48 @@ enum PaytefStatus
 	TELEVEND_CMD_TIME		=0x03,
 	TELEVEND_CMD_ENABLE	=0x04,
 	TELEVEND_CMD_KEEP_ALIVE=0x05,
-	TELEVEND_CMD_EVENT_ACK
+	TELEVEND_CMD_END_SESSION
 };
 enum PaytedEvent
 {
 	Event_IDLE		=0x00,
 	Event_Botton	=0x01
 };
-
+typedef struct 
+{
+	uint16_t ui16AdBlueFlowDelayCount;
+	
+}typRunConfig;
 
 
 
 extern uint8_t PaytefCommandBuffer[EVENT_QUEUE_LENGTH];
 
-extern enum PaytefStatus ucNayaxWaitLabel;
+extern enum PaytefStatus ucPaytefWaitLabel;
 extern enum PaytedEvent PaytefEventCode;
 
 extern typQueuePoint PaytefInBufferPoint;
 extern typQueuePoint PaytefCommandBufferPoint;
 
-extern uint8_t ucNayaxResponseBytesCount;
+extern typRunConfig runConfig;
+
+extern uint8_t ucPaytefResponseBytesCount;
 extern uint8_t ucNayaxCommandWaitIndex;
 extern uint8_t ui16PaytefCommunicationID;
 extern uint8_t ucBottonID;
+extern uint8_t ucBottonPluse;
+extern uint8_t ucMultiPulseDelay;
+extern uint8_t ucMultiChannelPulses[10][5];
+extern uint8_t ucMultiPulseIndex;
+extern uint8_t ucMultipulseCoinIndex;
+//extern uint8_t ucMultipluseCount;
+
 extern uint16_t ui16TCROverTimeCount;
 extern uint16_t ui16TCROverTimeIndex;
+extern uint16_t ui16BottonPrice;
+extern uint16_t ui16StartToWaitPulse;
 
-
+extern const uint8_t ucCoinTypeValues[];
+extern const uint8_t ucCoinTypeValueChannel[];
 extern const uint8_t ucDefaultCommandBytes[14];
 #endif /*__VARIABIES_H__ */

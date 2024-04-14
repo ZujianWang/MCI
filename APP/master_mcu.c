@@ -59,6 +59,10 @@ void InitSoftWare()
 	
 	ui16PaytefCommunicationID=0;
 	ucBottonID=0;
+	ucMultiPulseDelay=0;
+	ucMultiPulseIndex=0;
+	ucMultipulseCoinIndex=0;
+
 	//初始化任务
 	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
 	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
@@ -66,6 +70,12 @@ void InitSoftWare()
 	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
 
 	ResetNayaxUnit();
+	
+	
+	
+	/*临时*/
+	runConfig.ui16AdBlueFlowDelayCount=DEFAULT_FLOW_DELAY_COUNT;
+	/*     */
 }
 
 void master_mcu_main()
@@ -75,7 +85,7 @@ void master_mcu_main()
 	
 //	Init_Fwdgt();
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
-#ifdef DEBUG
+#ifdef DEBUG_MAIN
 	debug_uartx_init();
 	TIM1_Init();
 	printf("systemInit\r\n");
@@ -86,7 +96,7 @@ void master_mcu_main()
 	InitSoftWare();
 	TIMx_Init();
 
-#ifdef DEBUG
+#ifdef DEBUG_MAIN
 	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
 	gpio_bit_reset(GPIOC, GPIO_PIN_0);		
 #endif	
@@ -110,7 +120,7 @@ void master_mcu_main()
 				if(Execute[eventID]!=0)
 				{
 					(Execute[eventID])();
-#ifdef DEBUG
+#ifdef DEBUG_MAIN
 			gpio_bit_write(GPIOC, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_0)));
 #endif
 					//喂狗操作//

@@ -47,7 +47,16 @@ void paytef_uart_send_byte(uint8_t data)
 */
 void paytef_uart_send_data(const uint8_t *data,uint16_t datalen)
 {
-	uint32_t i = 0;
+	uint8_t i = 0;
+#ifdef DEBUG_PAYTEF
+		printf("TX:%d\t",datalen);
+		for(i=0;i<datalen;i++)
+		{
+			uint8_t dataValue=PaytefOutBuffer[i];
+			printf("%02x ",dataValue);
+		}
+		printf("\r\n");
+#endif
 	for(i=0;i<datalen;i++)
 	{
 		paytef_uart_send_byte(*data++);
