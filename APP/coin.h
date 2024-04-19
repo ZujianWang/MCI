@@ -1,11 +1,14 @@
 #ifndef __MCI2_COIN_H__
 #define __MCI2_COIN_H__
 
+/**
+@brief: 串口处理的模块
+*/
+#include "gd32f30x.h"
 #include <stdint.h>
 #include "variables.h"
 #include "libarary.h"
 #include "debug_usart.h"
-#include "coin_usart.h"
 #include "timer1.h"
 
 #define UNKNOW_COIN_RETURN			0
@@ -42,7 +45,19 @@
 #define GB010C            0x0F
 #define GB100B            0x10
 
+#define COIN_USART 					UART4
+#define COIN_USART_RCC 			RCU_UART4
+#define	COIN_USART_TX_GPIO	GPIOC
+#define	COIN_USART_RX_GPIO	GPIOD
+#define	COIN_USART_TX_PIN		GPIO_PIN_12
+#define	COIN_USART_RX_PIN		GPIO_PIN_2
 
+//power:PB5
+#define COIN_POWER_GPIO			GPIOB
+#define COIN_POWER_PIN			GPIO_PIN_5
+
+void coin_uartx_init(void);
+void coin_uart_send_data(const uint8_t *data,uint16_t datalen);
 
 void ProccessCoinUARTInBuffer();
 void ProccessCoinCommand();

@@ -407,19 +407,9 @@
               <FilePath>.\APP\coin.c</FilePath>
             </File>
             <File>
-              <FileName>coin_usart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\coin_usart.c</FilePath>
-            </File>
-            <File>
               <FileName>paytef.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\paytef.c</FilePath>
-            </File>
-            <File>
-              <FileName>paytef_usart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\paytef_usart.c</FilePath>
             </File>
             <File>
               <FileName>4G_module.c</FileName>

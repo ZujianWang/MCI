@@ -9,7 +9,6 @@
 #include "paytef.h"
 #include "master_io.h"
 #include "master_timer.h"
-
 #include "debug_usart.h"
 #include "timer1.h"
 

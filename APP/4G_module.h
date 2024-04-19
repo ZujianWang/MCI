@@ -5,7 +5,7 @@
 #include "variables.h"
 #include "libarary.h"
 #include "debug_usart.h"
-#include "coin_usart.h"
+#include "coin.h"
 #include "timer1.h"
 
 
