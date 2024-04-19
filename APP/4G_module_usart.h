@@ -8,14 +8,19 @@
 #include "libarary.h"
 
 
-#define MODULE_4G_USART 					UART4
-#define MODULE_4G_USART_RCC 			RCU_UART4
-#define	MODULE_4G_USART_TX_GPIO		GPIOC
-#define	MODULE_4G_USART_RX_GPIO		GPIOD
-#define	MODULE_4G_USART_TX_PIN		GPIO_PIN_12
-#define	MODULE_4G_USART_RX_PIN		GPIO_PIN_2
+#define MODULE_4G_USART 					USART0
+#define MODULE_4G_USART_RCC 			RCU_USART0
+#define	MODULE_4G_USART_TX_GPIO		GPIOA
+#define	MODULE_4G_USART_RX_GPIO		GPIOA
+#define	MODULE_4G_USART_TX_PIN		GPIO_PIN_9
+#define	MODULE_4G_USART_RX_PIN		GPIO_PIN_10
 
+#define	MODULE_4G_PWR_EN_GPIO			GPIOE
+#define	MODULE_4G_PWR_EN_PIN			GPIO_PIN_15
+#define	MODULE_4G_DTR_WAKEUP_GPIO	GPIOE
+#define	MODULE_4G_DTR_WAKEUP_PIN	GPIO_PIN_10
 
-void coin_uartx_init(void);
-void coin_uart_send_data(const uint8_t *data,uint16_t datalen);
+void module_4g_uartx_init(void);
+void module_4g_data_transmit(char *cmd);
+//void module_4g_send_data(const uint8_t *data,uint16_t datalen);
 #endif
