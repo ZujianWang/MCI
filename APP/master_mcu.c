@@ -62,15 +62,48 @@ void InitSoftWare()
 	ucMultiPulseDelay=0;
 	ucMultiPulseIndex=0;
 	ucMultipulseCoinIndex=0;
+	
+	//4G模块
+	MemorySet((uint8_t *)&Module4GInBuffer,0,sizeof(Module4GInBuffer));
+	MemorySet((uint8_t *)&Module4GOutBuffer,0,sizeof(Module4GOutBuffer));
+
+	EventQueuePoint.Head=0;
+	EventQueuePoint.Tail=0;
+	EventQueuePoint.QueueLen=0;
+	EventQueuePoint.Len=EVENT_QUEUE_LENGTH;
+	
+	Module4GInBufferPoint.Head=0;
+	Module4GInBufferPoint.Tail=0;
+	Module4GInBufferPoint.QueueLen=0;
+	Module4GInBufferPoint.Len=IN_BUFFER_LENGTH;
+	
+	ucModule4GCommand=2;
+	ucModule4GSubCommand=3;
+	ucModule4GCommandIndex=0;
+	ucModule4GCommandCounter=4;
+	ucModule4GOverTimeCount=0;
+	ucModule4GOverTimeIndex=3;
+	ucServerIPLen=0;
+	ucServerPortLen=0;
+
+	MemoryCopy((uint8_t *)Module4GConfig.SIMOperator,"UNINET",strlen("UNINET"));
+	ucSIMOperatorLen=strlen("UNINET");
+	MemoryCopy((uint8_t *)Module4GConfig.SeverIP,"8.135.10.183",strlen("8.135.10.183"));
+	ucServerIPLen=strlen("8.135.10.183");
+	MemoryCopy((uint8_t *)Module4GConfig.SeverPort,"33021",strlen("33021"));
+	ucServerPortLen=strlen("36869");
+	
+	
 
 	//初始化任务
 	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
 	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
 	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
 	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
+	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
+	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
 
 	ResetNayaxUnit();
-	
 	
 	
 	/*临时*/
@@ -98,7 +131,9 @@ void master_mcu_main()
 
 #ifdef DEBUG_MAIN
 	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
-	gpio_bit_reset(GPIOC, GPIO_PIN_0);		
+	gpio_bit_reset(GPIOC, GPIO_PIN_0);	
+	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_1);
+	gpio_bit_reset(GPIOC, GPIO_PIN_1);	
 #endif	
 	for(;;)
 	{			

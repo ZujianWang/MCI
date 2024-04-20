@@ -7,10 +7,10 @@
 #include "variables.h"
 #include "coin.h"
 #include "paytef.h"
+#include "4G_module.h"
 #include "master_io.h"
 #include "master_timer.h"
 #include "debug_usart.h"
-#include "timer1.h"
 
 void master_mcu_main();
 

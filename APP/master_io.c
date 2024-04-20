@@ -20,8 +20,8 @@ void Master_IO_Init()
 	gpio_init(GPIOE, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_8);
 	gpio_init(GPIOE, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_9);
 	
-	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_2);
-	gpio_bit_reset(GPIOC, GPIO_PIN_2);
+//	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_2);
+//	gpio_bit_reset(GPIOC, GPIO_PIN_2);
 	
 	for(i=0;i<6;i++)
 	{

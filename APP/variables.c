@@ -58,3 +58,27 @@ uint16_t ui16StartToWaitPulse;
 const uint8_t ucCoinTypeValues[]	={20,10,5,2,1};
 const uint8_t ucCoinTypeValueChannel[]={6,5,4,3,2};
 const uint8_t ucDefaultCommandBytes[14] = {0xFA,0xFA,0x00,0x0A,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
+
+
+//4G 模块相关变量
+uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];		//4G模块接收缓存
+uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
+
+typQueuePoint EventQueuePoint;
+typQueuePoint Module4GInBufferPoint;
+Module4GConfigTyp Module4GConfig;
+
+uint8_t ucModule4GCommand;
+uint8_t ucModule4GSubCommand;
+uint8_t ucModule4GCommandCounter;
+uint8_t ucModule4GCommandIndex;
+uint8_t ucModule4GOverTimeCount;
+uint8_t ucModule4GOverTimeIndex;
+
+uint8_t ucSIMOperatorLen;
+uint8_t ucServerIPLen;
+uint8_t ucServerPortLen;
+
+const uint8_t ucDefaultServerIP[] = "8.135.10.183";
+const uint8_t ucDefaultServerPort[] = "5000";
+uint8_t ucDefaultServerKeepAliveBytes[16] = "Please Wait!";

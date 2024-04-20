@@ -1,5 +1,7 @@
 #include "master_timer.h"
 
+static __IO uint32_t timer1_val = 0;
+
 void ProcessChannelOut()
 {
 	uint8_t i=0;
@@ -167,6 +169,27 @@ void ProcessChannelOut()
 	}
 }
 
+void TIM1_Init(void)
+{
+    timer_parameter_struct tim_struct = {0};
+    
+    rcu_periph_clock_enable(RCU_TIMER1);
+    
+    tim_struct.counterdirection = TIMER_COUNTER_UP;  // ????
+    tim_struct.prescaler = (120 - 1);  // ???:120MHz / 120 = 1MHz
+    tim_struct.period = (1000 - 1);  // ??:1000 / 1MHz = 1ms
+    
+    timer_init(TIMER1, &tim_struct);
+    
+    nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
+    nvic_irq_enable(TIMER1_IRQn, 2, 1);
+    
+    timer_interrupt_flag_clear(TIMER1, TIMER_INT_FLAG_UP);
+    timer_interrupt_enable(TIMER1, TIMER_INT_UP);
+
+    timer_enable(TIMER1);
+}
+
 void TIM2_Init(void)//100ms
 {
     timer_parameter_struct tim_struct= {0};    
@@ -178,7 +201,7 @@ void TIM2_Init(void)//100ms
     
     timer_init(TIMER2, &tim_struct);
 
-    nvic_irq_enable(TIMER2_IRQn, 0, 1);
+    nvic_irq_enable(TIMER2_IRQn, 1, 0);
     
     timer_interrupt_flag_clear(TIMER2, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER2, TIMER_INT_UP);
@@ -195,7 +218,7 @@ void TIM3_Init(void)//15ms
     
     timer_init(TIMER3, &tim_struct);
     
-    nvic_irq_enable(TIMER3_IRQn, 0, 0);
+    nvic_irq_enable(TIMER3_IRQn, 0, 3);
     
     timer_interrupt_flag_clear(TIMER3, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER3, TIMER_INT_UP);
@@ -212,18 +235,72 @@ void TIM4_Init(void)//250ms
     
     timer_init(TIMER4, &tim_struct);
     
-    nvic_irq_enable(TIMER4_IRQn, 0, 2);
+    nvic_irq_enable(TIMER4_IRQn, 1, 1);
     
     timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER4, TIMER_INT_UP);
-    timer_enable(TIMER3);
+    timer_enable(TIMER4);
 }
+void TIM5_Init(void)//200ms
+{
+    timer_parameter_struct tim_struct= {0}; 
+    rcu_periph_clock_enable(RCU_TIMER5);
+    
+    tim_struct.counterdirection = TIMER_COUNTER_UP; 
+    tim_struct.prescaler = (12000 - 1);  // 120MHz / 12000 = 10kHz
+    tim_struct.period = (2000 - 1);  	// 10khz/10000 =1hz
+    
+    timer_init(TIMER5, &tim_struct);
+    
+    nvic_irq_enable(TIMER5_IRQn, 1, 2);
+    
+    timer_interrupt_flag_clear(TIMER5, TIMER_INT_FLAG_UP);
+    timer_interrupt_enable(TIMER5, TIMER_INT_UP);
+    timer_enable(TIMER5);
+}
+void TIM6_Init(void)//2s
+{
+    timer_parameter_struct tim_struct= {0}; 
+    rcu_periph_clock_enable(RCU_TIMER6);
+    
+    tim_struct.counterdirection = TIMER_COUNTER_UP;  
+    tim_struct.prescaler = (12000 - 1);  // 120MHz / 12000 = 10kHz
+    tim_struct.period = (20000 - 1);  	// 20000/10kHz =2s
+    
+    timer_init(TIMER6, &tim_struct);
+    
+    nvic_irq_enable(TIMER6_IRQn, 1, 3);
+    
+    timer_interrupt_flag_clear(TIMER6, TIMER_INT_FLAG_UP);
+    timer_interrupt_enable(TIMER6, TIMER_INT_UP);
+    timer_enable(TIMER6);
+}
+
 void TIMx_Init(void)
 {
+	TIM1_Init();
 	TIM2_Init();
 	TIM3_Init();
 	TIM4_Init();
+	TIM5_Init();
+	TIM6_Init();
 }
+
+void RequestData(__IO uint32_t ms)
+{
+    timer1_val = ms;
+    while(timer1_val);
+}
+
+void TIMER1_IRQHandler(void)
+{
+    if(SET == timer_interrupt_flag_get(TIMER1, TIMER_INT_FLAG_UP))
+		{
+       timer_interrupt_flag_clear(TIMER1, TIMER_INT_FLAG_UP);
+       if(timer1_val) --timer1_val;
+    }
+}
+
 void TIMER2_IRQHandler(void)//100ms
 {
 	if(SET == timer_interrupt_flag_get(TIMER2, TIMER_INT_FLAG_UP))
@@ -288,6 +365,30 @@ void TIMER4_IRQHandler(void)//250ms
 {
     if(SET == timer_interrupt_flag_get(TIMER4, TIMER_INT_FLAG_UP))
 		{
-        timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);        
-    }		
+        timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);  
+    }
+		if(ucModule4GCommandIndex<ucModule4GCommandCounter)
+		{
+			ucModule4GCommandIndex++;
+		}
+		else
+		{
+			ucModule4GCommandIndex=0;
+			AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+		}
+}
+void TIMER5_IRQHandler(void)//200ms
+{
+    if(SET == timer_interrupt_flag_get(TIMER5, TIMER_INT_FLAG_UP))
+		{
+       timer_interrupt_flag_clear(TIMER5, TIMER_INT_FLAG_UP);
+    }
+		gpio_bit_write(GPIOC, GPIO_PIN_1,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_1)));
+}
+void TIMER6_IRQHandler(void)//2s
+{
+    if(SET == timer_interrupt_flag_get(TIMER6, TIMER_INT_FLAG_UP))
+		{
+       timer_interrupt_flag_clear(TIMER6, TIMER_INT_FLAG_UP);				
+    }
 }

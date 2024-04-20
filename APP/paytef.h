@@ -8,7 +8,6 @@
 #include <stdint.h>
 #include "variables.h"
 #include "debug_usart.h"
-#include "timer1.h"
 #include "libarary.h"
 #include "master_io.h"
 

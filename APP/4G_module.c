@@ -1,1 +1,589 @@
 #include "4G_module.h"
+
+const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,20,20,5,5,5,5,5,5,};
+
+void module_4g_uartx_init(void)
+{
+	/* 初始化时钟和对应的io口 */
+	rcu_periph_clock_enable(MODULE_4G_USART_RCC);
+	//PC12:TX  PD2:RX
+	gpio_init(MODULE_4G_USART_TX_GPIO, GPIO_MODE_AF_PP, GPIO_OSPEED_50MHZ, MODULE_4G_USART_TX_PIN);
+	gpio_init(MODULE_4G_USART_RX_GPIO, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, MODULE_4G_USART_RX_PIN);
+	
+	//配置COIN_USART的工作参数
+	usart_deinit(MODULE_4G_USART);
+	usart_baudrate_set(MODULE_4G_USART, 115200U);        //波特率
+	usart_parity_config(MODULE_4G_USART, USART_PM_NONE); //无奇偶校验
+	usart_word_length_set(MODULE_4G_USART, USART_WL_8BIT); //bit长度
+	usart_transmit_config(MODULE_4G_USART, USART_TRANSMIT_ENABLE); //使能发送
+	usart_stop_bit_set(MODULE_4G_USART, USART_STB_1BIT);   //停止位
+	usart_receive_config(MODULE_4G_USART, USART_RECEIVE_ENABLE);   //使能接收	
+	usart_enable(MODULE_4G_USART);
+	
+	usart_interrupt_enable(MODULE_4G_USART, USART_INT_RBNE);
+  nvic_irq_enable(USART0_IRQn,0,2);
+	
+	gpio_init(MODULE_4G_PWR_EN_GPIO, GPIO_MODE_OUT_OD, GPIO_OSPEED_50MHZ, MODULE_4G_PWR_EN_PIN);
+	gpio_bit_set(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
+}
+
+void module_4g_send_data(const uint8_t *data,uint16_t datalen)
+{
+	uint32_t i = 0;
+	for(i=0;i<datalen;i++)
+	{
+		usart_data_transmit(MODULE_4G_USART,*data++);	
+		while(usart_flag_get(MODULE_4G_USART, USART_FLAG_TBE)==RESET);
+	}
+}
+
+void module_4g_data_transmit(char *cmd)
+{
+	uint16_t tx_str;
+	while(1)
+	{
+		tx_str = *cmd++;
+		if(tx_str == 0) break;
+		usart_data_transmit(USART0, tx_str);
+		while(RESET == usart_flag_get(USART0, USART_FLAG_TBE));
+	}
+}
+
+//4G_Module_USART接收中断
+void USART0_IRQHandler(void)
+{
+	uint8_t temp;
+	if(SET == usart_interrupt_flag_get(USART0, USART_INT_FLAG_RBNE))
+	{
+		usart_interrupt_flag_clear(USART0, USART_INT_FLAG_RBNE);
+		temp = usart_data_receive(USART0);
+		AddDataToQueue(temp,(typQueuePoint *)&Module4GInBufferPoint,(uint8_t *)&Module4GInBuffer);
+	}
+	if(Module4GInBufferPoint.QueueLen>3)
+	{
+			AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+	}
+}
+
+uint8_t Generate4GModuleAPNCommand()
+{
+	//AT+QICSGP=1,1,'UNINET','','',1\r\n
+	uint8_t dataLen=0,dataIndex=0;
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"AT+QICSGP=1,1,",strlen("AT+QICSGP=1,1,"));
+	dataIndex += strlen("AT+QICSGP=1,1,");
+	Module4GOutBuffer[dataIndex++] = '"';
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SIMOperator,ucSIMOperatorLen);
+	dataIndex += ucSIMOperatorLen;
+	Module4GOutBuffer[dataIndex++] = '"';
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],",'','',1\r\n",strlen(",'','',1\r\n"));
+	dataIndex += strlen(",'','',1\r\n");
+	return dataIndex;
+}
+
+uint8_t Generate4GModuleOpenSocketCommand()
+{
+	uint8_t dataLen=0,dataIndex=0;
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"AT+QIOPEN=1",strlen("AT+QIOPEN=1"));
+	dataIndex += strlen("AT+QIOPEN=1");
+	Module4GOutBuffer[dataIndex++] = ',';
+	Module4GOutBuffer[dataIndex++] = '0';
+	Module4GOutBuffer[dataIndex++] = ',';
+	Module4GOutBuffer[dataIndex++] = '"';
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"TCP",strlen("TCP"));
+	dataIndex += strlen("TCP");
+	Module4GOutBuffer[dataIndex++] = '"';
+	Module4GOutBuffer[dataIndex++] = ',';
+	Module4GOutBuffer[dataIndex++] = '"';
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);
+	dataIndex += ucServerIPLen;
+	Module4GOutBuffer[dataIndex++] = '"';
+	Module4GOutBuffer[dataIndex++] = ',';
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,ucServerPortLen);
+	dataIndex += ucServerPortLen;
+	Module4GOutBuffer[dataIndex++] = ',';
+	Module4GOutBuffer[dataIndex++] = '0';
+	Module4GOutBuffer[dataIndex++] = ',';
+	Module4GOutBuffer[dataIndex++] = '2';//透传模式
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"\r\n",strlen("\r\n"));
+	dataIndex += strlen("\r\n");
+	return dataIndex;
+}
+
+uint8_t Generate4GModuleSendData(uint8_t commandID)
+{
+	uint8_t dataLen=0,dataIndex=0;
+	MemorySet((uint8_t*)&Module4GOutBuffer,0,sizeof(Module4GOutBuffer));
+	if(commandID == Sever_IDLE)
+	{
+		dataLen=StringCopy((uint8_t*)Module4GOutBuffer[dataIndex],"+++",strlen("+++"));
+		dataIndex += strlen("+++");
+	}
+	else if(commandID == Sever_SignIn)
+	{
+		
+	}
+	else if(commandID == Sever_UploadMessage)
+	{
+		
+	}
+	else if(commandID == Sever_KeepAlive)
+	{
+		dataLen=StringCopy((uint8_t *)&Module4GOutBuffer[dataIndex],ucDefaultServerKeepAliveBytes,sizeof(ucDefaultServerKeepAliveBytes));	
+		dataIndex += dataLen;
+	}
+	return dataIndex;
+}
+
+void Proccess4GModuleCommand()
+{
+	uint8_t dataLen=0;
+	if(ucModule4GCommand == IDLE)
+	{
+		gpio_bit_reset(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
+		ucModule4GCommand++;
+#ifdef DEBUG_MODULE4G			
+		printf("CLOSE 4G MODULE\r\n");
+#endif
+	}
+	else if(ucModule4GCommand == QPOWD)//模块电源管理
+	{
+		gpio_bit_set(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
+		ucModule4GCommand++;
+#ifdef DEBUG_MODULE4G			
+		printf("RESET 4G MODULE\r\n");
+#endif		
+	}
+	else if(ucModule4GCommand == AT)//检查模块是否就绪
+	{
+#ifdef DEBUG_MODULE4G			
+		printf("TX:AT\r\n");
+#endif	
+		module_4g_data_transmit("AT\r\n");		
+	}
+	else if(ucModule4GCommand == ATE0)//去除返回的相同指令
+	{
+#ifdef DEBUG_MODULE4G		
+		printf("TX:ATE0\r\n");
+#endif	
+		module_4g_data_transmit("ATE0\r\n");
+	}
+	else if(ucModule4GCommand == CPIN)//识别sim卡
+	{
+#ifdef DEBUG_MODULE4G			
+		printf("TX:AT+CPIN?\r\n");
+#endif	
+		module_4g_data_transmit("AT+CPIN?\r\n");
+	}
+	else if(ucModule4GCommand == CREG)//查询cs业务
+	{
+#ifdef DEBUG_MODULE4G			
+		printf("TX:AT+CREG?\r\n");
+#endif	
+		module_4g_data_transmit("AT+CREG?\r\n");
+	}	
+	else if(ucModule4GCommand == CGREG)//查询ps业务
+	{
+#ifdef DEBUG_MODULE4G		
+		printf("TX:AT+CGREG?\r\n");		
+#endif	
+		module_4g_data_transmit("AT+CGREG?\r\n");		
+	}
+	else if(ucModule4GCommand == QICSGP)//配置APN
+	{
+		dataLen = Generate4GModuleAPNCommand();
+#ifdef DEBUG_MODULE4G	
+		printf("TX:%s",Module4GOutBuffer);
+#endif	
+		module_4g_send_data(Module4GOutBuffer,sizeof(Module4GOutBuffer));			
+	}		
+	else if(ucModule4GCommand == QIACT)//激活场景
+	{
+#ifdef DEBUG_MODULE4G	
+		printf("TX:AT+QIACT=1\r\n");
+#endif	
+		module_4g_data_transmit("AT+QIACT=1\r\n");		
+	}
+	else if(ucModule4GCommand == QIACT2)//查询场景是否被激活
+	{
+#ifdef DEBUG_MODULE4G	
+		printf("TX:AT+QIACT?\r\n");
+#endif	
+		module_4g_data_transmit("AT+QIACT?\r\n");		
+	}
+	else if(ucModule4GCommand == QIOPEN)//打开Socket
+	{
+		dataLen = Generate4GModuleOpenSocketCommand();
+#ifdef DEBUG_MODULE4G	
+		printf("TX:%s\r\n",Module4GOutBuffer);
+#endif	
+		module_4g_send_data(Module4GOutBuffer,dataLen);
+	}
+	else if(ucModule4GCommand == QISEND)//发送数据
+	{
+		dataLen = Generate4GModuleSendData(ucModule4GSubCommand);
+#ifdef DEBUG_MODULE4G	
+		printf("TX:%s",Module4GOutBuffer);
+#endif	
+		module_4g_send_data(Module4GOutBuffer,sizeof(Module4GOutBuffer));					
+	}
+	else if(ucModule4GCommand == QICLOSE)//关闭Socket
+	{
+#ifdef DEBUG_MODULE4G	
+		printf("TX:AT+QICLOSE=0\r\n");
+#endif	
+		module_4g_data_transmit("AT+QICLOSE=0\r\n");			
+	}
+	if(ucModule4GCommand != IDLE)
+	{
+		ucModule4GOverTimeCount=ui16DefaultModule4GOverTimeCount[ucModule4GCommand];
+	}	
+}
+
+uint8_t Proccess4GModuleData()
+{
+	uint8_t *pStart = (uint8_t *)&Module4GInBuffer[0];
+	uint8_t *pEnd;
+	if(ucModule4GCommand == AT)//检查模块是否初始化成功
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "AT");
+		if(pEnd == NULL)
+		{
+			pEnd = (uint8_t*)strstr((uint8_t*)pStart, "RDY");
+			if(pEnd == NULL)
+			{
+#ifdef DEBUG_MODULE4G
+				printf("Wrong AT response 1\r\n");
+#endif	
+				return FALSE;
+			}
+			else
+			{
+#ifdef DEBUG_MODULE4G
+			printf("process AT RDY\r\n");
+#endif				
+				return FALSE;
+			}
+		}
+		pStart = pEnd+2;
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "OK");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong AT response 2\r\n");
+#endif		
+			return FALSE;
+		}
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process AT OK\r\n");
+#endif
+			return TRUE;
+		}
+	}	
+	else if(ucModule4GCommand == ATE0)//去除返回的相同指令
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "ATE0");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong ATE0 response 1\r\n");
+#endif	
+				return FALSE;
+		}
+		pStart = pEnd+2;
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "OK");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong ATE0 response 2\r\n");
+#endif		
+			return FALSE;
+		}
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process ATE0 OK\r\n");
+#endif
+			return TRUE;
+		}
+	}	
+	else if(ucModule4GCommand == CPIN)//检查sim卡是否可以识别
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "CPIN");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong CPIN response 1\r\n");
+#endif	
+				return FALSE;
+		}
+		pStart = pEnd+2;
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "READY");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong CPIN response 2\r\n");
+#endif		
+			return FALSE;
+		}
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process CPIN READY\r\n");
+#endif
+			return TRUE;
+		}
+	}	
+	else if(ucModule4GCommand == CREG)//查询cs业务是否开通
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "CREG");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong CREG response 1\r\n");
+#endif	
+				return FALSE;
+		}
+		pStart = pEnd+2;
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
+		pStart = pEnd+1;
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "1");
+		if(pEnd == NULL)
+		{
+			pEnd = (uint8_t*)strstr((uint8_t*)pStart, "5");
+			if(pEnd == NULL)
+			{
+#ifdef DEBUG_MODULE4G
+				printf("Wrong CREG response 2\r\n");
+#endif	
+				return FALSE;				
+			}
+			else
+			{
+#ifdef DEBUG_MODULE4G
+				printf("process CREG OK\r\n");
+#endif
+				return TRUE;			
+			}
+		}
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process CREG OK\r\n");
+#endif
+			return TRUE;		
+		}
+	}	
+	else if(ucModule4GCommand == CGREG)//查询ps业务是否开通
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "CGREG");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong CGREG response 1\r\n");
+#endif	
+				return FALSE;
+		}
+		pStart = pEnd+2;
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
+		pStart = pEnd+1;
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "1");
+		if(pEnd == NULL)
+		{
+			pEnd = (uint8_t*)strstr((uint8_t*)pStart, "5");
+			if(pEnd == NULL)
+			{
+#ifdef DEBUG_MODULE4G
+				printf("Wrong CGREG response 2\r\n");
+#endif	
+				return FALSE;				
+			}
+			else
+			{
+#ifdef DEBUG_MODULE4G
+				printf("process CGREG OK\r\n");
+#endif
+				return TRUE;			
+			}
+		}	
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process CGREG OK\r\n");
+#endif
+			return TRUE;		
+		}
+	}	
+	else if(ucModule4GCommand == QICSGP)//查询APN是否配置成功
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "OK");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong QICSGP response \r\n");
+#endif	
+				return FALSE;
+		}	
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process QICSGP OK\r\n");
+#endif
+			return TRUE;		
+		}
+	}	
+	else if(ucModule4GCommand == QIACT)//检查场景是否激活成功
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "OK");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong QIACT response 1\r\n");
+#endif	
+				return FALSE;
+		}
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process QIACT OK\r\n");
+#endif
+			return TRUE;		
+		}
+	}		
+	else if(ucModule4GCommand == QIACT2)//检查场景是否激活正确
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "QIACT");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong QIACT2 response 1\r\n");
+#endif	
+				return FALSE;
+		}
+		pStart = pEnd+2;
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
+		pStart = pEnd-1;
+		if(*pStart != '1')
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong QIACT2 response 2\r\n");
+#endif	
+			return FALSE;				
+		}	
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process QIACT2 OK\r\n");
+#endif
+			return TRUE;		
+		}
+	}		
+	else if(ucModule4GCommand == QIOPEN)//检查Socket是否打开成功
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "CONNECT");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong QIOPEN response\r\n");
+#endif	
+				return FALSE;
+		}
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process QIOPEN OK\r\n");
+#endif
+			return TRUE;		
+		}		
+	}
+	else if(ucModule4GCommand == QISEND)//处理回复ACK
+	{
+		if(ucModule4GSubCommand == Sever_IDLE)
+		{
+			
+		}
+		else if(ucModule4GSubCommand == Sever_SignIn)
+		{
+			
+		}
+		else if(ucModule4GSubCommand == Sever_UploadMessage)
+		{
+			
+		}
+		else if(ucModule4GSubCommand == Sever_KeepAlive)
+		{
+			
+		}		
+		return TRUE;
+	}	
+	else if(ucModule4GCommand == QICLOSE)//检查Socket是否关闭成功
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "OK");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong QICLOSE response\r\n");
+#endif	
+				return FALSE;
+		}
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process QICLOSE OK\r\n");
+#endif
+			return TRUE;		
+		}		
+	}		
+	else
+	{
+#ifdef DEBUG_MODULE4G
+			printf("Undefined Command!\r\n");
+#endif	
+		return FALSE;
+	}
+	
+}
+
+void Proccess4GModuleUARTInBuffer()
+{
+	uint8_t i,processStatus;
+	processStatus=FALSE;
+	ucModule4GCommandIndex=0;
+
+	if(Module4GInBufferPoint.QueueLen>0)
+	{
+#ifdef DEBUG_MODULE4G
+		for(i=0;i<Module4GInBufferPoint.QueueLen;i++)
+		{
+			uint8_t dataValue=Module4GInBuffer[i];
+			printf("%c",dataValue);
+		}
+#endif
+		processStatus=Proccess4GModuleData();	
+		
+		if(processStatus == TRUE)
+		{
+			ucModule4GCommand++;
+			ucModule4GCommandIndex=ucModule4GCommandCounter;
+			ucModule4GOverTimeIndex=0;
+			ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
+		}
+		if(processStatus == FALSE)
+		{
+			ucModule4GOverTimeIndex++;
+			ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
+			if(ucModule4GOverTimeIndex >= ucModule4GOverTimeCount)
+			{		
+				ucModule4GCommand=IDLE;
+				ucModule4GOverTimeIndex=0;
+				ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
+#ifdef DEBUG_MODULE4G
+				printf("No response for command:%o2x\r\n",ucModule4GCommand);
+				printf("OverTime,go to reset 4G module!\e\n");
+#endif
+			}
+		}
+	}
+}
+

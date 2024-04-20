@@ -27,7 +27,7 @@ void coin_uartx_init(void)
 	usart_enable(COIN_USART);
 	
 	usart_interrupt_enable(COIN_USART, USART_INT_RBNE);
-  nvic_irq_enable(UART4_IRQn,0,2);
+  nvic_irq_enable(UART4_IRQn,0,0);
 }
 
 /**
@@ -137,7 +137,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 #ifdef DEBUG_COIN
 		printf("proccessStatus:%02d\r\n",proccessStatus);
 #endif	
-	TIM1_DelayMs(2);
+	RequestData(2);
 	if (proccessStatus==COMMAND_COIN_RETURN)
 	{	
 		if (ucCoinValidatorStatus==INITIALIZE_COIN_VALIDATOR)
@@ -327,7 +327,7 @@ void ProccessCoinCommand()
 		//空
 	}
 	/*延时2ms*/
-	//TIM1_DelayMs(1);	
+	//RequestData(1);	
 		/*开启接收中断*/
 	usart_receive_config(COIN_USART, USART_RECEIVE_ENABLE);
 }

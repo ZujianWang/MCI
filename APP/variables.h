@@ -8,8 +8,9 @@
 #ifdef DEBUG
 #define DEBUG_MAIN
 //#define DEBUG_COIN
-#define DEBUG_PAYTEF
-#define DEBUG_PLUSE
+//#define DEBUG_PAYTEF
+//#define DEBUG_PLUSE
+#define DEBUG_MODULE4G
 #endif
 
 #define FALSE 0
@@ -37,6 +38,8 @@ enum EventId
 	CHECK_COIN_UART_BUFFER=2,
 	SEND_PAYTEF_COMMAND,
 	CHECK_PAYTEF_UART_BUFFER,
+	SEND_4G_COMMAND,
+	CHECK_4G_UART_BUFFER,
 	EVENTID
 };
 enum CoinValidatorStatus
@@ -141,4 +144,62 @@ extern uint16_t ui16StartToWaitPulse;
 extern const uint8_t ucCoinTypeValues[];
 extern const uint8_t ucCoinTypeValueChannel[];
 extern const uint8_t ucDefaultCommandBytes[14];
+
+
+//4G模块
+enum Event4GModule
+{
+	IDLE=0,
+	QPOWD=1,
+	AT,
+	ATE0,
+	CPIN,
+	CREG,
+	CGREG,
+	QICSGP,
+	QIACT,
+	QIACT2,
+	QIOPEN,
+	QISEND,
+	QICLOSE
+};
+enum EventSever
+{
+	Sever_IDLE=0,
+	Sever_SignIn,
+	Sever_UploadMessage,
+	Sever_KeepAlive,
+};
+typedef struct
+{
+	uint8_t SIMOperator[10];
+	uint8_t SeverIP[16];								
+	uint8_t SeverPort[6];														
+}Module4GConfigTyp;
+
+extern const uint8_t ucDefaultServerIP[];
+extern const uint8_t ucDefaultServerPort[];
+extern uint8_t ucDefaultServerKeepAliveBytes[16];
+
+extern uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];				//投币机接收缓存
+extern uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
+
+extern typQueuePoint Module4GInBufferPoint;
+extern Module4GConfigTyp Module4GConfig;
+
+extern uint8_t ucModule4GCommand;
+extern uint8_t ucModule4GSubCommand;
+extern uint8_t ucModule4GCommandCounter;
+extern uint8_t ucModule4GCommandIndex;
+extern uint8_t ucModule4GOverTimeCount;
+extern uint8_t ucModule4GOverTimeIndex;
+extern uint8_t ucSIMOperatorLen;
+extern uint8_t ucServerIPLen;
+extern uint8_t ucServerPortLen;
+
+
+
+
+
+
 #endif /*__VARIABIES_H__ */
