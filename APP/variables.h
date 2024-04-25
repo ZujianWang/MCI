@@ -8,9 +8,9 @@
 #ifdef DEBUG
 #define DEBUG_MAIN
 //#define DEBUG_COIN
-//#define DEBUG_PAYTEF
-//#define DEBUG_PLUSE
-#define DEBUG_MODULE4G
+#define DEBUG_PAYTEF
+#define DEBUG_PLUSE
+//#define DEBUG_MODULE4G
 #endif
 
 #define FALSE 0
@@ -156,6 +156,7 @@ enum Event4GModule
 	CPIN,
 	CREG,
 	CGREG,
+	CGDCONT,
 	QICSGP,
 	QIACT,
 	QIACT2,
@@ -165,10 +166,10 @@ enum Event4GModule
 };
 enum EventSever
 {
-	Sever_IDLE=0,
-	Sever_SignIn,
+	Sever_SignIn=0,
 	Sever_UploadMessage,
 	Sever_KeepAlive,
+	Sever_IDLE,
 };
 typedef struct
 {
@@ -180,6 +181,7 @@ typedef struct
 extern const uint8_t ucDefaultServerIP[];
 extern const uint8_t ucDefaultServerPort[];
 extern uint8_t ucDefaultServerKeepAliveBytes[16];
+extern uint8_t ucDefaultServerSignInBytes[16];
 
 extern uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];				//投币机接收缓存
 extern uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];

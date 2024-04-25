@@ -13,6 +13,14 @@ void Init_Fwdgt()
 
 void InitSoftWare()
 {
+	//初始化任务
+	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
+	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
+	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
+	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
+	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
+	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
+	
 	//初始化投币机接收队列
 	CoinInBufferPoint.Head=0;
 	CoinInBufferPoint.Tail=0;
@@ -78,30 +86,20 @@ void InitSoftWare()
 	Module4GInBufferPoint.Len=IN_BUFFER_LENGTH;
 	
 	ucModule4GCommand=2;
-	ucModule4GSubCommand=3;
+	ucModule4GSubCommand=0;
 	ucModule4GCommandIndex=0;
-	ucModule4GCommandCounter=4;
+	ucModule4GCommandCounter=5;
 	ucModule4GOverTimeCount=0;
-	ucModule4GOverTimeIndex=3;
+	ucModule4GOverTimeIndex=0;
 	ucServerIPLen=0;
 	ucServerPortLen=0;
 
-	MemoryCopy((uint8_t *)Module4GConfig.SIMOperator,"UNINET",strlen("UNINET"));
-	ucSIMOperatorLen=strlen("UNINET");
 	MemoryCopy((uint8_t *)Module4GConfig.SeverIP,"8.135.10.183",strlen("8.135.10.183"));
 	ucServerIPLen=strlen("8.135.10.183");
-	MemoryCopy((uint8_t *)Module4GConfig.SeverPort,"33021",strlen("33021"));
-	ucServerPortLen=strlen("36869");
-	
-	
+	MemoryCopy((uint8_t *)Module4GConfig.SeverPort,"34029",strlen("34029"));
+	ucServerPortLen=strlen("34029"); 	
 
-	//初始化任务
-	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
-	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
-	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
-	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
-	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
-	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
+
 
 	ResetNayaxUnit();
 	
@@ -118,15 +116,17 @@ void master_mcu_main()
 	
 //	Init_Fwdgt();
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
+	InitSoftWare();
 #ifdef DEBUG_MAIN
 	debug_uartx_init();
-	TIM1_Init();
 	printf("systemInit\r\n");
+	printf("SeverIP:%s\r\n",Module4GConfig.SeverIP);
+	printf("SeverPort:%s\r\n",Module4GConfig.SeverPort);
 #endif	
 	Master_IO_Init();
 	coin_uartx_init();
 	paytef_uartx_init();
-	InitSoftWare();
+	module_4g_uartx_init();
 	TIMx_Init();
 
 #ifdef DEBUG_MAIN

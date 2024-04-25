@@ -241,14 +241,14 @@ void TIM4_Init(void)//250ms
     timer_interrupt_enable(TIMER4, TIMER_INT_UP);
     timer_enable(TIMER4);
 }
-void TIM5_Init(void)//200ms
+void TIM5_Init(void)//100ms
 {
     timer_parameter_struct tim_struct= {0}; 
     rcu_periph_clock_enable(RCU_TIMER5);
     
     tim_struct.counterdirection = TIMER_COUNTER_UP; 
     tim_struct.prescaler = (12000 - 1);  // 120MHz / 12000 = 10kHz
-    tim_struct.period = (2000 - 1);  	// 10khz/10000 =1hz
+    tim_struct.period = (1000 - 1);  	// 10khz/10000 =10hz
     
     timer_init(TIMER5, &tim_struct);
     
@@ -256,7 +256,7 @@ void TIM5_Init(void)//200ms
     
     timer_interrupt_flag_clear(TIMER5, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER5, TIMER_INT_UP);
-    timer_enable(TIMER5);
+    timer_disable(TIMER5);
 }
 void TIM6_Init(void)//2s
 {
@@ -379,11 +379,12 @@ void TIMER4_IRQHandler(void)//250ms
 }
 void TIMER5_IRQHandler(void)//200ms
 {
-    if(SET == timer_interrupt_flag_get(TIMER5, TIMER_INT_FLAG_UP))
-		{
-       timer_interrupt_flag_clear(TIMER5, TIMER_INT_FLAG_UP);
-    }
-		gpio_bit_write(GPIOC, GPIO_PIN_1,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_1)));
+	if(SET == timer_interrupt_flag_get(TIMER5, TIMER_INT_FLAG_UP))
+	{
+		timer_interrupt_flag_clear(TIMER5, TIMER_INT_FLAG_UP);
+		AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+		timer_disable(TIMER5);
+	}		
 }
 void TIMER6_IRQHandler(void)//2s
 {

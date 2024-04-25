@@ -431,11 +431,6 @@
               <FileType>1</FileType>
               <FilePath>.\APP\debug_usart.c</FilePath>
             </File>
-            <File>
-              <FileName>timer1.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\timer1.c</FilePath>
-            </File>
           </Files>
         </Group>
         <Group>

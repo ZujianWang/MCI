@@ -82,3 +82,4 @@ uint8_t ucServerPortLen;
 const uint8_t ucDefaultServerIP[] = "8.135.10.183";
 const uint8_t ucDefaultServerPort[] = "5000";
 uint8_t ucDefaultServerKeepAliveBytes[16] = "Please Wait!";
+uint8_t ucDefaultServerSignInBytes[16] = "MCI SignIn!";

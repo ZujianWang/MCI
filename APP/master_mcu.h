@@ -11,6 +11,7 @@
 #include "master_io.h"
 #include "master_timer.h"
 #include "debug_usart.h"
+#include "libarary.h"
 
 void master_mcu_main();
 
