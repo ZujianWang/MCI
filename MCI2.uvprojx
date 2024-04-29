@@ -382,11 +382,6 @@
               <FilePath>.\APP\main.c</FilePath>
             </File>
             <File>
-              <FileName>aux_mcu.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\aux_mcu.c</FilePath>
-            </File>
-            <File>
               <FileName>master_mcu.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\master_mcu.c</FilePath>
@@ -395,11 +390,6 @@
               <FileName>master_io.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\master_io.c</FilePath>
-            </File>
-            <File>
-              <FileName>master_timer.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\master_timer.c</FilePath>
             </File>
             <File>
               <FileName>coin.c</FileName>
@@ -417,14 +407,39 @@
               <FilePath>.\APP\4G_module.c</FilePath>
             </File>
             <File>
-              <FileName>libarary.c</FileName>
+              <FileName>master_slave_communication.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\APP\libarary.c</FilePath>
+              <FilePath>.\APP\master_slave_communication.c</FilePath>
+            </File>
+            <File>
+              <FileName>aux_mcu.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\aux_mcu.c</FilePath>
+            </File>
+            <File>
+              <FileName>slave_io.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\slave_io.c</FilePath>
+            </File>
+            <File>
+              <FileName>slave_master_communication.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\slave_master_communication.c</FilePath>
+            </File>
+            <File>
+              <FileName>timer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\timer.c</FilePath>
             </File>
             <File>
               <FileName>variables.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\variables.c</FilePath>
+            </File>
+            <File>
+              <FileName>libarary.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\libarary.c</FilePath>
             </File>
             <File>
               <FileName>debug_usart.c</FileName>

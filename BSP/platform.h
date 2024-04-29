@@ -1,10 +1,10 @@
-/* Copyright placeholder. */
-
 /* Platform functionalities. */
 #ifndef __MCI2_PLATFORM_H__
 #define __MCI2_PLATFORM_H__
 
-/* TODO: Changed to check by ID. */
-__STATIC_INLINE int  platform_is_master_mcu(void) {return 0;};
+// Product ID
+#define PRODUCT_ID_MASTER                   (uint32_t)0x46455633    //GD32F303VET6
+#define PRODUCT_ID_SLAVE                    (uint32_t)0x46425233    //GD32F303RBT6
+#define PRODUCT_ID_ADDR                     (uint32_t *)(FMC_BASE + 0x0100)     //FMC_PID
 
 #endif /*__MCI2_PLATFORM_H__ */

@@ -293,7 +293,6 @@ void Proccess4GModuleCommand()
 	if(ucModule4GCommand >= AT && ucModule4GCommand != QICLOSE)
 	{
 		ucModule4GOverTimeCount=ui16DefaultModule4GOverTimeCount[ucModule4GCommand];
-		gpio_bit_reset(GPIOC, GPIO_PIN_1);
 		timer_enable(TIMER5);				
 	}	
 	else

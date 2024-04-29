@@ -1,8 +1,7 @@
-#ifndef __VARIABIES_H__
-#define __VARIABIES_H__
+#ifndef __MASTER_VARIABIES_H__
+#define __MASTER_VARIABIES_H__
 
 #include <stdint.h>
-
 #define DEBUG
 
 #ifdef DEBUG
@@ -204,4 +203,30 @@ extern uint8_t ucServerPortLen;
 
 
 
-#endif /*__VARIABIES_H__ */
+//=====================================//
+/*Slave MCU Variables*/
+extern uint8_t SlaveInBuffer[IN_BUFFER_LENGTH];
+extern uint8_t SlaveOutBuffer[OUT_BUFFER_LENGTH];
+
+
+extern typQueuePoint SlaveInBufferPoint;
+
+extern uint8_t WaterPressureSensor;
+extern uint8_t AirPressureSensor;
+extern uint8_t SuctionSensor;
+extern uint8_t ucPrintDebugFlag;
+extern uint8_t ucProcessSPIDataFlag;
+extern uint8_t ucQueryDAMFlag;
+
+
+
+
+
+
+
+//=====================================//
+
+
+
+
+#endif /*__MASTER_VARIABIES_H__ */

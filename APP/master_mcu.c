@@ -2,15 +2,6 @@
 
 void (*Execute[32])(void);
 
-void Init_Fwdgt()
-{
-	rcu_osci_on(RCU_IRC40K);
-	fwdgt_write_enable();
-	fwdgt_config(0xFFFU,FWDGT_PSC_DIV16);//820*2ms重启
-	fwdgt_write_disable();
-	fwdgt_enable();
-}
-
 void InitSoftWare()
 {
 	//初始化任务
@@ -100,7 +91,6 @@ void InitSoftWare()
 	ucServerPortLen=strlen("34029"); 	
 
 
-
 	ResetNayaxUnit();
 	
 	
@@ -114,26 +104,28 @@ void master_mcu_main()
 	uint8_t head,tail;
 	enum EventId eventID;	
 	
-//	Init_Fwdgt();
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
-	InitSoftWare();
-#ifdef DEBUG_MAIN
-	debug_uartx_init();
-	printf("systemInit\r\n");
-	printf("SeverIP:%s\r\n",Module4GConfig.SeverIP);
-	printf("SeverPort:%s\r\n",Module4GConfig.SeverPort);
-#endif	
+	
+//	Init_Fwdgt();
 	Master_IO_Init();
 	coin_uartx_init();
 	paytef_uartx_init();
 	module_4g_uartx_init();
+	MasterSPICommunicationInit();
 	TIMx_Init();
+	
+	InitSoftWare();
+	
+#ifdef DEBUG_MAIN
+//	debug_uartx_init();
+	printf("systemInit\r\n");
+	printf("SeverIP:%s\r\n",Module4GConfig.SeverIP);
+	printf("SeverPort:%s\r\n",Module4GConfig.SeverPort);
+#endif	
 
 #ifdef DEBUG_MAIN
 	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
 	gpio_bit_reset(GPIOC, GPIO_PIN_0);	
-	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_1);
-	gpio_bit_reset(GPIOC, GPIO_PIN_1);	
 #endif	
 	for(;;)
 	{			

@@ -83,3 +83,29 @@ const uint8_t ucDefaultServerIP[] = "8.135.10.183";
 const uint8_t ucDefaultServerPort[] = "5000";
 uint8_t ucDefaultServerKeepAliveBytes[16] = "Please Wait!";
 uint8_t ucDefaultServerSignInBytes[16] = "MCI SignIn!";
+
+
+
+//=====================================//
+/*Slave MCU Variables*/
+uint8_t SlaveInBuffer[IN_BUFFER_LENGTH];
+uint8_t SlaveOutBuffer[OUT_BUFFER_LENGTH];
+
+
+typQueuePoint SlaveInBufferPoint;
+
+
+uint8_t WaterPressureSensor;
+uint8_t AirPressureSensor;
+uint8_t SuctionSensor;
+uint8_t ucPrintDebugFlag;
+uint8_t ucProcessSPIDataFlag;
+uint8_t ucQueryDAMFlag;
+
+
+
+
+
+
+//=====================================//
+

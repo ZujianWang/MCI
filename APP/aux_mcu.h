@@ -1,16 +1,14 @@
-/* Copyright placeholder. */
-
-#ifndef __MCI2_AUX_MCU_H__
-#define __MCI2_AUX_MCU_H__
+#ifndef __AUX_MCU_H__
+#define __AUX_MCU_H__
 
 #include "stdint.h"
+#include "slave_io.h"
+#include "slave_master_communication.h"
+#include "timer.h"
+#include "variables.h"
+#include "debug_usart.h"
 
-/* AUX MCU specific globals. */
-struct  aux_global_vars_t {
-    uint32_t     dummy;
-};
-
-int  aux_mcu_main(struct aux_global_vars_t *p_glob);
+void  aux_mcu_main();
 
 #endif /*__MCI2_AUX_MCU_H__ */
 

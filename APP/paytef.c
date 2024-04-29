@@ -410,6 +410,8 @@ void ProcessCardTransaction()
 		ucMultiPulseDelay=MULTI_PULSE_INTERVAL_COUNT;
 		ucCoinOutEnable=TRUE;
 		ucPulseOutType=PULSE_OUT_CARD;
+	
+		gpio_bit_reset(GPIOC, GPIO_PIN_1);
 }
 uint8_t ProcessWaitPulses()
 {
@@ -418,6 +420,7 @@ uint8_t ProcessWaitPulses()
 	if (ui16StartToWaitPulse >= runConfig.ui16AdBlueFlowDelayCount)
 	{
 		waitPulseStop = TRUE;
+		gpio_bit_set(GPIOC, GPIO_PIN_1);
 #ifdef DEBUG
 		printf("Normal Mode Wait Pulse Overtime, Reset AdBlue Status and Wait Keep Alive! \r\n");
 #endif
@@ -425,6 +428,7 @@ uint8_t ProcessWaitPulses()
 	else if (ucBottonPluse == 0)
 	{
 		waitPulseStop = TRUE;
+		gpio_bit_set(GPIOC, GPIO_PIN_1);
 #ifdef DEBUG
 		printf("Normal Mode Pulse Finish, Reset AdBlue Status and Wait Keep Alive! \r\n");
 #endif
@@ -439,7 +443,7 @@ uint8_t ProcessWaitPulses()
 	}
 	else//继续等待脉冲
 	{
-#ifdef DEBUG_UART
+#ifdef DEBUG_MAIN
 		printf("Wait Pulse, Normal Mode\r\n");
 #endif
 		ucCommand = TELEVEND_CMD_KEEP_ALIVE;
@@ -479,6 +483,7 @@ uint8_t ProcessEventCode(uint16_t startIndex,uint16_t currentDataLength)
 		//处理脉冲
 		ProcessCardTransaction();			
 		
+		ui16StartToWaitPulse = 1;
 		ucPulseOutType=PULSE_OUT_CARD;
 		ucCommand=TELEVEND_CMD_END_SESSION;
 		ucNayaxCommandWaitIndex = TELEVEND_CMD_DELAY;	
