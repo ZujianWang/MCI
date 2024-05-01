@@ -27,10 +27,10 @@ void Master_IO_Init()
 	gpio_bit_set(GPIOC, GPIO_PIN_1);	
 	
 	//Flow_detect	
-	gpio_init(GPIOC, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
-	nvic_irq_enable(EXTI3_IRQn, 2, 0);
-	exti_init(EXTI_3, EXTI_INTERRUPT, EXTI_TRIG_FALLING);
-	exti_interrupt_flag_clear(EXTI_1);
+//	gpio_init(GPIOC, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
+//	nvic_irq_enable(EXTI3_IRQn, 2, 0);
+//	exti_init(EXTI_3, EXTI_INTERRUPT, EXTI_TRIG_FALLING);
+//	exti_interrupt_flag_clear(EXTI_1);
 	
 	
 	
@@ -58,9 +58,9 @@ void coin_channel(uint8_t *dataBuffer)
 
 
 //Á÷Á¿¼ì²â
-void EXTI_3_IRQHandler(void)
-{
-//    if (RESET != exti_interrupt_flag_get()) {
-//        exti_interrupt_flag_clear();
+//void EXTI_3_IRQHandler(void)
+//{
+//    if (RESET != exti_interrupt_flag_get(EXTI_3)) {
+//        exti_interrupt_flag_clear(EXTI_3);
 //    }
-}
+//}
