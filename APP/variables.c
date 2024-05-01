@@ -68,6 +68,9 @@ typQueuePoint EventQueuePoint;
 typQueuePoint Module4GInBufferPoint;
 Module4GConfigTyp Module4GConfig;
 
+uint32_t uniqueID_L;
+uint32_t uniqueID_M;
+uint32_t uniqueID_H;
 uint8_t ucModule4GCommand;
 uint8_t ucModule4GSubCommand;
 uint8_t ucModule4GCommandCounter;
@@ -94,10 +97,14 @@ uint8_t SlaveOutBuffer[OUT_BUFFER_LENGTH];
 
 typQueuePoint SlaveInBufferPoint;
 
+uint8_t IsGroup1Ready;
+uint8_t WaterPressureSensor_Group1;
+uint8_t AirPressureSensor_Group1;
+uint8_t SuctionSensor_Group1;
+uint8_t WaterPressureSensor_Group2;
+uint8_t AirPressureSensor_Group2;
+uint8_t SuctionSensor_Group2;
 
-uint8_t WaterPressureSensor;
-uint8_t AirPressureSensor;
-uint8_t SuctionSensor;
 uint8_t ucPrintDebugFlag;
 uint8_t ucProcessSPIDataFlag;
 uint8_t ucQueryDAMFlag;

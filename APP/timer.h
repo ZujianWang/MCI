@@ -2,11 +2,11 @@
 #define __timer_H__
 
 #include "gd32f30x.h"
-#include "variables.h"
-#include "master_pin.h"
-#include "debug_usart.h"
-#include "libarary.h"
 #include "master_io.h"
+
+#include "spi_communication.h"
+#include "libarary.h"
+#include "variables.h"
 
 static __IO uint32_t timer1_val;
 

@@ -7,7 +7,7 @@
 #include "gd32f30x.h"
 #include <stdint.h>
 #include "variables.h"
-#include "debug_usart.h"
+#include "spi_communication.h"
 #include "libarary.h"
 #include "master_io.h"
 

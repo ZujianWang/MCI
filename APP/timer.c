@@ -13,7 +13,7 @@ void ProcessChannelOut()
 			coin_channel(COIN_CHANNEL);		
 			ui16PulseOutTimerIndex++;
 #ifdef DEBUG_PLUSE
-		printf("coin p Start\r\n");
+		printf("Coin p Start\r\n");
 #endif
 		}
 		else
@@ -276,8 +276,8 @@ void TIMx_Init(void)
 	TIM2_Init();
 	TIM3_Init();
 	TIM4_Init();
-	TIM5_Init();
-	TIM6_Init();
+//	TIM5_Init();
+//	TIM6_Init();
 }
 
 void RequestData(__IO uint32_t ms)
@@ -365,7 +365,7 @@ void TIMER4_IRQHandler(void)//250ms
 		{
         timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);  
     }
-		if(ucModule4GCommandIndex<ucModule4GCommandCounter)
+		if(ucModule4GCommandIndex < ucModule4GCommandCounter)
 		{
 			ucModule4GCommandIndex++;
 		}

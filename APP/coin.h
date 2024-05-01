@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include "variables.h"
 #include "libarary.h"
-#include "debug_usart.h"
+#include "spi_communication.h"
 
 #define UNKNOW_COIN_RETURN			0
 #define COMMAND_COIN_RETURN			1

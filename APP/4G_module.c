@@ -121,8 +121,49 @@ uint8_t Generate4GModuleSendData(uint8_t commandID)
 	}
 	else if(commandID == Sever_SignIn)
 	{
-		dataLen=StringCopy((uint8_t *)&Module4GOutBuffer[dataIndex],ucDefaultServerSignInBytes,sizeof(ucDefaultServerSignInBytes));	
-		dataIndex += dataLen;
+		Module4GOutBuffer[dataIndex++] = '@';
+		Module4GOutBuffer[dataIndex++] = '@';
+		sprintf(&Module4GOutBuffer[dataIndex],"%x",uniqueID_H);
+		
+		
+		
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"TCP",strlen("TCP"));//Serial Number
+		dataIndex += strlen("TCP");
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"TCP",strlen("TCP"));//MCI Version
+		dataIndex += strlen("TCP");
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//APP Version
+		dataIndex += ucServerIPLen;
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Layout1
+		dataIndex += ucServerIPLen;
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Layout2
+		dataIndex += ucServerIPLen;
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Botton Price
+		dataIndex += ucServerIPLen;
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Botton Time
+		dataIndex += ucServerIPLen;
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Botton Enable
+		dataIndex += ucServerIPLen;
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Connecting Time
+		dataIndex += ucServerIPLen;
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Server IP
+		dataIndex += ucServerIPLen;
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,ucServerPortLen);//Server PORT
+		dataIndex += ucServerPortLen;
+		Module4GOutBuffer[dataIndex++] = '#';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,ucServerPortLen);//Pluse Time
+		dataIndex += ucServerPortLen;
+		Module4GOutBuffer[dataIndex++] = '%';
+		Module4GOutBuffer[dataIndex++] = '%';
 	}
 	else if(commandID == Sever_UploadMessage)
 	{

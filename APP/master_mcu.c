@@ -99,25 +99,28 @@ void InitSoftWare()
 	/*     */
 }
 
+void GetuniqueID(uint32_t *ProductId_L,uint32_t *ProductId_M,uint32_t *ProductId_H)
+{
+   memcpy(ProductId_H, UINQUE_ID_H_ADDR, 4);
+   memcpy(ProductId_M, UINQUE_ID_M_ADDR, 4);
+   memcpy(ProductId_L, UINQUE_ID_L_ADDR, 4);
+}
+
 void master_mcu_main()
 {
 	uint8_t head,tail;
 	enum EventId eventID;	
 	
-	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
+	GetuniqueID(&uniqueID_L,&uniqueID_M,&uniqueID_H);
 	
-//	Init_Fwdgt();
 	Master_IO_Init();
 	coin_uartx_init();
 	paytef_uartx_init();
-	module_4g_uartx_init();
-	MasterSPICommunicationInit();
-	TIMx_Init();
-	
+	module_4g_uartx_init();			
 	InitSoftWare();
-	
+	TIMx_Init();
 #ifdef DEBUG_MAIN
-//	debug_uartx_init();
+	debug_uartx_init();
 	printf("systemInit\r\n");
 	printf("SeverIP:%s\r\n",Module4GConfig.SeverIP);
 	printf("SeverPort:%s\r\n",Module4GConfig.SeverPort);
@@ -128,7 +131,7 @@ void master_mcu_main()
 	gpio_bit_reset(GPIOC, GPIO_PIN_0);	
 #endif	
 	for(;;)
-	{			
+	{	
 		head=EventQueuePoint.Head;
 		tail=EventQueuePoint.Tail;
 		if(head==tail)//若没有事件发生，则重新查询

@@ -2,6 +2,7 @@
 #include "systick.h"
 #include "master_mcu.h"
 #include "aux_mcu.h"
+#include "spi_communication.h"
 #include "platform.h"
 #include <stdio.h>
 
@@ -23,9 +24,12 @@ void GetProductID(uint32_t *temp_ProductId)
 
 int main(void)
 {
-	SystemInit();	 	
+	SystemInit();
+	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
 
 	GetProductID(&mProductId);
+//	SPICommunicationInit();
+
 //	Init_Fwdgt();
 	if(mProductId == PRODUCT_ID_MASTER)
 	{

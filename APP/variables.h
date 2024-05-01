@@ -8,7 +8,7 @@
 #define DEBUG_MAIN
 //#define DEBUG_COIN
 #define DEBUG_PAYTEF
-#define DEBUG_PLUSE
+//#define DEBUG_PLUSE
 //#define DEBUG_MODULE4G
 #endif
 
@@ -188,6 +188,9 @@ extern uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
 extern typQueuePoint Module4GInBufferPoint;
 extern Module4GConfigTyp Module4GConfig;
 
+extern uint32_t uniqueID_L;
+extern uint32_t uniqueID_M;
+extern uint32_t uniqueID_H;
 extern uint8_t ucModule4GCommand;
 extern uint8_t ucModule4GSubCommand;
 extern uint8_t ucModule4GCommandCounter;
@@ -211,9 +214,14 @@ extern uint8_t SlaveOutBuffer[OUT_BUFFER_LENGTH];
 
 extern typQueuePoint SlaveInBufferPoint;
 
-extern uint8_t WaterPressureSensor;
-extern uint8_t AirPressureSensor;
-extern uint8_t SuctionSensor;
+extern uint8_t IsGroup1Ready;
+extern uint8_t WaterPressureSensor_Group1;
+extern uint8_t AirPressureSensor_Group1;
+extern uint8_t SuctionSensor_Group1;
+extern uint8_t WaterPressureSensor_Group2;
+extern uint8_t AirPressureSensor_Group2;
+extern uint8_t SuctionSensor_Group2;
+
 extern uint8_t ucPrintDebugFlag;
 extern uint8_t ucProcessSPIDataFlag;
 extern uint8_t ucQueryDAMFlag;

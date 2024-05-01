@@ -58,9 +58,9 @@ void coin_channel(uint8_t *dataBuffer)
 
 
 //Á÷Á¿¼ì²â
-//void EXTI_3_IRQHandler(void)
-//{
-//    if (RESET != exti_interrupt_flag_get(EXTI_3)) {
-//        exti_interrupt_flag_clear(EXTI_3);
+void EXTI_3_IRQHandler(void)
+{
+//    if (RESET != exti_interrupt_flag_get()) {
+//        exti_interrupt_flag_clear();
 //    }
-//}
+}

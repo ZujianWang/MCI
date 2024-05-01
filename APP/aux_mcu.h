@@ -3,10 +3,9 @@
 
 #include "stdint.h"
 #include "slave_io.h"
-#include "slave_master_communication.h"
-#include "timer.h"
+#include "slave_DAM.h"
+#include "spi_communication.h"
 #include "variables.h"
-#include "debug_usart.h"
 
 void  aux_mcu_main();
 

@@ -3,7 +3,7 @@
 
 #include "gd32f30x.h"
 #include "variables.h"
-#include "debug_usart.h"
+#include "spi_communication.h"
 
 
 void Slave_IO_Init();
