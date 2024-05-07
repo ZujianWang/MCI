@@ -7,9 +7,10 @@
 #ifdef DEBUG
 #define DEBUG_MAIN
 //#define DEBUG_COIN
-#define DEBUG_PAYTEF
+//#define DEBUG_PAYTEF
+//#define DEBUG_DAM
 //#define DEBUG_PLUSE
-//#define DEBUG_MODULE4G
+#define DEBUG_MODULE4G
 #endif
 
 #define FALSE 0
@@ -39,6 +40,8 @@ enum EventId
 	CHECK_PAYTEF_UART_BUFFER,
 	SEND_4G_COMMAND,
 	CHECK_4G_UART_BUFFER,
+	SEND_DAM_COMMAND,
+	CHECK_DAM_BUFFER,
 	EVENTID
 };
 enum CoinValidatorStatus
@@ -108,7 +111,7 @@ enum PaytedEvent
 };
 typedef struct 
 {
-	uint16_t ui16AdBlueFlowDelayCount;
+	uint16_t 	ui16AdBlueFlowDelayCount;
 	
 }typRunConfig;
 
@@ -166,21 +169,23 @@ enum Event4GModule
 enum EventSever
 {
 	Sever_SignIn=0,
-	Sever_UploadMessage,
+	Sever_UploadSensorData,
+	Sever_Alarm,
 	Sever_KeepAlive,
-	Sever_IDLE,
 };
 typedef struct
 {
+	uint8_t SeralNumber[16];
 	uint8_t SIMOperator[10];
 	uint8_t SeverIP[16];								
 	uint8_t SeverPort[6];														
 }Module4GConfigTyp;
 
-extern const uint8_t ucDefaultServerIP[];
-extern const uint8_t ucDefaultServerPort[];
-extern uint8_t ucDefaultServerKeepAliveBytes[16];
-extern uint8_t ucDefaultServerSignInBytes[16];
+extern uint8_t ucDefaultSerialNumber[16];
+extern uint8_t ucDefaultServerIP[16];
+extern uint8_t ucDefaultServerPort[6];
+extern uint8_t ucDefaultKeepAlive[12];
+
 
 extern uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];				//投币机接收缓存
 extern uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
@@ -188,9 +193,6 @@ extern uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
 extern typQueuePoint Module4GInBufferPoint;
 extern Module4GConfigTyp Module4GConfig;
 
-extern uint32_t uniqueID_L;
-extern uint32_t uniqueID_M;
-extern uint32_t uniqueID_H;
 extern uint8_t ucModule4GCommand;
 extern uint8_t ucModule4GSubCommand;
 extern uint8_t ucModule4GCommandCounter;
@@ -202,7 +204,24 @@ extern uint8_t ucServerIPLen;
 extern uint8_t ucServerPortLen;
 
 
+//传感器数据
+extern uint8_t DAMInBuffer[IN_BUFFER_LENGTH];		//SPI通讯接收传感器数据接收缓存
+extern uint8_t DAMOutBuffer[OUT_BUFFER_LENGTH];
 
+extern typQueuePoint DAMInBufferPoint;
+
+extern uint8_t ucQuerySlaveNoResponseCount;
+
+extern uint16_t SensorData[6][2];
+
+
+//参数设置数据
+extern uint8_t ParameterInBuffer[IN_BUFFER_LENGTH];		
+extern uint8_t ParameterOutBuffer[OUT_BUFFER_LENGTH];
+
+extern typQueuePoint ParameterInBufferPoint;
+
+extern uint8_t ucParameterNoResponseCount;            
 
 
 

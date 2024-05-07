@@ -276,8 +276,8 @@ void TIMx_Init(void)
 	TIM2_Init();
 	TIM3_Init();
 	TIM4_Init();
-//	TIM5_Init();
-//	TIM6_Init();
+	TIM5_Init();
+	TIM6_Init();
 }
 
 void RequestData(__IO uint32_t ms)

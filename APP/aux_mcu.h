@@ -2,6 +2,7 @@
 #define __AUX_MCU_H__
 
 #include "stdint.h"
+#include "timer.h"
 #include "slave_io.h"
 #include "slave_DAM.h"
 #include "spi_communication.h"

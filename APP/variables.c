@@ -68,9 +68,6 @@ typQueuePoint EventQueuePoint;
 typQueuePoint Module4GInBufferPoint;
 Module4GConfigTyp Module4GConfig;
 
-uint32_t uniqueID_L;
-uint32_t uniqueID_M;
-uint32_t uniqueID_H;
 uint8_t ucModule4GCommand;
 uint8_t ucModule4GSubCommand;
 uint8_t ucModule4GCommandCounter;
@@ -82,12 +79,29 @@ uint8_t ucSIMOperatorLen;
 uint8_t ucServerIPLen;
 uint8_t ucServerPortLen;
 
-const uint8_t ucDefaultServerIP[] = "8.135.10.183";
-const uint8_t ucDefaultServerPort[] = "5000";
-uint8_t ucDefaultServerKeepAliveBytes[16] = "Please Wait!";
-uint8_t ucDefaultServerSignInBytes[16] = "MCI SignIn!";
+uint8_t ucDefaultSerialNumber[16] = "123456789abcdef";
+uint8_t ucDefaultServerIP[16] = "8.135.10.183";
+uint8_t ucDefaultServerPort[6] = "37212";
+uint8_t ucDefaultKeepAlive[12] = "@@WaitData##";
+
+//传感器数据
+uint8_t DAMInBuffer[IN_BUFFER_LENGTH];		//SPI通讯接收传感器数据接收缓存
+uint8_t DAMOutBuffer[OUT_BUFFER_LENGTH];
+
+typQueuePoint DAMInBufferPoint;
+
+uint8_t ucQuerySlaveNoResponseCount;
+
+uint16_t SensorData[6][2];
 
 
+//参数设置数据
+uint8_t ParameterInBuffer[IN_BUFFER_LENGTH];		
+uint8_t ParameterOutBuffer[OUT_BUFFER_LENGTH];
+
+typQueuePoint ParameterInBufferPoint;
+
+uint8_t ucParameterNoResponseCount;            
 
 //=====================================//
 /*Slave MCU Variables*/

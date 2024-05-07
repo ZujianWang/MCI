@@ -22,6 +22,7 @@ void SlaveSoftwareInit()
 
 void aux_mcu_main()
 {
+	TIMx_Init();
 	Slave_IO_Init();
 	debug_uartx_init();
 	SlaveSoftwareInit();
@@ -33,6 +34,7 @@ void aux_mcu_main()
 		{
 			ucPrintDebugFlag = 0;
 			printf("%s\r\n",SlaveInBuffer);
+			MemorySet((uint8_t *)&SlaveInBuffer,0,IN_BUFFER_LENGTH);
 			ClearQueue((typQueuePoint *)&SlaveInBufferPoint);
 		}
 		if(ucProcessSPIDataFlag)
@@ -43,10 +45,10 @@ void aux_mcu_main()
 		{
 			
 		}
-//		printf("This is slave test\r\n");
+		//printf("This is slave test\r\n");
 		gpio_bit_write(GPIOB, GPIO_PIN_7,(1-gpio_output_bit_get(GPIOB, GPIO_PIN_7)));
-//		RequestData(50);
-		for(i=0;i<600000;i++);
+		RequestData(5);
+//		for(i=0;i<600000;i++);
 
 	}
 }

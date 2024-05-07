@@ -5,12 +5,15 @@ void (*Execute[32])(void);
 void InitSoftWare()
 {
 	//初始化任务
-	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
-	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
-	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
-	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
+//	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
+//	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
+//	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
+//	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
 	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
 	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
+//	Execute[SEND_DAM_COMMAND-1]=RequestSensorCommand;
+//	Execute[CHECK_DAM_BUFFER-1]=ProcessSensorData;
+	
 	
 	//初始化投币机接收队列
 	CoinInBufferPoint.Head=0;
@@ -85,10 +88,22 @@ void InitSoftWare()
 	ucServerIPLen=0;
 	ucServerPortLen=0;
 
-	MemoryCopy((uint8_t *)Module4GConfig.SeverIP,"8.135.10.183",strlen("8.135.10.183"));
-	ucServerIPLen=strlen("8.135.10.183");
-	MemoryCopy((uint8_t *)Module4GConfig.SeverPort,"34029",strlen("34029"));
-	ucServerPortLen=strlen("34029"); 	
+	MemoryCopy((uint8_t *)Module4GConfig.SeralNumber,ucDefaultSerialNumber,sizeof(ucDefaultSerialNumber));
+	MemoryCopy((uint8_t *)Module4GConfig.SeverIP,ucDefaultServerIP,sizeof(ucDefaultServerIP));
+	MemoryCopy((uint8_t *)Module4GConfig.SeverPort,ucDefaultServerPort,sizeof(ucDefaultServerPort));
+
+
+	//SPI通讯传感器数据
+	MemorySet((uint8_t *)&DAMInBuffer,0,sizeof(DAMInBuffer));
+
+	DAMInBufferPoint.Head=0;
+	DAMInBufferPoint.Tail=0;
+	DAMInBufferPoint.QueueLen=0;
+	DAMInBufferPoint.Len=EVENT_QUEUE_LENGTH;
+
+	ucQuerySlaveNoResponseCount = 0;
+
+
 
 
 	ResetNayaxUnit();
@@ -99,19 +114,10 @@ void InitSoftWare()
 	/*     */
 }
 
-void GetuniqueID(uint32_t *ProductId_L,uint32_t *ProductId_M,uint32_t *ProductId_H)
-{
-   memcpy(ProductId_H, UINQUE_ID_H_ADDR, 4);
-   memcpy(ProductId_M, UINQUE_ID_M_ADDR, 4);
-   memcpy(ProductId_L, UINQUE_ID_L_ADDR, 4);
-}
-
 void master_mcu_main()
 {
 	uint8_t head,tail;
 	enum EventId eventID;	
-	
-	GetuniqueID(&uniqueID_L,&uniqueID_M,&uniqueID_H);
 	
 	Master_IO_Init();
 	coin_uartx_init();
@@ -122,6 +128,7 @@ void master_mcu_main()
 #ifdef DEBUG_MAIN
 	debug_uartx_init();
 	printf("systemInit\r\n");
+	printf("SeralNumber:%s\r\n",Module4GConfig.SeralNumber);
 	printf("SeverIP:%s\r\n",Module4GConfig.SeverIP);
 	printf("SeverPort:%s\r\n",Module4GConfig.SeverPort);
 #endif	

@@ -64,8 +64,7 @@ void SPI0_IRQHandler(void)
 	uint8_t temp;
 	if(spi_i2s_flag_get(SLAVE_COM_SPI,SPI_FLAG_RBNE) == SET)
 	{
-		SPI_STAT(SPI0) &= ~SPI_FLAG_RBNE;
-		
+		temp = spi_i2s_data_receive(SLAVE_COM_SPI);
 		AddDataToQueue(temp,(typQueuePoint *)&SlaveInBufferPoint,(uint8_t *)&SlaveInBuffer);		
 		if(SlaveInBufferPoint.QueueLen > 3)
 		{
@@ -74,20 +73,20 @@ void SPI0_IRQHandler(void)
 	}
 }
 
-void SPI1_IRQHandler(void)
-{
-	uint8_t temp;
-	if(spi_i2s_flag_get(MASTER_COM_SPI,SPI_FLAG_RBNE) == SET)
-	{
-		temp = spi_i2s_data_receive(SLAVE_COM_SPI);
+//void SPI1_IRQHandler(void)
+//{
+//	uint8_t temp;
+//	if(spi_i2s_flag_get(MASTER_COM_SPI,SPI_FLAG_RBNE) == SET)
+//	{
+//		temp = spi_i2s_data_receive(SLAVE_COM_SPI);
 //		AddDataToQueue(temp,(typQueuePoint *)&SlaveInBufferPoint,(uint8_t *)&SlaveInBuffer);
 //		
 //		if(SlaveInBufferPoint.QueueLen > 3)
 //		{
 //			ucPrintDebugFlag = 1;
 //		}
-	}
-}
+//	}
+//}
 
 void debug_uartx_init(void)
 {
@@ -157,3 +156,13 @@ int fputc(int ch, FILE *f)
 //	}
 //  return ch;
 //}
+
+void spi_send_data(const uint8_t *data,uint16_t datalen)
+{
+	uint32_t i = 0;
+	for(i=0;i<datalen;i++)
+	{
+		spi_i2s_data_transmit(SPI1, *data++);	
+		while(spi_i2s_flag_get(SPI1, SPI_FLAG_TBE)==RESET);
+	}
+}

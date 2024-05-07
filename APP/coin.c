@@ -127,7 +127,6 @@ uint8_t FindCoinInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 
 uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t bufferLength)
 {
-	char ucStr[15];
 	uint8_t  proccessStatus=FALSE;
 	uint16_t ui16CurrentBufferHeadIndex=bufferIndex;
 	uint16_t currentDataLength=0;

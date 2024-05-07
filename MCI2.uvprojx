@@ -407,6 +407,16 @@
               <FilePath>.\APP\4G_module.c</FilePath>
             </File>
             <File>
+              <FileName>parameterSetting.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\parameterSetting.c</FilePath>
+            </File>
+            <File>
+              <FileName>master_DAM.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\master_DAM.c</FilePath>
+            </File>
+            <File>
               <FileName>aux_mcu.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\aux_mcu.c</FilePath>

@@ -43,13 +43,10 @@
 
 extern uint32_t mProductId;
 
+void SPICommunicationInit();
 void debug_uartx_init(void);
 int fputc(int ch, FILE *f);
-
-
-extern uint32_t mProductId;
-
-void SPICommunicationInit();
+void spi_send_data(const uint8_t *data,uint16_t datalen);
 
 
 #endif /*__SPI_COMMUNICATION_H__ */

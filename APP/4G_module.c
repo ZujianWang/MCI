@@ -59,6 +59,7 @@ void USART0_IRQHandler(void)
 		temp = usart_data_receive(USART0);
 		AddDataToQueue(temp,(typQueuePoint *)&Module4GInBufferPoint,(uint8_t *)&Module4GInBuffer);
 	}
+//	printf("%c",temp);
 //	if(Module4GInBufferPoint.QueueLen>2)
 //	{
 //			AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
@@ -94,12 +95,16 @@ uint8_t Generate4GModuleOpenSocketCommand()
 	Module4GOutBuffer[dataIndex++] = '"';
 	Module4GOutBuffer[dataIndex++] = ',';
 	Module4GOutBuffer[dataIndex++] = '"';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);
-	dataIndex += ucServerIPLen;
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,sizeof(Module4GConfig.SeverIP));
+	dataIndex += sizeof(Module4GConfig.SeverIP);
+//	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);
+//	dataIndex += ucServerIPLen;
 	Module4GOutBuffer[dataIndex++] = '"';
 	Module4GOutBuffer[dataIndex++] = ',';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,ucServerPortLen);
-	dataIndex += ucServerPortLen;
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,sizeof(Module4GConfig.SeverPort));
+	dataIndex += sizeof(Module4GConfig.SeverPort);
+//	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,ucServerPortLen);
+//	dataIndex += ucServerPortLen;
 	Module4GOutBuffer[dataIndex++] = ',';
 	Module4GOutBuffer[dataIndex++] = '0';
 	Module4GOutBuffer[dataIndex++] = ',';
@@ -111,107 +116,89 @@ uint8_t Generate4GModuleOpenSocketCommand()
 
 uint8_t Generate4GModuleSendData(uint8_t commandID)
 {
-	uint8_t dataLen=0,dataIndex=0;
+	uint8_t i,dataIndex=0;
 	MemorySet((uint8_t*)&Module4GOutBuffer,0,sizeof(Module4GOutBuffer));
-	if(commandID == Sever_IDLE)
-	{
-		Module4GOutBuffer[dataIndex++] = '+';
-		Module4GOutBuffer[dataIndex++] = '+';
-		Module4GOutBuffer[dataIndex++] = '+';
-	}
-	else if(commandID == Sever_SignIn)
+	if(commandID == Sever_SignIn)
 	{
 		Module4GOutBuffer[dataIndex++] = '@';
 		Module4GOutBuffer[dataIndex++] = '@';
-		sprintf(&Module4GOutBuffer[dataIndex],"%x",uniqueID_H);
-		
-		
-		
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"TCP",strlen("TCP"));//Serial Number
-		dataIndex += strlen("TCP");
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"TCP",strlen("TCP"));//MCI Version
-		dataIndex += strlen("TCP");
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//APP Version
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Layout1
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Layout2
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Botton Price
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Botton Time
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Botton Enable
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Connecting Time
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
+		Module4GOutBuffer[dataIndex++] = '0';
+		Module4GOutBuffer[dataIndex++] = ';';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeralNumber,sizeof(Module4GConfig.SeralNumber));//Botton Enable
+		dataIndex += sizeof(Module4GConfig.SeralNumber);
+		Module4GOutBuffer[dataIndex++] = ';';
+//		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",year);
+//		dataIndex += 2;
+//		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",year);
+//		dataIndex += 2;
+//		Module4GOutBuffer[dataIndex++] = '-';
+//		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",month);
+//		dataIndex += 2;
+//		Module4GOutBuffer[dataIndex++] = '-';
+//		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",day);
+//		dataIndex += 2;
+//		Module4GOutBuffer[dataIndex++] = '-';
+//		Module4GOutBuffer[dataIndex++] = ' ';
+//		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",h);
+//		dataIndex += 2;
+//		Module4GOutBuffer[dataIndex++] = ':';
+//		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",min);
+//		dataIndex += 2;		
+//		Module4GOutBuffer[dataIndex++] = ':';
+//		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",sec);
+//		dataIndex += 2;
+		Module4GOutBuffer[dataIndex++] = ';';
 		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Server IP
 		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
+		Module4GOutBuffer[dataIndex++] = ';';
 		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,ucServerPortLen);//Server PORT
 		dataIndex += ucServerPortLen;
 		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,ucServerPortLen);//Pluse Time
-		dataIndex += ucServerPortLen;
-		Module4GOutBuffer[dataIndex++] = '%';
-		Module4GOutBuffer[dataIndex++] = '%';
+		Module4GOutBuffer[dataIndex++] = '#';
 	}
-	else if(commandID == Sever_UploadMessage)
+	else if(commandID == Sever_UploadSensorData)
 	{
 		Module4GOutBuffer[dataIndex++] = '@';
 		Module4GOutBuffer[dataIndex++] = '@';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"TCP",strlen("TCP"));//Serial Number
-		dataIndex += strlen("TCP");
+		Module4GOutBuffer[dataIndex++] = '1';
+		Module4GOutBuffer[dataIndex++] = ';';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeralNumber,sizeof(Module4GConfig.SeralNumber));
+		dataIndex += sizeof(Module4GConfig.SeralNumber);
+		Module4GOutBuffer[dataIndex++] = ';';
+		for(i=0;i<3;i++)
+		{
+			sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",i);
+			dataIndex += 2;
+			Module4GOutBuffer[dataIndex++] = ';';
+			sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",SensorData[i][0]);
+			dataIndex += 2;
+			Module4GOutBuffer[dataIndex++] = ';';
+			sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%04d",SensorData[i][1]);
+			dataIndex += 2;
+			Module4GOutBuffer[dataIndex++] = ';';
+		}
 		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"TCP",strlen("TCP"));//MCI Version
-		dataIndex += strlen("TCP");
 		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//APP Version
-		dataIndex += ucServerIPLen;
+	}
+	else if(commandID == Sever_Alarm)
+	{
+		Module4GOutBuffer[dataIndex++] = '@';
+		Module4GOutBuffer[dataIndex++] = '@';
+		Module4GOutBuffer[dataIndex++] = '2';
+		Module4GOutBuffer[dataIndex++] = ';';
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeralNumber,sizeof(Module4GConfig.SeralNumber));
+		dataIndex += sizeof(Module4GConfig.SeralNumber);
+		Module4GOutBuffer[dataIndex++] = ';';
+//		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",Alarm);
+		dataIndex += 2;
 		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Layout1
-		dataIndex += ucServerIPLen;
 		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Layout2
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Botton Price
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Botton Time
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Botton Enable
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Connecting Time
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,ucServerIPLen);//Server IP
-		dataIndex += ucServerIPLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,ucServerPortLen);//Server PORT
-		dataIndex += ucServerPortLen;
-		Module4GOutBuffer[dataIndex++] = '#';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,ucServerPortLen);//Pluse Time
-		dataIndex += ucServerPortLen;
-		Module4GOutBuffer[dataIndex++] = '%';
-		Module4GOutBuffer[dataIndex++] = '%';
 	}
 	else if(commandID == Sever_KeepAlive)
 	{
-		dataLen=StringCopy((uint8_t *)&Module4GOutBuffer[dataIndex],ucDefaultServerKeepAliveBytes,sizeof(ucDefaultServerKeepAliveBytes));	
-		dataIndex += dataLen;
-	}
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],ucDefaultKeepAlive,sizeof(ucDefaultKeepAlive));
+		dataIndex += sizeof(Module4GConfig.SeralNumber);
+	}	 
 	return dataIndex;
 }
 
@@ -321,25 +308,14 @@ void Proccess4GModuleCommand()
 		printf("Close 4G Module\r\n");
 #endif	
 		ucModule4GCommand=0;
-//		timer_disable(TIMER4);
-		
-//#ifdef DEBUG_MODULE4G	
-//		printf("TX:AT+QICLOSE=0\r\n");
-//#endif	
-//		module_4g_data_transmit("AT+QICLOSE=0\r\n");
 	}
 			
-	ucModule4GCommandIndex=0;
-	
+	ucModule4GCommandIndex=0;	
 	if(ucModule4GCommand >= AT && ucModule4GCommand != QICLOSE)
 	{
 		ucModule4GOverTimeCount=ui16DefaultModule4GOverTimeCount[ucModule4GCommand];
 		timer_enable(TIMER5);				
 	}	
-	else
-	{
-		timer_disable(TIMER5);
-	}
 }
 
 uint8_t Proccess4GModuleData()
@@ -636,34 +612,34 @@ uint8_t Proccess4GModuleData()
 	}
 	else if(ucModule4GCommand == QISEND)//处理回复ACK
 	{
-		if(ucModule4GSubCommand == Sever_IDLE)
-		{
-#ifdef DEBUG_MODULE4G
-			printf("Start to Close TCP Connect\r\n");
-#endif			
-			return TRUE;
-		}
-		else if(ucModule4GSubCommand == Sever_SignIn)
-		{
-#ifdef DEBUG_MODULE4G
-			printf("MCI SignIn\r\n");
-#endif			
-			return TRUE;			
-		}
-		else if(ucModule4GSubCommand == Sever_UploadMessage)
-		{
-#ifdef DEBUG_MODULE4G
-			printf("MCI Upload Parameter OK\r\n");
-#endif			
-			return TRUE;			
-		}
-		else if(ucModule4GSubCommand == Sever_KeepAlive)
-		{
-#ifdef DEBUG_MODULE4G
-			printf("MCI Wait Data From Server\r\n");
-#endif			
-			return TRUE;			
-		}			
+//		if(ucModule4GSubCommand == Sever_IDLE)
+//		{
+//#ifdef DEBUG_MODULE4G
+//			printf("Start to Close TCP Connect\r\n");
+//#endif			
+//			return TRUE;
+//		}
+//		else if(ucModule4GSubCommand == Sever_SignIn)
+//		{
+//#ifdef DEBUG_MODULE4G
+//			printf("MCI SignIn\r\n");
+//#endif			
+//			return TRUE;			
+//		}
+//		else if(ucModule4GSubCommand == Sever_UploadMessage)
+//		{
+//#ifdef DEBUG_MODULE4G
+//			printf("MCI Upload Parameter OK\r\n");
+//#endif			
+//			return TRUE;			
+//		}
+//		else if(ucModule4GSubCommand == Sever_KeepAlive)
+//		{
+//#ifdef DEBUG_MODULE4G
+//			printf("MCI Wait Data From Server\r\n");
+//#endif			
+//			return TRUE;			
+//		}			
 	}	
 	else if(ucModule4GCommand == QICLOSE)//检查Socket是否关闭成功
 	{
@@ -716,25 +692,8 @@ void Proccess4GModuleUARTInBuffer()
 	{
 		ucModule4GOverTimeIndex=0;
 		ucModule4GCommandIndex=ucModule4GCommandCounter;	
-		
-		if(ucModule4GCommand == QISEND)
-		{
-			ucModule4GSubCommand++;
-			if(ucModule4GSubCommand == Sever_IDLE)
-			{
-				ucModule4GCommandIndex=0;
-			}
-			if(ucModule4GSubCommand>2)
-			{
-				ucModule4GSubCommand=0;
-				ucModule4GCommand++;
-			}
-		}
-		else
-		{
-			ucModule4GCommand++;
-			ucModule4GCommandIndex=0;
-		}
+		ucModule4GCommand++;
+
 		ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
 	}
 	if(processStatus == FALSE)

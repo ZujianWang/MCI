@@ -28,7 +28,7 @@ int main(void)
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
 
 	GetProductID(&mProductId);
-//	SPICommunicationInit();
+	SPICommunicationInit();
 
 //	Init_Fwdgt();
 	if(mProductId == PRODUCT_ID_MASTER)
