@@ -382,11 +382,6 @@
               <FilePath>.\APP\main.c</FilePath>
             </File>
             <File>
-              <FileName>master_mcu.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\master_mcu.c</FilePath>
-            </File>
-            <File>
               <FileName>master_io.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\master_io.c</FilePath>
@@ -407,39 +402,24 @@
               <FilePath>.\APP\4G_module.c</FilePath>
             </File>
             <File>
-              <FileName>parameterSetting.c</FileName>
+              <FileName>parameter_spi.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\APP\parameterSetting.c</FilePath>
+              <FilePath>.\APP\parameter_spi.c</FilePath>
             </File>
             <File>
-              <FileName>master_DAM.c</FileName>
+              <FileName>dam_i2c.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\APP\master_DAM.c</FilePath>
+              <FilePath>.\APP\dam_i2c.c</FilePath>
             </File>
             <File>
-              <FileName>aux_mcu.c</FileName>
+              <FileName>master_rtc.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\APP\aux_mcu.c</FilePath>
-            </File>
-            <File>
-              <FileName>slave_io.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\slave_io.c</FilePath>
-            </File>
-            <File>
-              <FileName>slave_DAM.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\slave_DAM.c</FilePath>
+              <FilePath>.\APP\master_rtc.c</FilePath>
             </File>
             <File>
               <FileName>timer.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\timer.c</FilePath>
-            </File>
-            <File>
-              <FileName>spi_communication.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\spi_communication.c</FilePath>
             </File>
             <File>
               <FileName>libarary.c</FileName>

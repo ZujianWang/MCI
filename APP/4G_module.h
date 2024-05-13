@@ -8,7 +8,7 @@
 #include <string.h>
 #include "gd32f30x.h"
 #include "libarary.h"
-#include "spi_communication.h"
+#include "parameter_spi.h"
 
 #define MODULE_4G_USART 					USART0
 #define MODULE_4G_USART_RCC 			RCU_USART0

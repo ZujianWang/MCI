@@ -66,7 +66,7 @@ void UART4_IRQHandler(void){
 	{
 		usart_interrupt_flag_clear(UART4, USART_INT_FLAG_RBNE);
 		temp = usart_data_receive(UART4);		
-		
+//		printf 
 		AddDataToQueue(temp,(typQueuePoint *)&CoinInBufferPoint,(uint8_t *)&CoinInBuffer);
 	}
 	if(ucCoinValidatorStatus==QUERY_COIN_VALIDATOR)
@@ -299,7 +299,6 @@ void ProccessCoinCommand()
 	}
 	/*关闭接收中断*/
 	usart_receive_config(COIN_USART, USART_RECEIVE_DISABLE);
-	
 	if (ucCoinValidatorStatus==INITIALIZE_COIN_VALIDATOR &&ucQueryCoinNoResponseCount<1)
 	{
 #ifdef DEBUG_COIN

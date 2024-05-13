@@ -117,7 +117,7 @@ void ProcessChannelOut()
 						}
 					}
 					ucMultipulseCoinIndex--;
-				}while(ucMultipulseCoinIndex>=0 && ucMultipulseCoinIndex<5);
+				}while((ucMultipulseCoinIndex>=0)&&(ucMultipulseCoinIndex<5));
 				ui16PulseOutTimerIndex++;
 				if(!isFoundNewPulse)
 				{
@@ -235,14 +235,14 @@ void TIM4_Init(void)//250ms
     timer_interrupt_enable(TIMER4, TIMER_INT_UP);
     timer_enable(TIMER4);
 }
-void TIM5_Init(void)//100ms
+void TIM5_Init(void)//200ms
 {
     timer_parameter_struct tim_struct= {0}; 
     rcu_periph_clock_enable(RCU_TIMER5);
     
     tim_struct.counterdirection = TIMER_COUNTER_UP; 
     tim_struct.prescaler = (12000 - 1);  // 120MHz / 12000 = 10kHz
-    tim_struct.period = (1000 - 1);  	// 10khz/10000 =10hz
+    tim_struct.period = (2000 - 1);  	// 10khz/20000 =5hz
     
     timer_init(TIMER5, &tim_struct);
     
@@ -354,6 +354,11 @@ void TIMER3_IRQHandler(void)//15ms
 		{
        timer_interrupt_flag_clear(TIMER3, TIMER_INT_FLAG_UP);				
     }
+		if (ucPulseOutType==PULSE_OUT_CARD)
+		{
+			ucCoinOutEnable=TRUE;
+		}
+		
 		if (ucCoinOutEnable)
 		{
 			ProcessChannelOut();
@@ -380,18 +385,39 @@ void TIMER5_IRQHandler(void)//100ms
 	if(SET == timer_interrupt_flag_get(TIMER5, TIMER_INT_FLAG_UP))
 	{
 		timer_interrupt_flag_clear(TIMER5, TIMER_INT_FLAG_UP);
+	}	
+	if(ucModule4GCommand == QISEND)
+	{
+		if(ucTCPConnectDelayIndex < ucTCPConnectDelayCount)
+		{
+			ucTCPConnectDelayIndex++;
+		}
+		else
+		{
+			AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+			ucTCPConnectDelayIndex = 0;
+		}
+	}
+	else
+	{
 		AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 		timer_disable(TIMER5);
-	}		
+	}
 }
 void TIMER6_IRQHandler(void)//250ms
 {
-    if(SET == timer_interrupt_flag_get(TIMER6, TIMER_INT_FLAG_UP))
-		{
-       timer_interrupt_flag_clear(TIMER6, TIMER_INT_FLAG_UP);	
-    }
-		if (ucPulseOutType==PULSE_OUT_CARD)
-		{
-			ucCoinOutEnable=TRUE;
-		}
+	if(SET == timer_interrupt_flag_get(TIMER6, TIMER_INT_FLAG_UP))
+	{
+		 timer_interrupt_flag_clear(TIMER6, TIMER_INT_FLAG_UP);	
+	}
+	
+	if (ucDAMCommandWaitIndex >= ucDAMCommandWaitCount)
+	{	
+		AddDataToQueue(SEND_DAM_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+		ucDAMCommandWaitIndex = 0;
+	}
+	else
+	{
+		ucDAMCommandWaitIndex++;
+	}	
 }

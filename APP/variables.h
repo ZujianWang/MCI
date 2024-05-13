@@ -2,16 +2,21 @@
 #define __MASTER_VARIABIES_H__
 
 #include <stdint.h>
-#define DEBUG
-
-#ifdef DEBUG
 #define DEBUG_MAIN
+
+#ifdef DEBUG_MAIN
 //#define DEBUG_COIN
 //#define DEBUG_PAYTEF
-//#define DEBUG_DAM
 //#define DEBUG_PLUSE
-#define DEBUG_MODULE4G
+//#define DEBUG_MODULE4G
+#define DEBUG_PARAMETER
+//#define DEBUG_DAM
 #endif
+
+#define Version_1_Value         0x00
+#define Version_2_Value         0x00
+#define Version_3_Value         0x01
+
 
 #define FALSE 0
 #define TRUE 1
@@ -40,6 +45,7 @@ enum EventId
 	CHECK_PAYTEF_UART_BUFFER,
 	SEND_4G_COMMAND,
 	CHECK_4G_UART_BUFFER,
+	CHECK_PARA_SPI_BUFFER,
 	SEND_DAM_COMMAND,
 	CHECK_DAM_BUFFER,
 	EVENTID
@@ -149,6 +155,8 @@ extern const uint8_t ucDefaultCommandBytes[14];
 
 
 //4G模块
+#define MODULE4G_TCP_CONNECT_DELAY 10*120  //*100ms
+
 enum Event4GModule
 {
 	IDLE=0,
@@ -178,13 +186,15 @@ typedef struct
 	uint8_t SeralNumber[16];
 	uint8_t SIMOperator[10];
 	uint8_t SeverIP[16];								
-	uint8_t SeverPort[6];														
+	uint8_t SeverPort[6];	
+	uint8_t ConnectTime[2];
 }Module4GConfigTyp;
 
+extern uint8_t ucDefaultConnectTime[8];
 extern uint8_t ucDefaultSerialNumber[16];
 extern uint8_t ucDefaultServerIP[16];
 extern uint8_t ucDefaultServerPort[6];
-extern uint8_t ucDefaultKeepAlive[12];
+extern uint8_t ucDefaultKeepAlive[16];
 
 
 extern uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];				//投币机接收缓存
@@ -200,60 +210,53 @@ extern uint8_t ucModule4GCommandIndex;
 extern uint8_t ucModule4GOverTimeCount;
 extern uint8_t ucModule4GOverTimeIndex;
 extern uint8_t ucSIMOperatorLen;
-extern uint8_t ucServerIPLen;
-extern uint8_t ucServerPortLen;
 
+extern uint16_t ucTCPConnectDelayIndex;
+extern uint16_t ucTCPConnectDelayCount;
 
 //传感器数据
+#define DAM_CMD_DELAY 4*60*10  //*250ms
+
 extern uint8_t DAMInBuffer[IN_BUFFER_LENGTH];		//SPI通讯接收传感器数据接收缓存
 extern uint8_t DAMOutBuffer[OUT_BUFFER_LENGTH];
 
-extern typQueuePoint DAMInBufferPoint;
-
+extern uint16_t ucDAMCommandWaitIndex;
+extern uint16_t ucDAMCommandWaitCount;
 extern uint8_t ucQuerySlaveNoResponseCount;
 
 extern uint16_t SensorData[6][2];
 
 
 //参数设置数据
+typedef struct
+{
+	uint16_t PluseDelayCount;
+	uint16_t PaytefPluseContinuousCount;
+	uint16_t CoinPluseContinuousCount;
+	
+	uint8_t SeralNumber[16];
+	uint8_t SIMOperator[10];
+	uint8_t SeverIP[16];								
+	uint8_t SeverPort[6];	
+	uint8_t ConnectTime[3];
+}FlashConfigTyp;
+
+
 extern uint8_t ParameterInBuffer[IN_BUFFER_LENGTH];		
 extern uint8_t ParameterOutBuffer[OUT_BUFFER_LENGTH];
 
-extern typQueuePoint ParameterInBufferPoint;
+extern FlashConfigTyp FlashConfig;
 
+
+extern uint8_t ucParameterDataLen;
 extern uint8_t ucParameterNoResponseCount;            
 
 
+//RTC数据
+extern uint8_t CurrentTime[8];
 
-//=====================================//
-/*Slave MCU Variables*/
-extern uint8_t SlaveInBuffer[IN_BUFFER_LENGTH];
-extern uint8_t SlaveOutBuffer[OUT_BUFFER_LENGTH];
-
-
-extern typQueuePoint SlaveInBufferPoint;
-
-extern uint8_t IsGroup1Ready;
-extern uint8_t WaterPressureSensor_Group1;
-extern uint8_t AirPressureSensor_Group1;
-extern uint8_t SuctionSensor_Group1;
-extern uint8_t WaterPressureSensor_Group2;
-extern uint8_t AirPressureSensor_Group2;
-extern uint8_t SuctionSensor_Group2;
-
-extern uint8_t ucPrintDebugFlag;
-extern uint8_t ucProcessSPIDataFlag;
-extern uint8_t ucQueryDAMFlag;
-
-
-
-
-
-
-
-//=====================================//
-
-
-
+//DEBUG
+extern uint8_t ucIsDebugMode;
+extern uint8_t ucIsParameterMode;
 
 #endif /*__MASTER_VARIABIES_H__ */

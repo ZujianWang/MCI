@@ -6,8 +6,9 @@
 */
 #include "gd32f30x.h"
 #include <stdint.h>
+#include "master_rtc.h"
 #include "variables.h"
-#include "spi_communication.h"
+#include "parameter_spi.h"
 #include "libarary.h"
 #include "master_io.h"
 
@@ -23,10 +24,6 @@
 //#define TELEVEND_MIN_ACK_LENGTH		8
 #define TELEVEND_COMMAND_INDEX		4
 #define TELEVEND_DATA_INDEX				6
-
-#define Version_1_Value         0x00
-#define Version_2_Value         0x00
-#define Version_3_Value         0x01
 
 #define TELEVEND_HEADER								0xFA
 

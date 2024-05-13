@@ -115,7 +115,7 @@ void SendPaytefCommand()
 			if (command == TELEVEND_CMD_RESET)
 			{
 				gpio_bit_reset(GPIOC, GPIO_PIN_2);
-				if(ucCoinValidatorStatus=DISABLE_COIN_VALIDATOR)
+				if(ucCoinValidatorStatus == DISABLE_COIN_VALIDATOR)
 				{
 					ucCoinValidatorStatus=INITIALIZE_COIN_VALIDATOR;
 				}
@@ -336,18 +336,18 @@ void SetMciTime(uint8_t* televendTime)
 {
 	uint8_t timeData[8];
 	uint16_t year = televendTime[0] + 2000;
-	timeData[0] = (uint8_t)(year >> 8);//年高位
-	timeData[1] = (uint8_t)year;		//年低位
+	timeData[0] = (uint8_t)(year/100);//年高位
+	timeData[1] = year%100;		//年低位
 	timeData[2] = televendTime[1];//月
 	timeData[3] = televendTime[2];//日
 	timeData[4] = 1;
 	timeData[5] = televendTime[3];//时
 	timeData[6] = televendTime[4];//分
 	timeData[7] = televendTime[5];//秒
-//UpdatePcbRTC((uchar*)&timeData[0]);	
+	RTC_Set(timeData);	
 	
-#ifdef DEBUG_PAYTEF
-	printf("Time：%04d/%02d/%02d.%02d:%02d:%02d\r\n",year,timeData[2],timeData[3],timeData[5],timeData[6],timeData[7]);
+#ifdef DEBUG_MAIN
+	printf("Time：%02d%02d/%02d/%02d.%02d:%02d:%02d\r\n",timeData[0],timeData[1],timeData[2],timeData[3],timeData[5],timeData[6],timeData[7]);
 #endif	
 	
 }
