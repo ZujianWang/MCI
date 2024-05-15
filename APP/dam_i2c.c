@@ -46,11 +46,13 @@ void Master_I2C_ReceiveData(uint8_t *data,uint8_t rxlen,uint8_t address)
 	{
 		while(!i2c_flag_get(I2C0, I2C_FLAG_RBNE));
 		data[i]=i2c_data_receive(I2C0);
+//		printf("%02x ",data[i]);
 	}
 	i2c_ack_config(I2C0, I2C_ACK_DISABLE);
 	i2c_stop_on_bus(I2C0);
 	while(!i2c_flag_get(I2C0, I2C_FLAG_RBNE));
 	data[rxlen-1]=i2c_data_receive(I2C0);	
+//	printf("%02x\r\n",data[rxlen-1]);
 }
 
 
@@ -69,16 +71,19 @@ void RequestSensorCommand()
 //	crcData = GenerateCRC16Value((uint8_t*)&DAMOutBuffer[0], bufferLength - 2);
 //	DAMOutBuffer[bufferLength - 1] = (uint8_t)(crcData >> 8);
 //	DAMOutBuffer[bufferLength - 2] = crcData;
-	printf("aaa\r\n");	
-	
-	i2c_write_byte(0x78,0x78);	
-//	Master_I2C_ReceiveData(DAMInBuffer,DAM_MIN_FRAME_LEN,I2C0_OWN_ADDR);
+
+	Master_I2C_ReceiveData(DAMInBuffer,DAM_MIN_FRAME_LEN,I2C0_OWN_ADDR);
+#ifdef DEBUG_DAM
+	printf("Request DAM Data\r\n");	
+#endif	
+	RequestData(3);
 	AddDataToQueue(CHECK_DAM_BUFFER, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
 }
-
+//0x5A 0x5A 0x0B 0x01 * / / * / / * / / crc
 uint8_t FindDAMDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t bufferLength, uint16_t *ui16CurrentBufferHeadIndex)
 {
-	uint16_t currentDataLength,ui16CRCValue,crcValueIndex;
+	uint8_t ucCRCValue;
+	uint16_t currentDataLength,crcValueIndex;
 	uint16_t startIndex=bufferIndex;
 	uint16_t currentIndex=bufferIndex;
 	uint8_t isSourceByteCorrect=FALSE;
@@ -92,38 +97,42 @@ uint8_t FindDAMDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t buffer
 		if(isSourceByteCorrect)
 		{
 			currentDataLength=((uint16_t)dataBuffer[startIndex + 2]);
-			crcValueIndex= startIndex + currentDataLength;
+			crcValueIndex= startIndex + currentDataLength+2;
 			
 			//长度不足，退出程序，继续等待
-			if (bufferLength < crcValueIndex+2)
+			if (bufferLength < currentDataLength+3)
 			{
+#ifdef DEBUG_DAM
+				printf("DAM length  error\r\n");
+#endif				
 				return 0;
 			}
-			ui16CRCValue = ((uint16_t)dataBuffer[crcValueIndex+1]) << 8;
-			ui16CRCValue += dataBuffer[crcValueIndex];
-			
-			if(TRUE || ui16CRCValue== GenerateCRC16Value((uint8_t *)&dataBuffer[startIndex],currentDataLength))
+			ucCRCValue = dataBuffer[crcValueIndex];
+			if(CheckCheckSumValue(ucCRCValue,(uint8_t *)&dataBuffer[startIndex],currentDataLength+2))
 			{
 				*ui16CurrentBufferHeadIndex=startIndex;
 				//协议长度等于上述长度加上校验字节长度
-        finalDataLength=currentDataLength+2;
+        finalDataLength=currentDataLength+1;
 				return finalDataLength;
 			}
 			else
 			{
 #ifdef DEBUG_DAM
-				printf("check  error\r\n");
+				printf("DAM check  error\r\n");
 #endif
 			}
 			currentIndex+=currentDataLength+2;
 		}
+		currentIndex +=2;
 	}while(currentIndex<bufferLength);	
+	return 0;
 }
 
 void ProcessSensorData()
 {
 	uint8_t i;
-	uint16_t currentDataLength;	
+	float temp_float=0;
+	uint16_t currentDataLength,temp=0;	
 	uint16_t ui16CurrentBufferHeadIndex=0;
 
 	uint8_t proccessStatus=FALSE;
@@ -131,7 +140,7 @@ void ProcessSensorData()
 	
 #ifdef DEBUG_DAM
 	printf("RX:");
-	for(i=0;i<strlen(DAMInBuffer);i++)
+	for(i=0;i<DAM_MIN_FRAME_LEN;i++)
 	{
 		uint8_t dataValue=DAMInBuffer[i];
 		printf("%02x ",dataValue);
@@ -139,25 +148,43 @@ void ProcessSensorData()
 	printf("\r\n");
 #endif			
 
-	if(strlen(DAMInBuffer) >= DAM_MIN_FRAME_LEN)
-	{	
-//		currentDataLength=FindDAMDataHead((uint8_t *)&DAMInBuffer,0,DAMInBufferPoint.QueueLen,(uint16_t *)&ui16CurrentBufferHeadIndex);
-		if(currentDataLength != 0)
-		{
-			proccessStatus = TRUE;
-		}
+	currentDataLength=FindDAMDataHead((uint8_t *)&DAMInBuffer,0,DAM_MIN_FRAME_LEN,(uint16_t *)&ui16CurrentBufferHeadIndex);
+	if(currentDataLength != 0)
+	{
+		proccessStatus = TRUE;
 	}
-	
+
 	if(proccessStatus == TRUE)
 	{
 		SlaveResponseCommand = DAMInBuffer[ui16CurrentBufferHeadIndex+3];
 		if(SlaveResponseCommand == 0x01)
 		{
-			SensorData[0][1] = DAMInBuffer[ui16CurrentBufferHeadIndex + 4];
-			SensorData[1][1] = DAMInBuffer[ui16CurrentBufferHeadIndex + 5];
-			SensorData[2][1] = DAMInBuffer[ui16CurrentBufferHeadIndex + 6];
+			SensorData[0][0] = DAMInBuffer[ui16CurrentBufferHeadIndex + 4];
+			temp = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 5]<<8);
+			temp += DAMInBuffer[ui16CurrentBufferHeadIndex + 6];
+			temp_float = (float)(temp-819)/(4095-819)*30-30;//-30~0 kpa
+			SensorData[0][1] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 5]<<8);
+			SensorData[0][1] += DAMInBuffer[ui16CurrentBufferHeadIndex + 6];
 #ifdef DEBUG_DAM
-			printf("WaterPressureSensor:%d AirPressureSensor:%d SuctionSensor:%d\r\n",SensorData[0][1],SensorData[1][1],SensorData[2][1]);
+			printf("SensorType:%d SuctionSensor:%.2f\r\n",SensorData[0][0],temp_float);
+#endif			
+			SensorData[1][0] = DAMInBuffer[ui16CurrentBufferHeadIndex + 7];
+			temp = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 8]<<8);
+			temp += DAMInBuffer[ui16CurrentBufferHeadIndex + 9];
+			temp_float = (float)(temp-819)/(4095-819)*10;//0~10 bar
+			SensorData[1][1] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 8]<<8);
+			SensorData[1][1] += DAMInBuffer[ui16CurrentBufferHeadIndex + 9];
+#ifdef DEBUG_DAM
+			printf("SensorType:%d AirPressureSensor:%.2f\r\n",SensorData[1][0],temp_float);
+#endif			
+			SensorData[2][0] = DAMInBuffer[ui16CurrentBufferHeadIndex + 10];
+			temp = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 11]<<8);
+			temp += DAMInBuffer[ui16CurrentBufferHeadIndex + 12];
+			temp_float = (float)(temp-819)/(4095-819)*200;//0~200 bar
+			SensorData[2][1] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 11]<<8);
+			SensorData[2][1] += DAMInBuffer[ui16CurrentBufferHeadIndex + 12];
+#ifdef DEBUG_DAM
+			printf("SensorType:%d WaterPressureSensor:%.2f\r\n",SensorData[2][0],temp_float);
 #endif			
 		}
 		else if(SlaveResponseCommand == 0x02)
@@ -172,8 +199,7 @@ void ProcessSensorData()
 		printf("Undefined SlaveResponseCommand\r\n");
 #endif				
 		}
-	}
-	
+	}	
 	if(proccessStatus == TRUE)
 	{
 		ucQuerySlaveNoResponseCount=0;
@@ -186,13 +212,13 @@ void ProcessSensorData()
 		{
 			ucQuerySlaveNoResponseCount=0;
 			MemorySet((uint8_t *)&DAMInBuffer,0,sizeof(DAMInBuffer));
-			RESET_SLAVE_MCU();
+//			RESET_SLAVE_MCU();
 #ifdef DEBUG_DAM
 			printf("No response DAM\r\n");
 			printf("OverTime,go to reset! \r\n");
 #endif			
 		}
-	}
-	
+		
+	}	
 }
 

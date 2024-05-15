@@ -49,7 +49,7 @@ void spi_receive_send_data(uint8_t *sendData,uint16_t datalen)
 
 int fputc(int ch, FILE *f)
 {
-//	if(ucIsDebugMode)
+	if(runConfig.ucIsDebugMode && (!ucIsParameterMode))
 	{
 //		spi_i2s_data_transmit(SPI1, (uint8_t)ch);
 //		while(spi_i2s_flag_get(SPI1, SPI_FLAG_TBE) == RESET);
@@ -82,18 +82,18 @@ uint8_t GenerateRunSettingPackage(uint8_t *buffer)
 {
 	uint16_t i=0;
 
-	buffer[i++]=0;//(uint8_t)(runConfig.ui16NormalTouchlessCardValue>>8);
-	buffer[i++]=1;//(uint8_t)(runConfig.ui16NormalTouchlessCardValue);
-	buffer[i++]=(uint8_t)(MULTI_PULSE_INTERVAL_COUNT>>8);//(uint8_t)(runConfig.ui16AdBlueFlowDelayCount>>8); paytef delay count
-	buffer[i++]=(uint8_t)MULTI_PULSE_INTERVAL_COUNT;		//(uint8_t)(runConfig.ui16AdBlueFlowDelayCount);
-	buffer[i++]=(uint8_t)(TELEVEND_CMD_DELAY>>8);				//(uint8_t)(runConfig.ui16ContinuousOutPutDelayCount>>8);
-	buffer[i++]=(uint8_t)TELEVEND_CMD_DELAY;				//(uint8_t)(runConfig.ui16ContinuousOutPutDelayCount);
-	buffer[i++]=0;				//(uint8_t)(runConfig.ui16CurrentAdBluePulseFactor>>8);
-	buffer[i++]=4;				//(uint8_t)(runConfig.ui16CurrentAdBluePulseFactor);
-	buffer[i++]=0;				//(uint8_t)(runConfig.ui16DefaultPulse>>8);
-	buffer[i++]=5;				//(uint8_t)(runConfig.ui16DefaultPulse);
-	buffer[i++]=0;//(uint8_t)(runConfig.ui16OnePulsePrice>>8);
-	buffer[i++]=6;//(uint8_t)(runConfig.ui16OnePulsePrice);
+	buffer[i++]=(uint8_t)(runConfig.ucIsDebugMode>>8);
+	buffer[i++]=(uint8_t)(runConfig.ucIsDebugMode);
+	buffer[i++]=(uint8_t)(runConfig.AdblueFlowDelaySecond>>8); 
+	buffer[i++]=(uint8_t)(runConfig.AdblueFlowDelaySecond);
+	buffer[i++]=(uint8_t)(runConfig.DAMQueryDelayMinute>>8);
+	buffer[i++]=(uint8_t)(runConfig.DAMQueryDelayMinute);
+	buffer[i++]=(uint8_t)(runConfig.TCPConnectDelaySecond>>8);
+	buffer[i++]=(uint8_t)(runConfig.TCPConnectDelaySecond);
+	buffer[i++]=0;
+	buffer[i++]=5;
+	buffer[i++]=0;
+	buffer[i++]=6;
 	return i;
 }
 
@@ -103,16 +103,16 @@ uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
 	uint16_t i=0;
 	uint8_t currentLayoutIndex;
 	
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&Module4GConfig.SeralNumber,sizeof(Module4GConfig.SeralNumber));
-	i+=sizeof(Module4GConfig.SeralNumber);
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeralNumber,sizeof(runConfig.SeralNumber));
+	i+=sizeof(runConfig.SeralNumber);
 
-	buffer[i++]=Module4GConfig.ConnectTime[0];
-	buffer[i++]=Module4GConfig.ConnectTime[1];
+	buffer[i++]=runConfig.ConnectTime[0];
+	buffer[i++]=runConfig.ConnectTime[1];
 	buffer[i++]=0;
 
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&Module4GConfig.SeverIP,sizeof(Module4GConfig.SeverIP));
-	i+=sizeof(Module4GConfig.SeverIP);
-	temp = atoi(Module4GConfig.SeverPort);
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeverIP,sizeof(runConfig.SeverIP));
+	i+=sizeof(runConfig.SeverIP);
+	temp = atoi(runConfig.SeverPort);
 	buffer[i++]=(uint8_t)(temp>>8);
 	buffer[i++]=(uint8_t)(temp);
 
@@ -122,8 +122,6 @@ uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
 	buffer[i++]=0;//(uchar)(nayaxConfig.ui16CoinSum>>8);
 	buffer[i++]=0;//(uchar)(nayaxConfig.ui16CoinSum);
 
-//	MemoryCopy((uchar *)&buffer[i],(uchar *)&nayaxConfig.ucWordPrice,sizeof(nayaxConfig.ucWordPrice));
-//	i+=sizeof(nayaxConfig.ucWordPrice);
 	MemoryCopy((uint8_t *)&buffer[i],0,10);
 	i+=10;
 
@@ -132,73 +130,28 @@ uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
 	buffer[i++]=0;//(uchar)(nayaxConfig.ui16MaxPrice>>8);
 	buffer[i++]=0;//(uchar)(nayaxConfig.ui16MaxPrice);
 	
-	//Layout //ID:1
-//	buffer[i++]=0;//nayaxConfig.ucLayoutID;
-//	currentLayoutIndex=nayaxConfig.ucLayoutID-1;
-//	//Title
-//	buffer[i++]=nayaxConfig.ucLayoutTitle[0];
-//	MemoryCopy((uchar *)&buffer[i],(uchar *)&nayaxConfig.ucLayoutTitle[1],nayaxConfig.ucLayoutTitle[0]);
-//	i+=nayaxConfig.ucLayoutTitle[0];
-//	//Texts
-//	uchar row=ucLayoutDesign[currentLayoutIndex][0];
-//	uchar col=ucLayoutDesign[currentLayoutIndex][1];
-//	for (uchar k = 0; k < row; k++)
-//	{
-//		for (uchar j = 0; j < col; j++)
-//		{
-//			buffer[i++]=nayaxConfig.ucLayoutZoneText[k][j][0];
-//			MemoryCopy((uchar *)&buffer[i],(uchar *)&nayaxConfig.ucLayoutZoneText[k][j][1],nayaxConfig.ucLayoutZoneText[k][j][0]);
-//			i+=nayaxConfig.ucLayoutZoneText[k][j][0];
-//		}
-//	}
-//	//Price
-//	for (uchar k = 0; k < row; k++)
-//	{
-//		buffer[i++]=(uchar)(nayaxConfig.ui16Price[k]>>8);
-//		buffer[i++]=(uchar)(nayaxConfig.ui16Price[k]);
-//	}
-//	//Buttons
-//	buffer[i++]=nayaxConfig.ucButtonCount;
-//	for (uchar k = 0; k < nayaxConfig.ucButtonCount; k++)
-//	{
-//		buffer[i++]=nayaxConfig.ucButtonID[k];
-//	}
-//	//20210930: ?????????
-//	//????
-//	buffer[i++]=nayaxConfig.ucTempValue;
-//	buffer[i++] = 0;
 	return i;
 }
 
 uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 {
 	uint8_t i=0;
-	FlashConfig.PluseDelayCount = ((uint16_t)inBuffer[2])<<8;
-	FlashConfig.PluseDelayCount += inBuffer[3];
-	FlashConfig.PaytefPluseContinuousCount = ((uint16_t)inBuffer[4])<<8;
-	FlashConfig.PaytefPluseContinuousCount += inBuffer[5];
+	FlashConfig.ucIsDebugMode = ((uint16_t)inBuffer[i++])<<8;
+	FlashConfig.ucIsDebugMode += inBuffer[i++];
+	FlashConfig.AdblueFlowDelaySecond = ((uint16_t)inBuffer[4])<<8;
+	FlashConfig.AdblueFlowDelaySecond += inBuffer[5];
+	FlashConfig.DAMQueryDelayMinute = ((uint16_t)inBuffer[i++])<<8;
+	FlashConfig.DAMQueryDelayMinute += inBuffer[i++];
+	FlashConfig.TCPConnectDelaySecond = ((uint16_t)inBuffer[i++])<<8;
+	FlashConfig.TCPConnectDelaySecond += inBuffer[i++];
 	
 #ifdef DEBUG_PARAMETER
 	printf("Updata Parameter\r\n");
-	printf("PluseDelayCount:%d\r\n",FlashConfig.PluseDelayCount);
-	printf("PaytefPluseContinuousCount:%d\r\n",FlashConfig.PaytefPluseContinuousCount);
+	printf("ucIsDebugMode:%d\r\n",FlashConfig.ucIsDebugMode);
+	printf("AdblueFlowDelaySecond:%d\r\n",FlashConfig.AdblueFlowDelaySecond);
+	printf("DAMQueryDelayMinute:%d\r\n",FlashConfig.DAMQueryDelayMinute);
+	printf("TCPConnectDelaySecond:%d\r\n",FlashConfig.TCPConnectDelaySecond);
 #endif
-	
-//	runConfig.ui16NormalTouchlessCardValue=((uint16_t)inBuffer[i++])<<8;
-//	runConfig.ui16NormalTouchlessCardValue+=inBuffer[i++];
-//	runConfig.ui16AdBlueFlowDelayCount=((uint16_t)inBuffer[i++])<<8;
-//	runConfig.ui16AdBlueFlowDelayCount+=inBuffer[i++];
-//	runConfig.ui16ContinuousOutPutDelayCount=((uint16_t)inBuffer[i++])<<8;
-//	runConfig.ui16ContinuousOutPutDelayCount+=inBuffer[i++];
-//	runConfig.ui16CurrentAdBluePulseFactor=((uint16_t)inBuffer[i++])<<8;
-//	runConfig.ui16CurrentAdBluePulseFactor+=inBuffer[i++];
-//	runConfig.ui16DefaultPulse=((uint16_t)inBuffer[i++])<<8;
-//	runConfig.ui16DefaultPulse=inBuffer[i++];
-//	runConfig.ui16OnePulsePrice=((uint16_t)inBuffer[i++])<<8;
-//	runConfig.ui16OnePulsePrice=inBuffer[i++];
-//	runConfig.ui16DefaultVolume=((uint16_t)inBuffer[i++])<<8;
-//	runConfig.ui16DefaultVolume=inBuffer[i++];
-//	ui16TouchlessCardValue=runConfig.ui16NormalTouchlessCardValue;
 	return 1;
 }
 
@@ -210,248 +163,24 @@ uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	MemoryCopy((uint8_t *)&FlashConfig.SeralNumber[0],(uint8_t *)&inBuffer[i],sizeof(FlashConfig.SeralNumber));//16
 	i += sizeof(FlashConfig.SeralNumber);
 	
-	
 	FlashConfig.ConnectTime[0] = inBuffer[i++];
 	FlashConfig.ConnectTime[1] = inBuffer[i++];
 	FlashConfig.ConnectTime[2] = inBuffer[i++];
-	
-//	MemoryCopy((uint8_t *)&FlashConfig.ConnectTime[0],(uint8_t *)&inBuffer[i],sizeof(FlashConfig.ConnectTime));//6
-//	i += sizeof(FlashConfig.ConnectTime);
+
 	MemoryCopy((uint8_t *)&FlashConfig.SeverIP[0],(uint8_t *)&inBuffer[i],sizeof(FlashConfig.SeverIP));
 	i += sizeof(FlashConfig.SeverIP);
 	temp=(uint16_t)((inBuffer[i++])<<8);
 	temp+=inBuffer[i++];
 	sprintf(FlashConfig.SeverPort,"%d",temp);
-
 	
+#ifdef DEBUG_PARAMETER
 	printf("SeralNumber:%s\r\n",FlashConfig.SeralNumber);
 	printf("ConnectTime:%d:%d:%d\r\n",FlashConfig.ConnectTime[0],FlashConfig.ConnectTime[1],FlashConfig.ConnectTime[2]);
 	printf("SeverIP:%s\r\n",FlashConfig.SeverIP);
 	printf("SeverPort:%s\r\n",FlashConfig.SeverPort);
-	
-	
-	
-	
-	
-	
-//	//20190803:??Airserv????
-//	MemorySet((uchar *)&nayaxConfig.ucDomainAddtion[0],0x0,sizeof(nayaxConfig.ucDomainAddtion));
-//	MemoryCopy((uchar *)&nayaxConfig.ucDomainAddtion[0],(uchar *)&inBuffer[i],sizeof(nayaxConfig.ucDomainAddtion));
-//	i+=sizeof(nayaxConfig.ucDomainAddtion);
-//	nayaxConfig.ui16CoinSum=((uint16)inBuffer[i++])<<8;
-//	nayaxConfig.ui16CoinSum=inBuffer[i++];
-//	//20191212: ????????????10??
-//	MemorySet((uchar *)&nayaxConfig.ucWordPrice[0],0x0,sizeof(nayaxConfig.ucWordPrice));
-//	MemoryCopy((uchar *)&nayaxConfig.ucWordPrice[0],(uchar *)&inBuffer[i],sizeof(nayaxConfig.ucWordPrice));
-//	i+=sizeof(nayaxConfig.ucWordPrice);
-
-//	//??
-//	nayaxConfig.ui16MinPrice=(uint16)((inBuffer[i++])<<8);
-//	nayaxConfig.ui16MinPrice+=inBuffer[i++];
-//	nayaxConfig.ui16MaxPrice=(uint16)((inBuffer[i++])<<8);
-//	nayaxConfig.ui16MaxPrice+=inBuffer[i++];
-//	adBlueConfig.ui16AdBlueLtrCoinValue[0]=nayaxConfig.ui16MinPrice;
-//	adBlueConfig.ui16AdBlueLtrCoinValue[3]=nayaxConfig.ui16MaxPrice;
-
-//	//Layout //ID:1
-//	nayaxConfig.ucLayoutID=inBuffer[i++];
-//	uchar currentLayoutIndex=nayaxConfig.ucLayoutID-1;
-//	//Title
-//	nayaxConfig.ucLayoutTitle[0]=inBuffer[i++];
-//	MemoryCopy((uchar *)&nayaxConfig.ucLayoutTitle[1],(uchar *)&inBuffer[i],nayaxConfig.ucLayoutTitle[0]);
-//	i+=nayaxConfig.ucLayoutTitle[0];
-//	//Texts
-//	uchar row=ucLayoutDesign[currentLayoutIndex][0];
-//	uchar col=ucLayoutDesign[currentLayoutIndex][1];
-//	for (uchar k = 0; k < row; k++)
-//	{
-//		for (uchar j = 0; j < col; j++)
-//		{
-//			nayaxConfig.ucLayoutZoneText[k][j][0]=inBuffer[i++];
-//			MemoryCopy((uchar *)&nayaxConfig.ucLayoutZoneText[k][j][1],(uchar *)&inBuffer[i],nayaxConfig.ucLayoutZoneText[k][j][0]);
-//			i+=nayaxConfig.ucLayoutZoneText[k][j][0];
-//		}
-//	}
-//	//Price
-//	for (uchar k = 0; k < row; k++)
-//	{
-//		nayaxConfig.ui16Price[k]=(uint16)((inBuffer[i++])<<8);
-//		nayaxConfig.ui16Price[k]+=inBuffer[i++];
-//	}
-//	//Buttons
-//	nayaxConfig.ucButtonCount=inBuffer[i++];
-//	for (uchar k = 0; k < nayaxConfig.ucButtonCount; k++)
-//	{
-//		nayaxConfig.ucButtonID[k]=inBuffer[i++];
-//	}
-//	//20210930: ?????????
-//	//????
-//	nayaxConfig.ucTempValue=inBuffer[i++];
-
-//	ucIsChangingLayout=true;
+#endif
 	return 1;
 }
-
-/*============================ÔÝÊ±ÎÞÓÃ=========================================
-
-uint8_t UpdateAccountConfig(uint8_t *inBuffer,uint8_t *outBuffer,uint16_t currentPackageLength)
-{
-//	uchar i=0;
-//	//??
-//	outBuffer[0]=1;
-//	
-//	uchar setting=inBuffer[i++];
-//	i+=sizeof(ucPCBTime);
-
-//	cardConfig.cardConfigPoint.ui16Head=0;
-//	cardConfig.cardConfigPoint.ui16Tail=0;
-//	cardConfig.cardConfigPoint.ui16QueueLen=0;
-
-//	while(i<currentPackageLength)
-//	{
-//		//ID(1~16)
-//		uchar cardID=inBuffer[i++];
-
-//		if (cardID>ACCOUNT_CONFIG_COUNT || cardID==0)
-//		{
-//			outBuffer[0]=0;
-//			i+=sizeof(cardConfig.accountConfig[0].ucAccount)+1;
-//		}
-//		else
-//		{
-//			uchar index=cardID-1;
-
-//			cardConfig.cardConfigPoint.ui16Tail++;
-//			cardConfig.cardConfigPoint.ui16QueueLen++;
-
-//			cardConfig.accountConfig[index].ucID= cardID;
-//			//??
-//			MemoryCopy((uchar *)&cardConfig.accountConfig[index].ucAccount,(uchar *)&inBuffer[i],sizeof(cardConfig.accountConfig[index].ucAccount));
-//			i+=sizeof(cardConfig.accountConfig[index].ucAccount);
-//			MemorySet((uchar *)&cardConfig.accountConfig[index].ucReserve,0,sizeof(cardConfig.accountConfig[index].ucReserve));
-//		}
-//	}
-
-//	if (setting && 0x01==0x01)
-//	{
-//		UpdatePcbRTC((uchar *)&inBuffer[1]);
-//		//ui16CardAccountCheckSum=CalculateAccountCheckSum((typQueuePoint *)&flashCardConfigPoint,(typAccountConfig *)&accountConfig);
-//		ucSaveCardAccountDelayIndex=1;
-
-//		//AddDataToQueue(SAVE_ACCOUNT_CONFIG, (typQueuePoint *)&highEventQueuePoint,(uchar *)&highEventQueue);
-//	}
-//	return 1;
-}
-
-uint8_t UpdateAdBlueConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
-{
-//	uint8_t i=0,j;
-//	uint8_t count=inBuffer[i++];
-//	for (j=0;j<count;j++)
-//	{
-//		//??
-//		uint16_t ltr=((uint16_t)inBuffer[i++])<<8;
-//		ltr+=inBuffer[i++];
-//		//??
-//		uint16_t value=((uint16_t)inBuffer[i++])<<8;
-//		value+=inBuffer[i++];
-//		adBlueConfig.ui16AdBlueLtrNumberValue[j]=ltr;
-//		adBlueConfig.ui16AdBlueLtrCoinValue[j]=value;
-//	}
-//	//20170712: ?????????,Adblue???????
-//	for (j=0;j<count;j++)
-//	{
-//		//??
-//		uint16_t pulse=((uint16_t)inBuffer[i++])<<8;
-//		pulse+=inBuffer[i++];
-//		adBlueConfig.ui16AdBluePulseValue[j]=pulse;
-//	}
-//	return 1;
-}
-uint16_t GenerateAccountPackage(uint8_t flashZone,uint8_t *buffer)
-{
-//	uint16 i=0;
-//	uchar j=0;
-//	//uint16 ui16Temp;
-
-//	uchar head=0;
-//	//CheckCardConfigPoint();
-
-//	uchar tail=cardConfig.cardConfigPoint.ui16Tail;
-//	if (head<tail)
-//	{
-//		//??
-//		buffer[i++]=1;
-//	}
-//	else
-//	{
-//		//??-???
-//		buffer[i++]=0;
-//		return i;
-//	}
-//	MemoryCopy((uchar *)&buffer[i],(uchar *)&ucSaveAccountTime,sizeof(ucSaveAccountTime));
-//	i+=sizeof(ucSaveAccountTime);
-//	for (j=head;j<tail;j++)
-//	{
-//		//ID
-//		buffer[i++]=cardConfig.accountConfig[j].ucID;
-//		//??
-//		MemoryCopy((uchar *)&buffer[i],(uchar *)&cardConfig.accountConfig[j].ucAccount,sizeof(cardConfig.accountConfig[j].ucAccount));
-//		i+=sizeof(cardConfig.accountConfig[j].ucAccount);
-//		//???
-//		//MemoryCopy((uchar *)&buffer[i],(uchar *)&accountConfig[j].ucValidDate,sizeof(accountConfig[j].ucValidDate));
-//		//i+=sizeof(accountConfig[j].ucValidDate);
-//	}
-//	return i;
-}
-
-uint8_t GenerateAdBluePackage(uint8_t *buffer)
-{
-//	uint16 i=0;
-//	uchar j=0;
-
-//	//20210510: ????????6?
-//	buffer[i++]=6;
-//	for (j=0;j<6;j++)
-//	{
-//		//??
-//		buffer[i++]=(uint8_t)(adBlueConfig.ui16AdBlueLtrNumberValue[j]>>8);
-//		buffer[i++]=(uint8_t)(adBlueConfig.ui16AdBlueLtrNumberValue[j]);
-//		//??
-//		buffer[i++]=(uint8_t)(adBlueConfig.ui16AdBlueLtrCoinValue[j]>>8);
-//		buffer[i++]=(uint8_t)(adBlueConfig.ui16AdBlueLtrCoinValue[j]);
-//	}
-//	//20170731: ?????????,Adblue???????
-//	for (j=0;j<6;j++)
-//	{
-//		//??
-//		buffer[i++]=(uchar)(adBlueConfig.ui16AdBluePulseValue[j]>>8);
-//		buffer[i++]=(uchar)(adBlueConfig.ui16AdBluePulseValue[j]);
-//	}
-//	return i;
-}
-uint8_t GenerateTransactionDataPackage(uint8_t *buffer)
-{
-//	uint16 i=0;
-//	//uchar j=0;
-//	//uint16 ui16Temp;
-//	//IMEI?
-//	MemoryCopy((uchar *)&buffer[i],(uchar *)&ucMainBoardIMEI,sizeof(ucMainBoardIMEI));
-//	i+=sizeof(ucMainBoardIMEI);
-//	//???
-//	buffer[i++]=ucMainboardVersionHigh;
-//	buffer[i++]=ucMainboardVersionLow;
-//	////??
-//	buffer[i++]=ucCurrentGPRSSignalIntensity;
-//	//????
-//	MemoryCopy((uchar *)&buffer[i],(uchar *)&ucTransactionData,sizeof(ucTransactionData));
-//	i+=sizeof(ucTransactionData);
-//	return i;
-}
-
-=============================================================*/
-
-
 
 void ProccessParameterRequest(uint8_t *dataBuffer,uint16_t currentDataLength)
 {
@@ -671,6 +400,5 @@ void ProccessParameterUARTInBuffer()
 		ucParameterNoResponseCount=0;
 		MemorySet((uint8_t *)&ParameterInBuffer,0,sizeof(ParameterInBuffer));
 	}
-	ucIsDebugMode = TRUE;
 }
 

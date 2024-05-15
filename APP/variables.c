@@ -1,17 +1,16 @@
 #include "variables.h"
 
 uint8_t EventQueue[EVENT_QUEUE_LENGTH];				//事件队列
+typQueuePoint EventQueuePoint;//事件队列
+
+
 uint8_t CoinInBuffer[IN_BUFFER_LENGTH];				//投币机接收缓存
-uint8_t PaytefInBuffer[IN_BUFFER_LENGTH];			//读卡器接收缓存
-uint8_t PaytefOutBuffer[OUT_BUFFER_LENGTH];		//读卡器发送缓存
-uint8_t PaytefCommandBuffer[EVENT_QUEUE_LENGTH];//读卡器命令缓冲
+
+typQueuePoint CoinInBufferPoint;//投币机队列
+typQueuePoint ucCoinDataBufferPoint;
 
 enum CoinValidatorStatus ucCoinValidatorStatus;//投币机状态
 enum PulseOutType ucPulseOutType;
-
-typQueuePoint EventQueuePoint;//事件队列
-typQueuePoint CoinInBufferPoint;//投币机队列
-typQueuePoint ucCoinDataBufferPoint;
 
 const uint8_t ucEnableCoinChannel[7] = {0x02,0x02,0x01,0xe7,0xff,0xff,0x16};//mci使能投币机
 const uint8_t ucDisableCoinChannel[7] = {0x02,0x02,0x01,0xe7,0x00,0x00,0x14};//mci失能投币机
@@ -29,19 +28,21 @@ uint8_t ucRelayOutputStatus;
 uint16_t ui16PulseOutTimerCount;
 uint16_t ui16PulseOutTimerIndex;
 
-//读卡器相关变量
-enum PaytefStatus ucPaytefWaitLabel;
-enum PaytedEvent PaytefEventCode;
-
+//====================================读卡器相关变量===================================================
+uint8_t PaytefInBuffer[IN_BUFFER_LENGTH];			//读卡器接收缓存
+uint8_t PaytefOutBuffer[OUT_BUFFER_LENGTH];		//读卡器发送缓存
+uint8_t PaytefCommandBuffer[EVENT_QUEUE_LENGTH];//读卡器命令缓冲
 
 typQueuePoint PaytefInBufferPoint;
 typQueuePoint PaytefCommandBufferPoint;
-
 typRunConfig runConfig;
 
+enum PaytefStatus ucPaytefWaitLabel;
+enum PaytedEvent PaytefEventCode;
+
 uint8_t ucPaytefResponseBytesCount;
-uint8_t ucNayaxCommandWaitIndex;
-uint8_t ui16PaytefCommunicationID;
+uint8_t ucPaytefCommandWaitIndex;
+uint8_t uiPaytefCommunicationID;
 uint8_t ucBottonID;
 uint8_t ucBottonPluse;
 uint8_t ucMultiPulseDelay;
@@ -54,27 +55,25 @@ uint16_t ui16TCROverTimeCount;
 uint16_t ui16TCROverTimeIndex;
 uint16_t ui16BottonPrice;
 uint16_t ui16StartToWaitPulse;
+uint16_t ui16AdBlueFlowDelayCount;
 
 const uint8_t ucCoinTypeValues[]	={20,10,5,2,1};
 const uint8_t ucCoinTypeValueChannel[]={6,5,4,3,2};
 const uint8_t ucDefaultCommandBytes[14] = {0xFA,0xFA,0x00,0x0A,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
 
-
-//4G 模块相关变量
+//====================================4G 模块相关变量==================================================
 uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];		//4G模块接收缓存
 uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
 
-typQueuePoint EventQueuePoint;
 typQueuePoint Module4GInBufferPoint;
-Module4GConfigTyp Module4GConfig;
 
 uint8_t ucModule4GCommand;
 uint8_t ucModule4GSubCommand;
-uint8_t ucModule4GCommandCounter;
+uint8_t ucModule4GCommandCount;
 uint8_t ucModule4GCommandIndex;
 uint8_t ucModule4GOverTimeCount;
 uint8_t ucModule4GOverTimeIndex;
-
+uint8_t SIMOperator[10];
 uint8_t ucSIMOperatorLen;
 
 uint16_t ucTCPConnectDelayIndex;
@@ -87,7 +86,7 @@ uint8_t ucDefaultServerIP[16] = "47.116.190.252";
 uint8_t ucDefaultServerPort[6] = "8000";
 uint8_t ucDefaultKeepAlive[16] = "@@WaitData##\r\n";
 
-//传感器数据
+//=========================================传感器数据==================================================
 uint8_t DAMInBuffer[IN_BUFFER_LENGTH];		//I2C通讯接收传感器数据接收缓存
 uint8_t DAMOutBuffer[OUT_BUFFER_LENGTH];
 
@@ -97,25 +96,18 @@ uint8_t ucQuerySlaveNoResponseCount;
 
 uint16_t SensorData[6][2];
 
-
-//参数设置数据
+//=========================================参数设置数据================================================
 uint8_t ParameterInBuffer[IN_BUFFER_LENGTH];		
 uint8_t ParameterOutBuffer[OUT_BUFFER_LENGTH];
 
 FlashConfigTyp FlashConfig;
 
+uint8_t ucIsParameterMode;
 uint8_t ucParameterDataLen;
 uint8_t ucParameterNoResponseCount;            
 
-
-
-//RTC数据
+//============================================RTC数据=================================================
 uint8_t CurrentTime[8];
 
-//DEBUG
-uint8_t ucIsDebugMode;
-uint8_t ucIsParameterMode;
-
-
-//=====================================//
+//==============================================END==================================================//
 

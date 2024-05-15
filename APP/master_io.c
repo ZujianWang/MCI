@@ -29,7 +29,11 @@ void Master_IO_Init()
 	//RST slave mcu  PD4
 	gpio_init(GPIOD, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_4);
 	gpio_bit_set(GPIOD, GPIO_PIN_4);
-	
+
+	//œ‘ æ∆¡π©µÁ
+	gpio_init(GPIOD, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
+	gpio_bit_set(GPIOD, GPIO_PIN_3);
+
 	//Flow_detect	
 //	gpio_init(GPIOC, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
 //	nvic_irq_enable(EXTI3_IRQn, 2, 0);
@@ -93,15 +97,14 @@ void EXTI10_15_IRQHandler(void)
 	if (exti_interrupt_flag_get(EXTI_11) == SET)
 	{
 		exti_interrupt_flag_clear(EXTI_11);
-//		ucIsDebugMode = FALSE;
 		ucIsParameterMode = TRUE;
 		AddDataToQueue(CHECK_PARA_SPI_BUFFER, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
 	}
 	else if (exti_interrupt_flag_get(EXTI_6) == SET)
 	{
 		exti_interrupt_flag_clear(EXTI_6);
-//		ucModule4GSubCommand = Sever_Alarm;
-//		timer_enable(TIMER5);
+		ucModule4GSubCommand = Sever_Alarm;
+		timer_enable(TIMER4);
 		rtc_interrupt_disable(RTC_INT_SECOND);
 #ifdef DEBUG_MAIN		
 		printf("Connecting Server Alarm\r\n");		

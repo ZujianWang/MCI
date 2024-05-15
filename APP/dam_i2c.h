@@ -8,7 +8,7 @@
 #include "libarary.h"
 #include "variables.h"
 
-#define DAM_MIN_FRAME_LEN 	6
+#define DAM_MIN_FRAME_LEN 	14
 
 #define DAM_FRAME_HEADER		0x5A
 
@@ -16,7 +16,7 @@
 #define DAM_FRAME_COMMAND_DAM			0x02
 
 #define I2C_SPEED      100000
-#define I2C0_OWN_ADDR  0xA0
+#define I2C0_OWN_ADDR  0x55
 
 void Master_DAM_I2C_Init();
 void Master_I2C_ReceiveData(uint8_t *data,uint8_t rxlen,uint8_t address);

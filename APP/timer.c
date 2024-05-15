@@ -233,7 +233,7 @@ void TIM4_Init(void)//250ms
     
     timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER4, TIMER_INT_UP);
-    timer_enable(TIMER4);
+    timer_disable(TIMER4);
 }
 void TIM5_Init(void)//200ms
 {
@@ -303,28 +303,28 @@ void TIMER2_IRQHandler(void)//100ms
 	}
 	if (ucPaytefWaitLabel == TELEVEND_CMD_RESET)
 	{
-		if (ucNayaxCommandWaitIndex >= TELEVEND_CMD_DELAY)
+		if (ucPaytefCommandWaitIndex >= TELEVEND_CMD_DELAY)
 		{	
 			AddDataToQueue(TELEVEND_CMD_RESET, (typQueuePoint*)&PaytefCommandBufferPoint, (uint8_t*)&PaytefCommandBuffer);
 			AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
-			ucNayaxCommandWaitIndex = 0;
+			ucPaytefCommandWaitIndex = 0;
 		}
 		else
 		{
-			ucNayaxCommandWaitIndex++;
+			ucPaytefCommandWaitIndex++;
 		}					
 	}
 	else
 	{
 		//发送paytef命令
-		if (ucNayaxCommandWaitIndex >= TELEVEND_CMD_DELAY && PaytefCommandBufferPoint.QueueLen > 0)
+		if (ucPaytefCommandWaitIndex >= TELEVEND_CMD_DELAY && PaytefCommandBufferPoint.QueueLen > 0)
 		{
 			//在其他通信中，直接修改ucNayaxCommandWaitIndex的值
 			AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
 		}
 		else
 		{
-			ucNayaxCommandWaitIndex++;
+			ucPaytefCommandWaitIndex++;
 		}
 	}
 	if (ui16StartToWaitPulse>0)
@@ -370,7 +370,7 @@ void TIMER4_IRQHandler(void)//250ms
 		{
         timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);  
     }
-		if(ucModule4GCommandIndex < ucModule4GCommandCounter)
+		if(ucModule4GCommandIndex < ucModule4GCommandCount)
 		{
 			ucModule4GCommandIndex++;
 		}

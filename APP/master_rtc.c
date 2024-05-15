@@ -186,11 +186,11 @@ void RTC_IRQHandler(void){
 		RTC_Get();
 //		printf("%02d%02d/%02d/%02d - %02d:%02d:%02d\r\n",CurrentTime[0],CurrentTime[1],CurrentTime[2],CurrentTime[3],CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 	}
-//	if(CurrentTime[5] == Module4GConfig.ConnectTime[0] && CurrentTime[6] == Module4GConfig.ConnectTime[1] && CurrentTime[7] == 0)//指定时间签到
-	if(CurrentTime[5] == Module4GConfig.ConnectTime[0] && (CurrentTime[6]%10) == 0 && CurrentTime[7] == 0)//指定时间签到
+//	if(CurrentTime[5] == runConfig.ConnectTime[0] && CurrentTime[6] == runConfig.ConnectTime[1] && CurrentTime[7] == 0)//指定时间签到
+	if(CurrentTime[5] == runConfig.ConnectTime[0] && (CurrentTime[6]%10) == 0 && CurrentTime[7] == 0)//指定时间签到
 	{
-//		ucModule4GSubCommand = Sever_SignIn;
-//		timer_enable(TIMER5);
+		ucModule4GSubCommand = Sever_SignIn;
+		timer_enable(TIMER4);
 #ifdef DEBUG_MAIN		
 		printf("%02d:%02d:%02d  Connecting Server SignIn\r\n",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 #endif
@@ -198,8 +198,8 @@ void RTC_IRQHandler(void){
 //	else if(CurrentTime[6] == 0 && CurrentTime[7] == 0)//分秒为0，则上传数据
 	else if((CurrentTime[6]%2) == 0 && CurrentTime[7] == 0)//秒为0，则上传数据
 	{
-//		ucModule4GSubCommand = Sever_UploadSensorData;
-//		timer_enable(TIMER5);
+		ucModule4GSubCommand = Sever_UploadSensorData;
+		timer_enable(TIMER4);
 #ifdef DEBUG_MAIN				
 		printf("%02d:%02d:%02d  Connecting Server UploadSensorData\r\n",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 #endif

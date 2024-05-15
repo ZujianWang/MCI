@@ -68,7 +68,7 @@ uint8_t Generate4GModuleAPNCommand()
 	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"AT+QICSGP=1,1,",strlen("AT+QICSGP=1,1,"));
 	dataIndex += strlen("AT+QICSGP=1,1,");
 	Module4GOutBuffer[dataIndex++] = '"';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SIMOperator,ucSIMOperatorLen);
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],SIMOperator,ucSIMOperatorLen);
 	dataIndex += ucSIMOperatorLen;
 	Module4GOutBuffer[dataIndex++] = '"';
 	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],",'','',1\r\n",strlen(",'','',1\r\n"));
@@ -90,12 +90,12 @@ uint8_t Generate4GModuleOpenSocketCommand()
 	Module4GOutBuffer[dataIndex++] = '"';
 	Module4GOutBuffer[dataIndex++] = ',';
 	Module4GOutBuffer[dataIndex++] = '"';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,strlen(Module4GConfig.SeverIP));
-	dataIndex += strlen(Module4GConfig.SeverIP);
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeverIP,strlen(runConfig.SeverIP));
+	dataIndex += strlen(runConfig.SeverIP);
 	Module4GOutBuffer[dataIndex++] = '"';
 	Module4GOutBuffer[dataIndex++] = ',';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,strlen(Module4GConfig.SeverPort));
-	dataIndex += strlen(Module4GConfig.SeverPort);
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeverPort,strlen(runConfig.SeverPort));
+	dataIndex += strlen(runConfig.SeverPort);
 	Module4GOutBuffer[dataIndex++] = ',';
 	Module4GOutBuffer[dataIndex++] = '0';
 	Module4GOutBuffer[dataIndex++] = ',';
@@ -115,8 +115,8 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 		Module4GOutBuffer[dataIndex++] = '@';
 		Module4GOutBuffer[dataIndex++] = '0';
 		Module4GOutBuffer[dataIndex++] = ';';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeralNumber,strlen(Module4GConfig.SeralNumber));
-		dataIndex += strlen(Module4GConfig.SeralNumber);
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
+		dataIndex += strlen(runConfig.SeralNumber);
 		Module4GOutBuffer[dataIndex++] = ';';
 		//master Version
 		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",Version_1_Value);
@@ -160,11 +160,11 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[7]);
 		dataIndex += 2;
 		Module4GOutBuffer[dataIndex++] = ';';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverIP,strlen(Module4GConfig.SeverIP));//Server IP
-		dataIndex += strlen(Module4GConfig.SeverIP);
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeverIP,strlen(runConfig.SeverIP));//Server IP
+		dataIndex += strlen(runConfig.SeverIP);
 		Module4GOutBuffer[dataIndex++] = ';';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeverPort,strlen(Module4GConfig.SeverPort));//Server PORT
-		dataIndex += strlen(Module4GConfig.SeverPort);
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeverPort,strlen(runConfig.SeverPort));//Server PORT
+		dataIndex += strlen(runConfig.SeverPort);
 		Module4GOutBuffer[dataIndex++] = '#';
 		Module4GOutBuffer[dataIndex++] = '#';
 	}
@@ -174,8 +174,8 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 		Module4GOutBuffer[dataIndex++] = '@';
 		Module4GOutBuffer[dataIndex++] = '1';
 		Module4GOutBuffer[dataIndex++] = ';';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeralNumber,strlen(Module4GConfig.SeralNumber));
-		dataIndex += strlen(Module4GConfig.SeralNumber);
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
+		dataIndex += strlen(runConfig.SeralNumber);
 		Module4GOutBuffer[dataIndex++] = ';';
 		for(i=0;i<3;i++)
 		{
@@ -198,8 +198,8 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 		Module4GOutBuffer[dataIndex++] = '@';
 		Module4GOutBuffer[dataIndex++] = '2';
 		Module4GOutBuffer[dataIndex++] = ';';
-		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],Module4GConfig.SeralNumber,strlen(Module4GConfig.SeralNumber));
-		dataIndex += strlen(Module4GConfig.SeralNumber);
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
+		dataIndex += strlen(runConfig.SeralNumber);
 		Module4GOutBuffer[dataIndex++] = ';';
 //		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",Alarm);
 		dataIndex += 2;
@@ -532,8 +532,8 @@ uint8_t Proccess4GModuleData()
 		else
 		{
 			ucSIMOperatorLen = pEnd-pStart-1;
-			MemoryCopy(Module4GConfig.SIMOperator,pStart,ucSIMOperatorLen);
-			printf("\r\n%s\r\n",Module4GConfig.SIMOperator);
+			MemoryCopy(SIMOperator,pStart,ucSIMOperatorLen);
+			printf("\r\n%s\r\n",SIMOperator);
 #ifdef DEBUG_MODULE4G
 			printf("process CGDCONT OK\r\n");
 #endif
@@ -771,7 +771,7 @@ void Proccess4GModuleUARTInBuffer()
 	if(processStatus == TRUE)
 	{
 		ucModule4GOverTimeIndex=0;
-		ucModule4GCommandIndex=ucModule4GCommandCounter;	
+		ucModule4GCommandIndex=ucModule4GCommandCount;	
 		if(ucModule4GCommand == QISEND && ucModule4GSubCommand == Sever_SignIn)
 		{
 			ucModule4GSubCommand = Sever_KeepAlive;
@@ -779,6 +779,7 @@ void Proccess4GModuleUARTInBuffer()
 		else if(ucModule4GCommand == QICLOSE)
 		{
 			ucModule4GCommand = AT;
+			timer_disable(TIMER4);
 			rtc_interrupt_enable(RTC_INT_SECOND);
 		}
 		else
