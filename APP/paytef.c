@@ -1,6 +1,6 @@
 #include "paytef.h"
 
-const uint8_t ucVersionString[]={Version_1_Value,Version_2_Value,Version_3_Value};
+//uint8_t ucVersionString[]={ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]};
 const uint16_t ui16DefaultNayaxOverTimeCount[] = {5,6,40,40,5,5,5,};
 
 /**
@@ -89,7 +89,7 @@ uint16_t GenerateMCIInfoCommand(uint8_t commandCode)
 	MemoryCopy((uint8_t *)&PaytefOutBuffer[0],(uint8_t *)&ucDefaultCommandBytes[0],sizeof(ucDefaultCommandBytes));
 	PaytefOutBuffer[TELEVEND_COMMAND_INDEX]= commandCode;
 	//Version
-	MemoryCopy((uint8_t *)&PaytefOutBuffer[TELEVEND_DATA_INDEX],(uint8_t *)&ucVersionString[0],sizeof(ucVersionString));
+	MemoryCopy((uint8_t *)&PaytefOutBuffer[TELEVEND_DATA_INDEX],(uint8_t *)&ucVersionValue[0],sizeof(ucVersionValue));
 	return sizeof(ucDefaultCommandBytes);
 }
 uint16_t GenerateMCIEventCommand(uint8_t commandCode,uint8_t eventCode)

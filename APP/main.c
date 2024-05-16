@@ -33,6 +33,18 @@ void SetConnectTime()
 	pStart = pEnd+1;
 	runConfig.ConnectTime[1] = atoi(pStart);
 }
+void GetVersionValue()
+{
+	uint8_t *pStart = (uint8_t *)&MCI2_MasterMCU_Version;
+	uint8_t *pEnd;
+	ucVersionValue[0] = atoi(pStart);
+	pEnd = (uint8_t*)strstr((uint8_t*)pStart, ".");
+	pStart = pEnd+1;
+	ucVersionValue[1] = atoi(pStart);
+	pEnd = (uint8_t*)strstr((uint8_t*)pStart, ".");
+	pStart = pEnd+1;
+	ucVersionValue[2] = atoi(pStart);
+}
 
 void InitSoftWare()
 {
@@ -101,6 +113,7 @@ void InitSoftWare()
 	ucMultiPulseIndex=0;
 	ucMultipulseCoinIndex=0;
 	ui16AdBlueFlowDelayCount=DEFAULT_FLOW_DELAY_COUNT;
+	GetVersionValue();
 	ResetNayaxUnit();
 	
 	//============================4G模块=======================================
@@ -156,7 +169,6 @@ void InitSoftWare()
 	MemoryCopy((uint8_t *)FlashConfig.SeverIP,0,sizeof(FlashConfig.SeverIP));
 	MemoryCopy((uint8_t *)FlashConfig.SeverPort,0,sizeof(FlashConfig.SeverPort));
 	MemoryCopy((uint8_t *)FlashConfig.ConnectTime,0,sizeof(FlashConfig.ConnectTime));
-
 }
 
 int main(void)
@@ -185,28 +197,16 @@ int main(void)
 	printf("SeverIP:%s\r\n",runConfig.SeverIP);
 	printf("SeverPort:%s\r\n",runConfig.SeverPort);
 	printf("ConnectTime:%02d:%02d:00\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1]);
+	printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
 #endif	
 	
 
 #ifdef DEBUG_MAIN
-	gpio_init(GPIOB, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
-	gpio_bit_reset(GPIOB, GPIO_PIN_0);
-//	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
-//	gpio_bit_reset(GPIOC, GPIO_PIN_0);
-
-//	gpio_init(GPIOB, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, GPIO_PIN_6);
-//	gpio_init(GPIOB, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, GPIO_PIN_7);
-
+	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
+	gpio_bit_reset(GPIOC, GPIO_PIN_0);
 #endif	
 	for(;;)
 	{	
-//		uint8_t temp1,temp2;
-//		temp1 = gpio_input_bit_get(GPIOB, GPIO_PIN_6);
-//		temp2 = gpio_input_bit_get(GPIOB, GPIO_PIN_7);
-//		printf("temp1:%d temp2:%d\r\n",temp1,temp2);
-//		RequestData(50);
-		
-		
 		head=EventQueuePoint.Head;
 		tail=EventQueuePoint.Tail;
 		if(head==tail)//若没有事件发生，则重新查询
@@ -226,7 +226,7 @@ int main(void)
 				{
 					(Execute[eventID])();
 #ifdef DEBUG_MAIN
-			gpio_bit_write(GPIOB, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOB, GPIO_PIN_0)));
+			gpio_bit_write(GPIOC, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_0)));
 #endif
 					//喂狗操作//
 					//fwdgt_counter_reload();

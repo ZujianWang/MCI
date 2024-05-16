@@ -119,23 +119,23 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 		dataIndex += strlen(runConfig.SeralNumber);
 		Module4GOutBuffer[dataIndex++] = ';';
 		//master Version
-		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",Version_1_Value);
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[0]);
 		dataIndex += 2;
 		Module4GOutBuffer[dataIndex++] = '.';
-		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",Version_2_Value);
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[1]);
 		dataIndex += 2;
 		Module4GOutBuffer[dataIndex++] = '.';
-		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",Version_3_Value);
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[2]);
 		dataIndex += 2;
 		Module4GOutBuffer[dataIndex++] = ';';
 		//slave Version
-		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",Version_1_Value);
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[0]);
 		dataIndex += 2;
 		Module4GOutBuffer[dataIndex++] = '.';
-		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",Version_2_Value);
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[1]);
 		dataIndex += 2;
 		Module4GOutBuffer[dataIndex++] = '.';
-		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",Version_3_Value);
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[2]);
 		dataIndex += 2;
 		Module4GOutBuffer[dataIndex++] = ';';
 		//connect time

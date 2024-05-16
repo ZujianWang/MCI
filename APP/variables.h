@@ -13,14 +13,14 @@
 #define DEBUG_DAM
 #endif
 
-#define Version_1_Value         0x00
-#define Version_2_Value         0x00
-#define Version_3_Value         0x01
+//#define Version_1_Value         0x00
+//#define Version_2_Value         0x00
+//#define Version_3_Value         0x01
 
+#define MCI2_MasterMCU_Version  "00.00.02"
 
 #define FALSE 0
 #define TRUE 1
-
 
 #define IN_BUFFER_LENGTH 	1024		//接收缓存长度
 #define OUT_BUFFER_LENGTH 256			//发送缓存长度
@@ -150,12 +150,14 @@ extern uint8_t ucMultiChannelPulses[10][5];
 extern uint8_t ucMultiPulseIndex;
 extern uint8_t ucMultipulseCoinIndex;
 //extern uint8_t ucMultipluseCount;
+extern uint8_t ucVersionValue[3];
 
 extern uint16_t ui16TCROverTimeCount;
 extern uint16_t ui16TCROverTimeIndex;
 extern uint16_t ui16BottonPrice;
 extern uint16_t ui16StartToWaitPulse;
 extern uint16_t ui16AdBlueFlowDelayCount;
+
 
 extern const uint8_t ucCoinTypeValues[];
 extern const uint8_t ucCoinTypeValueChannel[];

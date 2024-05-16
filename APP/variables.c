@@ -50,6 +50,7 @@ uint8_t ucMultiChannelPulses[10][5];
 uint8_t ucMultiPulseIndex;
 uint8_t ucMultipulseCoinIndex;
 //uint8_t ucMultipluseCount;
+uint8_t ucVersionValue[3];
 
 uint16_t ui16TCROverTimeCount;
 uint16_t ui16TCROverTimeIndex;
