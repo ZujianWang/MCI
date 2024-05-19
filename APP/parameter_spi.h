@@ -61,6 +61,5 @@ int fputc(int ch, FILE *f);
 
 void ProccessParameterUARTInBuffer();
 
-
 #endif /*__SPI_COMMUNICATION_H__ */
 

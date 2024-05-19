@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "gd32f30x.h"
+#include "timer.h"
 #include "libarary.h"
 #include "parameter_spi.h"
 

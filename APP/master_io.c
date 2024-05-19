@@ -24,15 +24,15 @@ void Master_IO_Init()
 	
 	//Adblue显示灯
 	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_1);
-	gpio_bit_set(GPIOC, GPIO_PIN_1);	
-	
-	//RST slave mcu  PD4
-	gpio_init(GPIOD, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_4);
-	gpio_bit_set(GPIOD, GPIO_PIN_4);
+	gpio_bit_set(GPIOC, GPIO_PIN_1);
 
-	//显示屏供电
-	gpio_init(GPIOD, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
-	gpio_bit_set(GPIOD, GPIO_PIN_3);
+	//运行指示灯
+	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
+	gpio_bit_reset(GPIOC, GPIO_PIN_0);
+	
+//	//RST slave mcu  PD4
+//	gpio_init(GPIOD, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_4);
+//	gpio_bit_set(GPIOD, GPIO_PIN_4);
 
 	//Flow_detect	
 //	gpio_init(GPIOC, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
@@ -54,10 +54,6 @@ void Master_IO_Init()
 	exti_init(EXTI_6, EXTI_INTERRUPT, EXTI_TRIG_RISING);
 	exti_interrupt_flag_clear(EXTI_6);	
 	
-
-//	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_2);
-//	gpio_bit_reset(GPIOC, GPIO_PIN_2);
-	
 	for(i=0;i<6;i++)
 	{
 		COIN_CHANNEL[i]=0;
@@ -74,13 +70,6 @@ void coin_channel(uint8_t *dataBuffer)
 	gpio_bit_write(GPIOB,GPIO_PIN_1,dataBuffer[i+2]);	//CENT20_CH3
 	gpio_bit_write(GPIOE,GPIO_PIN_8,dataBuffer[i+1]);	//CENT10_CH2
 	gpio_bit_write(GPIOE,GPIO_PIN_9,dataBuffer[i]);		//TOKEN_CH1
-}
-
-void RESET_SLAVE_MCU()
-{
-	gpio_bit_set(GPIOD, GPIO_PIN_4);
-	RequestData(5);
-	gpio_bit_reset(GPIOD, GPIO_PIN_4);
 }
 
 
@@ -103,6 +92,7 @@ void EXTI10_15_IRQHandler(void)
 	else if (exti_interrupt_flag_get(EXTI_6) == SET)
 	{
 		exti_interrupt_flag_clear(EXTI_6);
+		ucModule4GCommand = QPOWD;
 		ucModule4GSubCommand = Sever_Alarm;
 		timer_enable(TIMER4);
 		rtc_interrupt_disable(RTC_INT_SECOND);

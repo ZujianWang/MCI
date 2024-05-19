@@ -4,47 +4,16 @@ static __IO uint32_t timer1_val = 0;
 
 void ProcessChannelOut()
 {
+	uint8_t temp;
 	uint8_t i=0;
-	if(ucPulseOutType==PULSE_OUT_COIN)//´¦ÀíÍ¶±ÒÂö³å
+	if (ui16PulseOutTimerIndex==0xFFFF)
 	{
-		if(ui16PulseOutTimerIndex==0)
-		{
-			COIN_CHANNEL[ucCoinOutChannel-1]|=1;
-			coin_channel(COIN_CHANNEL);		
-			ui16PulseOutTimerIndex++;
-#ifdef DEBUG_PLUSE
-		printf("Coin p Start\r\n");
-#endif
-		}
-		else
-		{			
-			if (ui16PulseOutTimerIndex<ui16PulseOutTimerCount)
-			{
-				ui16PulseOutTimerIndex++;
-			}
-			else
-			{
-				ucCoinOutEnable=FALSE;
-				ui16PulseOutTimerIndex=0xFFFF;
-				//Çå¿ÕÂö³å
-				for(i=0;i<6;i++)
-				{
-					COIN_CHANNEL[i]=0;                                                                                                                                                                                                                                                                                                                                                                                                                               
-				}
-				coin_channel(COIN_CHANNEL);
-				ucPulseOutType=PULSE_OUT_NA;
-				ucCoinOutChannel=0;
-#ifdef DEBUG_PLUSE
-			printf("Coin p end \r\n");
-#endif		
-			}
-		}
+		return;
 	}
-	else if(ucPulseOutType==PULSE_OUT_CARD)//´¦Àí¿¨Âö³å
+	if (ui16PulseOutTimerIndex==0)
 	{
-		if(ui16PulseOutTimerIndex==0)
+		if (ucPulseOutType==PULSE_OUT_CARD)
 		{
-			//=0:ÕÒµ½Âö³å,1=Ã»ÓÐÂö³å,2=ÑÓÊ±½×¶Î
 			uint8_t isNotFoundPulse=2;
 			if(ucMultiPulseDelay>=MULTI_PULSE_INTERVAL_COUNT)
 			{
@@ -52,7 +21,7 @@ void ProcessChannelOut()
 				if (ucMultiChannelPulses[ucMultiPulseIndex][ucMultipulseCoinIndex]==1)
 				{
 					isNotFoundPulse=0;
-					COIN_CHANNEL[ucMultipulseCoinIndex+2]|=1;
+					COIN_CHANNEL[ucMultipulseCoinIndex+1]|=1;
 					coin_channel(COIN_CHANNEL);	
 #ifdef DEBUG_PLUSE
 					printf("Card p Start\r\n");
@@ -68,19 +37,17 @@ void ProcessChannelOut()
 			{
 				ucMultiPulseDelay++;
 			}
-			
 			if (isNotFoundPulse==1)
 			{
 				for(i=0;i<6;i++)
 				{
 					COIN_CHANNEL[i]=0;                                                                                                                                                                                                                                                                                                                                                                                                                               
 				}
-				coin_channel(COIN_CHANNEL);	
+				coin_channel(COIN_CHANNEL);
 				ucMultiPulseIndex=0;
 				ucMultipulseCoinIndex=0;
 
 				ucCoinOutEnable=FALSE;
-				ucPulseOutType=PULSE_OUT_NA;
 				ui16PulseOutTimerIndex=0xFFFF;
 				ucCoinOutChannel=0;
 #ifdef DEBUG_PLUSE
@@ -88,13 +55,14 @@ void ProcessChannelOut()
 #endif
 				MemorySet((uint8_t *)&ucMultiChannelPulses,0,5*10);
 			}
-			else if (isNotFoundPulse==0)//Ñ°ÕÒÏÂÒ»¸öÂö³åÖµ
+			else if (isNotFoundPulse==0)
 			{
 				uint8_t isFoundNewPulse=FALSE;
 				uint8_t j;
 #ifdef DEBUG_PLUSE
 				printf("next p\r\n");
 #endif
+				
 				ucMultiPulseIndex++;
 				do
 				{
@@ -117,7 +85,7 @@ void ProcessChannelOut()
 						}
 					}
 					ucMultipulseCoinIndex--;
-				}while((ucMultipulseCoinIndex>=0)&&(ucMultipulseCoinIndex<5));
+				}while(ucMultipulseCoinIndex>=0 && ucMultipulseCoinIndex<5);
 				ui16PulseOutTimerIndex++;
 				if(!isFoundNewPulse)
 				{
@@ -132,20 +100,35 @@ void ProcessChannelOut()
 				{
 #ifdef	DEBUG_PLUSE
 					printf("New P\r\n");
-#endif					
+#endif
 				}
-			}	
-//#ifdef DEBUG_PLUSE
-//		printf("Card p start \r\n");
-//#endif
+			}						
 		}
 		else
-		{			
-			if(ui16PulseOutTimerIndex<ui16PulseOutTimerCount)
-			{
-				ui16PulseOutTimerIndex++;
-			}
-			else
+		{
+			COIN_CHANNEL[ucCoinOutChannel-1]|=1;
+			coin_channel(COIN_CHANNEL);
+			ui16PulseOutTimerIndex++;
+#ifdef DEBUG_PLUSE
+		printf("Coin p Start\r\n");
+#endif
+		}
+		if (ucCoinOutChannel == 1)
+		{
+			RELAY_CONTROL_ON;
+			ucRelayOutputStatus=TRUE;
+		}
+	}
+	else
+	{
+		if (ui16PulseOutTimerIndex<ui16PulseOutTimerCount)
+		{
+			ui16PulseOutTimerIndex++;
+		}
+		else
+		{
+			ucCoinOutEnable=FALSE;
+			if (ucPulseOutType!=PULSE_OUT_NA)
 			{
 				ui16PulseOutTimerIndex=0;
 				//Çå¿ÕÂö³å
@@ -153,14 +136,30 @@ void ProcessChannelOut()
 				{
 					COIN_CHANNEL[i]=0;
 				}
-				coin_channel(COIN_CHANNEL);			
-	//			ucPulseOutType=PULSE_OUT_NA;
-	#ifdef DEBUG_PLUSE
-			printf("Card p end \r\n");
-	#endif			
+				coin_channel(COIN_CHANNEL);	
+#ifdef DEBUG_PLUSE
+				printf("Card p end \r\n");
+#endif
+			}
+			else
+			{
+				ui16PulseOutTimerIndex=0xFFFF;
+				//Çå¿ÕÂö³å
+				for(i=0;i<6;i++)
+				{
+					COIN_CHANNEL[i]=0;                                                                                                                                                                                                                                                                                                                                                                                                                               
+				}
+				coin_channel(COIN_CHANNEL);
+				if (ucPulseOutType==PULSE_OUT_NA)
+				{
+#ifdef DEBUG_PLUSE
+					printf("Coin p end \r\n");
+#endif
+				}
+				ucCoinOutChannel=0;
 			}
 		}
-	}
+	}	
 }
 
 void TIM1_Init(void)
@@ -292,7 +291,7 @@ void TIMER1_IRQHandler(void)
 		{
        timer_interrupt_flag_clear(TIMER1, TIMER_INT_FLAG_UP);
        if(timer1_val) --timer1_val;
-    }
+    }			
 }
 
 void TIMER2_IRQHandler(void)//100ms
@@ -380,7 +379,7 @@ void TIMER4_IRQHandler(void)//250ms
 			AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 		}
 }
-void TIMER5_IRQHandler(void)//100ms
+void TIMER5_IRQHandler(void)//200ms
 {
 	if(SET == timer_interrupt_flag_get(TIMER5, TIMER_INT_FLAG_UP))
 	{

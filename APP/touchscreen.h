@@ -1,0 +1,37 @@
+#ifndef __MCI2_TOUCHSCREEN_H__
+#define __MCI2_TOUCHSCREEN_H__
+
+/**
+@brief: 串口处理的模块
+*/
+#include "gd32f30x.h"
+#include <stdint.h>
+#include "variables.h"
+#include "libarary.h"
+#include "parameter_spi.h"
+
+
+#define TOUCHSCREEN_MIN_FRAME_LEN					10
+
+#define TOUCHSCREEN_FRAME_HEADER1					0xA5
+#define TOUCHSCREEN_FRAME_HEADER2					0x5A
+#define TOUCHSCREEN_FRAME_HEADER3					0x82
+
+
+#define TOUCHSCREEN_USART 					USART2
+#define TOUCHSCREEN_USART_RCC 			RCU_USART2
+#define	TOUCHSCREEN_USART_TX_GPIO		GPIOB
+#define	TOUCHSCREEN_USART_RX_GPIO		GPIOB
+#define	TOUCHSCREEN_USART_TX_PIN		GPIO_PIN_10
+#define	TOUCHSCREEN_USART_RX_PIN		GPIO_PIN_11
+
+//power:PD3
+#define TOUCHSCREEN_POWER_GPIO			GPIOD
+#define TOUCHSCREEN_POWER_PIN				GPIO_PIN_3
+
+void touchscreen_uartx_init(void);
+void touchscreen_uart_send_data(const uint8_t *data,uint16_t datalen);
+
+void SendTouchScreenData();
+
+#endif /*__MCI2_TOUCHSCREEN_H__ */

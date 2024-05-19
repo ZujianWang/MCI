@@ -25,7 +25,7 @@ void SPICommunicationInit()
 	spi_ti_mode_enable(MASTER_COM_SPI);
 	spi_enable(MASTER_COM_SPI);	
 	
-	nvic_irq_enable(SPI1_IRQn, 2, 2);
+	nvic_irq_enable(SPI1_IRQn,3,2);
 }
 
 uint8_t spi_receive_send_byte(uint8_t data)
@@ -43,7 +43,9 @@ void spi_receive_send_data(uint8_t *sendData,uint16_t datalen)
 	
 	for(i=0;i<datalen;i++)
 	{
-		ParameterInBuffer[i] = spi_receive_send_byte(*sendData++);	
+		temp = spi_receive_send_byte(*sendData++);
+//		ParameterInBuffer[i] = spi_receive_send_byte(*sendData++);
+		printf("%02x ",temp);
 	}
 }
 
@@ -88,12 +90,6 @@ uint8_t GenerateRunSettingPackage(uint8_t *buffer)
 	buffer[i++]=(uint8_t)(runConfig.AdblueFlowDelaySecond);
 	buffer[i++]=(uint8_t)(runConfig.DAMQueryDelayMinute>>8);
 	buffer[i++]=(uint8_t)(runConfig.DAMQueryDelayMinute);
-	buffer[i++]=(uint8_t)(runConfig.TCPConnectDelaySecond>>8);
-	buffer[i++]=(uint8_t)(runConfig.TCPConnectDelaySecond);
-	buffer[i++]=0;
-	buffer[i++]=5;
-	buffer[i++]=0;
-	buffer[i++]=6;
 	return i;
 }
 
@@ -101,7 +97,6 @@ uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
 {
 	uint16_t temp=0;
 	uint16_t i=0;
-	uint8_t currentLayoutIndex;
 	
 	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeralNumber,sizeof(runConfig.SeralNumber));
 	i+=sizeof(runConfig.SeralNumber);
@@ -116,20 +111,6 @@ uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
 	buffer[i++]=(uint8_t)(temp>>8);
 	buffer[i++]=(uint8_t)(temp);
 
-	MemoryCopy((uint8_t *)&buffer[i],0,32);
-	i+=32;
-
-	buffer[i++]=0;//(uchar)(nayaxConfig.ui16CoinSum>>8);
-	buffer[i++]=0;//(uchar)(nayaxConfig.ui16CoinSum);
-
-	MemoryCopy((uint8_t *)&buffer[i],0,10);
-	i+=10;
-
-	buffer[i++]=0;//(uchar)(nayaxConfig.ui16MinPrice>>8);
-	buffer[i++]=0;//(uchar)(nayaxConfig.ui16MinPrice);
-	buffer[i++]=0;//(uchar)(nayaxConfig.ui16MaxPrice>>8);
-	buffer[i++]=0;//(uchar)(nayaxConfig.ui16MaxPrice);
-	
 	return i;
 }
 
@@ -142,15 +123,12 @@ uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	FlashConfig.AdblueFlowDelaySecond += inBuffer[5];
 	FlashConfig.DAMQueryDelayMinute = ((uint16_t)inBuffer[i++])<<8;
 	FlashConfig.DAMQueryDelayMinute += inBuffer[i++];
-	FlashConfig.TCPConnectDelaySecond = ((uint16_t)inBuffer[i++])<<8;
-	FlashConfig.TCPConnectDelaySecond += inBuffer[i++];
 	
-#ifdef DEBUG_PARAMETER
+#ifdef DEBUG_MAIN
 	printf("Updata Parameter\r\n");
 	printf("ucIsDebugMode:%d\r\n",FlashConfig.ucIsDebugMode);
 	printf("AdblueFlowDelaySecond:%d\r\n",FlashConfig.AdblueFlowDelaySecond);
 	printf("DAMQueryDelayMinute:%d\r\n",FlashConfig.DAMQueryDelayMinute);
-	printf("TCPConnectDelaySecond:%d\r\n",FlashConfig.TCPConnectDelaySecond);
 #endif
 	return 1;
 }
@@ -173,7 +151,7 @@ uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	temp+=inBuffer[i++];
 	sprintf(FlashConfig.SeverPort,"%d",temp);
 	
-#ifdef DEBUG_PARAMETER
+#ifdef DEBUG_MAIN
 	printf("SeralNumber:%s\r\n",FlashConfig.SeralNumber);
 	printf("ConnectTime:%d:%d:%d\r\n",FlashConfig.ConnectTime[0],FlashConfig.ConnectTime[1],FlashConfig.ConnectTime[2]);
 	printf("SeverIP:%s\r\n",FlashConfig.SeverIP);
@@ -238,55 +216,6 @@ void ProccessParameterRequest(uint8_t *dataBuffer,uint16_t currentDataLength)
 		ucSaveCardAccountDelayIndex=SAVE_FLASH_DELAY_SECOND;
 #endif
 	}
-	
-/*========================暂时无用==================================
-//	else if(requestType==SET_ACCOUNT)//0x02
-//	{
-//		//减去长度和数据类型
-//		if(currentDataLength>=3)
-//		{
-//			currentDataLength-=3;
-//		}
-//		else
-//		{
-//			currentDataLength=0;
-//		}
-//		length=UpdateAccountConfig(dataBuffer+1,(uint8_t *)&ParameterOutBuffer[5],currentDataLength);
-//#ifdef USE_PARAMETER_SAVE
-//		ucSaveCardAccountDelayIndex=SAVE_ACCOUNT_DELAY_SECOND;
-//#endif
-//	}
-//	else if(requestType==SET_ADBLUE_SETTINGS)//0x09
-//	{
-//		if(currentDataLength>=3)
-//		{
-//			currentDataLength-=3;
-//		}
-//		else
-//		{
-//			currentDataLength=0;
-//		}
-//		//应答
-//		ParameterOutBuffer[5]=1;
-
-//		length=UpdateAdBlueConfig(dataBuffer+1,currentDataLength);
-//#ifdef USE_PARAMETER_SAVE
-//		ucSaveCardAccountDelayIndex=SAVE_FLASH_DELAY_SECOND;
-//#endif
-//	}
-//	else if (requestType==GET_ACCOUNT)//0x04
-//	{
-//		length=GenerateAccountPackage(dataBuffer[1],(uint8_t *)&ParameterOutBuffer[5]);
-//	}
-//	else if (requestType==GET_ADBLUE_SETTINGS)//0x0A
-//	{
-//		length=GenerateAdBluePackage((uint8_t *)&ParameterOutBuffer[5]);
-//	}
-//	else if (requestType==GET_TRANSACTION_DATA)//0x0C
-//	{
-//		length=GenerateTransactionDataPackage((uint8_t *)&ParameterOutBuffer[5]);
-//	}
-==========================================================================*/
 	if (length!=0xFFFF)
 	{
     length+=2+1;
@@ -367,7 +296,7 @@ void ProccessParameterUARTInBuffer()
 	
 	if(ucIsParameterMode == 1)
 	{
-		spi_receive_send_data(ucDefaultKeepAlive,ucParameterDataLen);
+		spi_receive_send_data(ucDefaultSerialNumber,ucParameterDataLen);
 		ucIsParameterMode = 0;
 	}	
 	
@@ -389,7 +318,6 @@ void ProccessParameterUARTInBuffer()
 		{
 			ucParameterNoResponseCount=0;
 			MemorySet((uint8_t *)&ParameterInBuffer,0,sizeof(ParameterInBuffer));
-			RESET_SLAVE_MCU();
 #ifdef DEBUG_PARAMETER
 			printf("OverTime,RESET Slavr MCU\r\n");
 #endif						

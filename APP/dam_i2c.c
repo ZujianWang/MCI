@@ -130,8 +130,8 @@ uint8_t FindDAMDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t buffer
 
 void ProcessSensorData()
 {
-	uint8_t i;
 	float temp_float=0;
+	uint8_t i;
 	uint16_t currentDataLength,temp=0;	
 	uint16_t ui16CurrentBufferHeadIndex=0;
 
@@ -162,30 +162,45 @@ void ProcessSensorData()
 			SensorData[0][0] = DAMInBuffer[ui16CurrentBufferHeadIndex + 4];
 			temp = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 5]<<8);
 			temp += DAMInBuffer[ui16CurrentBufferHeadIndex + 6];
-			temp_float = (float)(temp-819)/(4095-819)*30-30;//-30~0 kpa
-			SensorData[0][1] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 5]<<8);
-			SensorData[0][1] += DAMInBuffer[ui16CurrentBufferHeadIndex + 6];
+			SSensorData[0] = (float)(temp-819)/(4095-819)*30-30;//-30~0 kpa
+			if(SSensorData[0] < (-30)) SSensorData[0] = -30;
 #ifdef DEBUG_DAM
-			printf("SensorType:%d SuctionSensor:%.2f\r\n",SensorData[0][0],temp_float);
+			printf("SensorType:%d SuctionSensor:%.4f  ",SensorData[0][0],SSensorData[0]);
+#endif				
+			temp_float = SSensorData[0]*100;
+			SensorData[0][1] = (int16_t)temp_float;
+#ifdef DEBUG_DAM
+			printf("%d\r\n",SensorData[0][1]);
 #endif			
 			SensorData[1][0] = DAMInBuffer[ui16CurrentBufferHeadIndex + 7];
 			temp = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 8]<<8);
 			temp += DAMInBuffer[ui16CurrentBufferHeadIndex + 9];
-			temp_float = (float)(temp-819)/(4095-819)*10;//0~10 bar
-			SensorData[1][1] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 8]<<8);
-			SensorData[1][1] += DAMInBuffer[ui16CurrentBufferHeadIndex + 9];
+			SSensorData[1] = (float)(temp-819)/(4095-819)*10;//0~10 bar
+			if(SSensorData[1] < 0) SSensorData[1] = 0;
 #ifdef DEBUG_DAM
-			printf("SensorType:%d AirPressureSensor:%.2f\r\n",SensorData[1][0],temp_float);
+			printf("SensorType:%d AirPressureSensor:%.4f  ",SensorData[1][0],SSensorData[1]);
+#endif			
+			temp_float = SSensorData[1]*100;
+			SensorData[1][1] = (int16_t)temp_float;
+#ifdef DEBUG_DAM
+			printf("%d\r\n",SensorData[1][1]);
 #endif			
 			SensorData[2][0] = DAMInBuffer[ui16CurrentBufferHeadIndex + 10];
 			temp = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 11]<<8);
 			temp += DAMInBuffer[ui16CurrentBufferHeadIndex + 12];
-			temp_float = (float)(temp-819)/(4095-819)*200;//0~200 bar
-			SensorData[2][1] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex + 11]<<8);
-			SensorData[2][1] += DAMInBuffer[ui16CurrentBufferHeadIndex + 12];
+			SSensorData[2] = (float)(temp-819)/(4095-819)*200;//0~200 bar
+			if(SSensorData[2] < 0) SSensorData[2] = 0;
 #ifdef DEBUG_DAM
-			printf("SensorType:%d WaterPressureSensor:%.2f\r\n",SensorData[2][0],temp_float);
+			printf("SensorType:%d WaterPressureSensor:%.4f  ",SensorData[2][0],SSensorData[2]);
 #endif			
+			temp_float = SSensorData[2]*100;
+			SensorData[2][1] = (int16_t)temp_float;
+#ifdef DEBUG_DAM
+			printf("%d\r\n",SensorData[2][1]);
+#endif	
+
+			AddDataToQueue(SEND_TOUCHSREEN_DATA, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+			
 		}
 		else if(SlaveResponseCommand == 0x02)
 		{
@@ -212,13 +227,11 @@ void ProcessSensorData()
 		{
 			ucQuerySlaveNoResponseCount=0;
 			MemorySet((uint8_t *)&DAMInBuffer,0,sizeof(DAMInBuffer));
-//			RESET_SLAVE_MCU();
 #ifdef DEBUG_DAM
 			printf("No response DAM\r\n");
 			printf("OverTime,go to reset! \r\n");
 #endif			
-		}
-		
+		}		
 	}	
 }
 

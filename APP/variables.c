@@ -95,7 +95,8 @@ uint16_t ucDAMCommandWaitIndex;
 uint16_t ucDAMCommandWaitCount;
 uint8_t ucQuerySlaveNoResponseCount;
 
-uint16_t SensorData[6][2];
+int16_t SensorData[6][2];
+float SSensorData[3];
 
 //=========================================参数设置数据================================================
 uint8_t ParameterInBuffer[IN_BUFFER_LENGTH];		
@@ -109,6 +110,9 @@ uint8_t ucParameterNoResponseCount;
 
 //============================================RTC数据=================================================
 uint8_t CurrentTime[8];
+
+//============================================触摸屏数据=================================================
+uint8_t TouchScreenOutBuffer[OUT_BUFFER_LENGTH];
 
 //==============================================END==================================================//
 

@@ -2,15 +2,16 @@
 #define __MASTER_VARIABIES_H__
 
 #include <stdint.h>
-#define DEBUG_MAIN
+
+#define DEBUG_MAIN		
 
 #ifdef DEBUG_MAIN
-//#define DEBUG_COIN
+//#define DEBUG_COIN		
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
 //#define DEBUG_MODULE4G
 #define DEBUG_PARAMETER
-#define DEBUG_DAM
+//#define DEBUG_DAM
 #endif
 
 //#define Version_1_Value         0x00
@@ -24,7 +25,7 @@
 
 #define IN_BUFFER_LENGTH 	1024		//接收缓存长度
 #define OUT_BUFFER_LENGTH 256			//发送缓存长度
-#define EVENT_QUEUE_LENGTH 16			//事件队列长度
+#define EVENT_QUEUE_LENGTH 32			//事件队列长度
 
 #define PULSE_OUT_TIMER_COUNT	6  //投币机脉冲延时时间
 
@@ -48,6 +49,7 @@ enum EventId
 	CHECK_PARA_SPI_BUFFER,
 	SEND_DAM_COMMAND,
 	CHECK_DAM_BUFFER,
+	SEND_TOUCHSREEN_DATA,
 	EVENTID
 };
 enum CoinValidatorStatus
@@ -104,8 +106,7 @@ typedef struct
 	uint16_t ucIsDebugMode;
 	uint16_t AdblueFlowDelaySecond;
 	uint16_t DAMQueryDelayMinute;
-	uint16_t TCPConnectDelaySecond;
-//	uint16_t AdBlueFlowDelayCount;
+//	uint16_t TCPConnectDelaySecond;
 
 	uint8_t SeralNumber[16];
 	uint8_t SeverIP[16];								
@@ -165,7 +166,8 @@ extern const uint8_t ucDefaultCommandBytes[14];
 
 
 //===========================4G模块===================================
-#define MODULE4G_TCP_CONNECT_DELAY 10*120  //*100ms
+#define MODULE4G_COMMAND_DELAY		4*10		//*250ms
+#define MODULE4G_TCP_CONNECT_DELAY 10*2  //*100ms
 
 enum Event4GModule
 {
@@ -225,7 +227,8 @@ extern uint16_t ucDAMCommandWaitIndex;
 extern uint16_t ucDAMCommandWaitCount;
 extern uint8_t ucQuerySlaveNoResponseCount;
 
-extern uint16_t SensorData[6][2];
+extern int16_t SensorData[6][2];
+extern float SSensorData[3];
 
 //==============================参数设置数据=====================================================
 typedef struct
@@ -233,7 +236,6 @@ typedef struct
 	uint16_t ucIsDebugMode;
 	uint16_t AdblueFlowDelaySecond;
 	uint16_t DAMQueryDelayMinute;
-	uint16_t TCPConnectDelaySecond;
 	
 	uint8_t SeralNumber[16];
 	uint8_t SeverIP[16];								
@@ -253,5 +255,8 @@ extern uint8_t ucParameterNoResponseCount;
 
 //===================================RTC数据============================================
 extern uint8_t CurrentTime[8];
+
+//============================================触摸屏数据=================================================
+extern uint8_t TouchScreenOutBuffer[OUT_BUFFER_LENGTH];
 
 #endif /*__MASTER_VARIABIES_H__ */

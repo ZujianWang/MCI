@@ -24,7 +24,7 @@ void module_4g_uartx_init(void)
   nvic_irq_enable(USART0_IRQn,0,2);
 	
 	gpio_init(MODULE_4G_PWR_EN_GPIO, GPIO_MODE_OUT_OD, GPIO_OSPEED_50MHZ, MODULE_4G_PWR_EN_PIN);
-	gpio_bit_set(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
+	gpio_bit_reset(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
 }
 
 void module_4g_send_data(const uint8_t *data,uint16_t datalen)
@@ -149,7 +149,6 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 		Module4GOutBuffer[dataIndex++] = '-';
 		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[3]);
 		dataIndex += 2;
-		Module4GOutBuffer[dataIndex++] = '-';
 		Module4GOutBuffer[dataIndex++] = ' ';
 		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[5]);
 		dataIndex += 2;
@@ -185,12 +184,13 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 			sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",SensorData[i][0]);
 			dataIndex += 2;
 			Module4GOutBuffer[dataIndex++] = ';';
-			sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%04d",SensorData[i][1]);
-			dataIndex += 2;
+			sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%.2f",SSensorData[i]);
+			dataIndex = strlen(Module4GOutBuffer);
 			Module4GOutBuffer[dataIndex++] = ';';
 		}
-		Module4GOutBuffer[dataIndex++] = '#';
-		Module4GOutBuffer[dataIndex++] = '#';
+		Module4GOutBuffer[--dataIndex] = '#';
+		Module4GOutBuffer[++dataIndex] = '#';
+		dataIndex++;
 	}
 	else if(subCommandID == Sever_Alarm)
 	{
@@ -316,10 +316,11 @@ void Proccess4GModuleCommand()
 	else if(ucModule4GCommand == QICLOSE)//关闭Socket
 	{
 		gpio_bit_reset(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
-#ifdef DEBUG_MODULE4G	
+#ifdef DEBUG_MAIN	
 		printf("Close 4G Module\r\n");
 #endif	
-		ucModule4GCommand=0;
+		timer_disable(TIMER4);
+		rtc_interrupt_enable(RTC_INT_SECOND);	
 	}
 			
 	ucModule4GCommandIndex=0;	
@@ -506,7 +507,7 @@ uint8_t Proccess4GModuleData()
 			return TRUE;		
 		}
 	}	
-		else if(ucModule4GCommand == CGDCONT)//查询APN并保存
+	else if(ucModule4GCommand == CGDCONT)//查询APN并保存
 	{
 		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "CGDCONT");
 		if(pEnd == NULL)
@@ -533,8 +534,8 @@ uint8_t Proccess4GModuleData()
 		{
 			ucSIMOperatorLen = pEnd-pStart-1;
 			MemoryCopy(SIMOperator,pStart,ucSIMOperatorLen);
-			printf("\r\n%s\r\n",SIMOperator);
 #ifdef DEBUG_MODULE4G
+			printf("\r\n%s\r\n",SIMOperator);
 			printf("process CGDCONT OK\r\n");
 #endif
 			return TRUE;		
@@ -635,13 +636,13 @@ uint8_t Proccess4GModuleData()
 				return FALSE;
 			}			
 			pStart = pEnd+1;
-			if( *pStart == '@' && *pStart+1 == '0')
+			if( *pStart == '@' && *(pStart+1) == '0')
 			{
 				pEnd = (uint8_t*)strstr((uint8_t*)pStart, "SUC");
 				if(pEnd == NULL)
 				{
 #ifdef DEBUG_MODULE4G
-					printf("Wrong Sever_SignIn response 2\r\n");
+					printf("Wrong Sever_SignIn response 3\r\n");
 #endif	
 					return FALSE;
 				}	
@@ -653,6 +654,13 @@ uint8_t Proccess4GModuleData()
 					return TRUE;
 				}					
 			}
+			else
+			{
+#ifdef DEBUG_MODULE4G
+					printf("Wrong Sever_SignIn response 2\r\n");
+#endif	
+					return FALSE;				
+			}			
 		}
 		else if(ucModule4GSubCommand == Sever_UploadSensorData)
 		{
@@ -665,13 +673,13 @@ uint8_t Proccess4GModuleData()
 				return FALSE;
 			}			
 			pStart = pEnd+1;
-			if( *pStart == '@' && *pStart+1 == '1')
+			if( *pStart == '@' && *(pStart+1) == '1')
 			{
 				pEnd = (uint8_t*)strstr((uint8_t*)pStart, "SUC");
 				if(pEnd == NULL)
 				{
 #ifdef DEBUG_MODULE4G
-					printf("Wrong Sever_UploadSensorData response 2\r\n");
+					printf("Wrong Sever_UploadSensorData response 3\r\n");
 #endif	
 					return FALSE;
 				}	
@@ -682,6 +690,13 @@ uint8_t Proccess4GModuleData()
 #endif			
 					return TRUE;
 				}					
+			}
+			else
+			{
+#ifdef DEBUG_MODULE4G
+					printf("Wrong Sever_UploadSensorData response 2\r\n");
+#endif	
+					return FALSE;				
 			}
 		}
 		else if(ucModule4GSubCommand == Sever_Alarm)
@@ -764,28 +779,22 @@ void Proccess4GModuleUARTInBuffer()
 			printf("%c",dataValue);
 		}
 #endif
-		processStatus=Proccess4GModuleData();	
-		
+		processStatus=Proccess4GModuleData();			
 	}
 	
 	if(processStatus == TRUE)
 	{
-		ucModule4GOverTimeIndex=0;
-		ucModule4GCommandIndex=ucModule4GCommandCount;	
 		if(ucModule4GCommand == QISEND && ucModule4GSubCommand == Sever_SignIn)
 		{
-			ucModule4GSubCommand = Sever_KeepAlive;
-		}
-		else if(ucModule4GCommand == QICLOSE)
-		{
-			ucModule4GCommand = AT;
-			timer_disable(TIMER4);
-			rtc_interrupt_enable(RTC_INT_SECOND);
+			ucModule4GCommand++;
+//			ucModule4GSubCommand = Sever_KeepAlive;
 		}
 		else
 		{
 			ucModule4GCommand++;
 		}
+		ucModule4GOverTimeIndex=0;
+		ucModule4GCommandIndex=ucModule4GCommandCount;	
 		ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
 	}
 	if(processStatus == FALSE)

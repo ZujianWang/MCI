@@ -5,6 +5,7 @@
 #include "coin.h"
 #include "paytef.h"
 #include "4G_module.h"
+#include "touchscreen.h"
 #include "parameter_spi.h"
 #include "dam_i2c.h"
 #include "timer.h"
@@ -49,16 +50,17 @@ void GetVersionValue()
 void InitSoftWare()
 {
 	//=============================初始化任务=========================================
-	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
-	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
-	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
-	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
-	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
-	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
+//	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
+//	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
+//	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
+//	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
+//	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
+//	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
 	Execute[CHECK_PARA_SPI_BUFFER-1]=ProccessParameterUARTInBuffer;
 	Execute[SEND_DAM_COMMAND-1]=RequestSensorCommand;
 	Execute[CHECK_DAM_BUFFER-1]=ProcessSensorData;
-	
+//	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
+
 	//事件队列初始化
 	EventQueuePoint.Head=0;
 	EventQueuePoint.Tail=0;
@@ -128,7 +130,7 @@ void InitSoftWare()
 	ucModule4GCommand=2;
 	ucModule4GSubCommand=0;
 	ucModule4GCommandIndex=0;
-	ucModule4GCommandCount=10;
+	ucModule4GCommandCount=MODULE4G_COMMAND_DELAY;
 	ucModule4GOverTimeCount=0;
 	ucModule4GOverTimeIndex=0;
 	ucTCPConnectDelayIndex = 0;
@@ -147,28 +149,35 @@ void InitSoftWare()
 	
 	ucDAMCommandWaitIndex = 0;
 	ucDAMCommandWaitCount = DAM_CMD_DELAY;
-//	ucDAMCommandWaitCount = 10;
+	ucDAMCommandWaitCount = 4*60/20;
 	ucQuerySlaveNoResponseCount = 0;
 	MemorySet((uint8_t *)&SensorData,0,6*2);
-
+	MemorySet((uint8_t *)&SSensorData,0,3);
 
 	//============================SPI参数设置数据===============================================
 	MemorySet((uint8_t *)&ParameterInBuffer,0,IN_BUFFER_LENGTH);
 	MemorySet((uint8_t *)&ParameterOutBuffer,0,OUT_BUFFER_LENGTH);
 
 	ucIsParameterMode = FALSE;
-	ucParameterDataLen = 100;
+	ucParameterDataLen = 200;
 	ucParameterNoResponseCount = 0;
 
 	FlashConfig.ucIsDebugMode = 0;
 	FlashConfig.AdblueFlowDelaySecond = 0;
 	FlashConfig.DAMQueryDelayMinute = 0;
-	FlashConfig.TCPConnectDelaySecond = 0;
 
 	MemoryCopy((uint8_t *)FlashConfig.SeralNumber,0,sizeof(FlashConfig.SeralNumber));
 	MemoryCopy((uint8_t *)FlashConfig.SeverIP,0,sizeof(FlashConfig.SeverIP));
 	MemoryCopy((uint8_t *)FlashConfig.SeverPort,0,sizeof(FlashConfig.SeverPort));
 	MemoryCopy((uint8_t *)FlashConfig.ConnectTime,0,sizeof(FlashConfig.ConnectTime));
+	
+	//============================RTC数据===============================================
+	MemorySet((uint8_t *)&CurrentTime,0,sizeof(CurrentTime));
+		
+	
+	//============================SPI参数设置数据===============================================
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
+	
 }
 
 int main(void)
@@ -187,9 +196,10 @@ int main(void)
 	paytef_uartx_init();
 	module_4g_uartx_init();
 	Master_DAM_I2C_Init();
+	touchscreen_uartx_init();
 	InitSoftWare();
 	TIMx_Init();
-//	RESET_SLAVE_MCU();
+	
 #ifdef DEBUG_MAIN
 	debug_uartx_init();
 	printf("systemInit\r\n");
@@ -199,12 +209,7 @@ int main(void)
 	printf("ConnectTime:%02d:%02d:00\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1]);
 	printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
 #endif	
-	
 
-#ifdef DEBUG_MAIN
-	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
-	gpio_bit_reset(GPIOC, GPIO_PIN_0);
-#endif	
 	for(;;)
 	{	
 		head=EventQueuePoint.Head;
@@ -225,9 +230,7 @@ int main(void)
 				if(Execute[eventID]!=0)
 				{
 					(Execute[eventID])();
-#ifdef DEBUG_MAIN
-			gpio_bit_write(GPIOC, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_0)));
-#endif
+					gpio_bit_write(GPIOC, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_0)));
 					//喂狗操作//
 					//fwdgt_counter_reload();
 				}

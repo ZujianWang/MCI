@@ -66,7 +66,7 @@ void UART4_IRQHandler(void){
 	{
 		usart_interrupt_flag_clear(UART4, USART_INT_FLAG_RBNE);
 		temp = usart_data_receive(UART4);		
-//		printf 
+//		printf("%02x ",temp);
 		AddDataToQueue(temp,(typQueuePoint *)&CoinInBufferPoint,(uint8_t *)&CoinInBuffer);
 	}
 	if(ucCoinValidatorStatus==QUERY_COIN_VALIDATOR)
@@ -247,6 +247,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 		printf("Coin in channel pulse on \r\n");
 #endif				
 				ucCoinOutEnable=TRUE;
+				ucPulseOutType=PULSE_OUT_NA;
 				ui16PulseOutTimerIndex=0;
 				ui16PulseOutTimerCount=PULSE_OUT_TIMER_COUNT;
 			}
