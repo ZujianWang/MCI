@@ -50,15 +50,15 @@ void GetVersionValue()
 void InitSoftWare()
 {
 	//=============================初始化任务=========================================
-//	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
-//	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
+	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
+	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
 //	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
 //	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
 //	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
 //	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
 	Execute[CHECK_PARA_SPI_BUFFER-1]=ProccessParameterUARTInBuffer;
-	Execute[SEND_DAM_COMMAND-1]=RequestSensorCommand;
-	Execute[CHECK_DAM_BUFFER-1]=ProcessSensorData;
+//	Execute[SEND_DAM_COMMAND-1]=RequestSensorCommand;
+//	Execute[CHECK_DAM_BUFFER-1]=ProcessSensorData;
 //	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
 
 	//事件队列初始化
