@@ -43,9 +43,7 @@ void spi_receive_send_data(uint8_t *sendData,uint16_t datalen)
 	
 	for(i=0;i<datalen;i++)
 	{
-		temp = spi_receive_send_byte(*sendData++);
-//		ParameterInBuffer[i] = spi_receive_send_byte(*sendData++);
-		printf("%02x ",temp);
+		ParameterInBuffer[i] = spi_receive_send_byte(*sendData++);
 	}
 }
 
@@ -119,8 +117,8 @@ uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	uint8_t i=0;
 	FlashConfig.ucIsDebugMode = ((uint16_t)inBuffer[i++])<<8;
 	FlashConfig.ucIsDebugMode += inBuffer[i++];
-	FlashConfig.AdblueFlowDelaySecond = ((uint16_t)inBuffer[4])<<8;
-	FlashConfig.AdblueFlowDelaySecond += inBuffer[5];
+	FlashConfig.AdblueFlowDelaySecond = ((uint16_t)inBuffer[i++])<<8;
+	FlashConfig.AdblueFlowDelaySecond += inBuffer[i++];
 	FlashConfig.DAMQueryDelayMinute = ((uint16_t)inBuffer[i++])<<8;
 	FlashConfig.DAMQueryDelayMinute += inBuffer[i++];
 	
