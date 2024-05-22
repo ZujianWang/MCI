@@ -2,6 +2,7 @@
 
 static __IO uint32_t timer1_val = 0;
 
+
 void ProcessChannelOut()
 {
 	uint8_t temp;
@@ -162,6 +163,7 @@ void ProcessChannelOut()
 	}	
 }
 
+
 void TIM1_Init(void)
 {
     timer_parameter_struct tim_struct = {0};
@@ -169,13 +171,12 @@ void TIM1_Init(void)
     rcu_periph_clock_enable(RCU_TIMER1);
     
     tim_struct.counterdirection = TIMER_COUNTER_UP;  // ????
-    tim_struct.prescaler = (120 - 1);  // ???:120MHz / 120 = 1MHz
-    tim_struct.period = (1000 - 1);  // ??:1000 / 1MHz = 1ms
+    tim_struct.prescaler = (12 - 1);  // 120MHz / 12 = 10MHz
+    tim_struct.period = (10 - 1);  // 10 / 10MHz = 1us
     
     timer_init(TIMER1, &tim_struct);
     
-    nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
-    nvic_irq_enable(TIMER1_IRQn, 2, 1);
+    nvic_irq_enable(TIMER1_IRQn, 0, 3);
     
     timer_interrupt_flag_clear(TIMER1, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER1, TIMER_INT_UP);
@@ -279,7 +280,7 @@ void TIMx_Init(void)
 	TIM6_Init();
 }
 
-void RequestData(__IO uint32_t ms)
+void RequestData(__IO uint32_t us)
 {
     timer1_val = ms;
     while(timer1_val);
@@ -347,7 +348,7 @@ void TIMER2_IRQHandler(void)//100ms
 	}
 
 }
-void TIMER3_IRQHandler(void)//15ms
+void TIMER3_IRQHandler(void)//15.62ms
 {
     if(SET == timer_interrupt_flag_get(TIMER3, TIMER_INT_FLAG_UP))
 		{
@@ -369,14 +370,49 @@ void TIMER4_IRQHandler(void)//250ms
 		{
         timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);  
     }
-		if(ucModule4GCommandIndex < ucModule4GCommandCount)
+		if(runConfig.Module4GContinousConnection || IsConnectServer)
 		{
-			ucModule4GCommandIndex++;
-		}
-		else
-		{
-			ucModule4GCommandIndex=0;
-			AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+			if(ucModule4GCommand > QIOPEN)
+			{
+				if(ucTCPConnectDelayIndex < ucTCPConnectDelayCount)
+				{
+					ucTCPConnectDelayIndex++;
+				}
+				else
+				{
+					ucTCPConnectDelayIndex=0;
+					AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+				}		
+			}
+			else
+			{
+				if(ucModule4GCommandIndex < ucModule4GCommandCount)
+				{
+					ucModule4GCommandIndex++;
+				}
+				else
+				{
+					ucModule4GCommandIndex=0;
+					AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+				}
+			}
+			
+			if(ucModule4GCommand == QISEND)
+			{
+				if(ucTCPReceiveIndex < ucTCPReceiveCount)
+				{
+					ucTCPReceiveIndex++;
+				}
+				else
+				{
+					AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+					ucTCPReceiveIndex = 0;
+				}
+			}
+			else
+			{
+				AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+			}
 		}
 }
 void TIMER5_IRQHandler(void)//200ms
@@ -385,23 +421,7 @@ void TIMER5_IRQHandler(void)//200ms
 	{
 		timer_interrupt_flag_clear(TIMER5, TIMER_INT_FLAG_UP);
 	}	
-	if(ucModule4GCommand == QISEND)
-	{
-		if(ucTCPConnectDelayIndex < ucTCPConnectDelayCount)
-		{
-			ucTCPConnectDelayIndex++;
-		}
-		else
-		{
-			AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-			ucTCPConnectDelayIndex = 0;
-		}
-	}
-	else
-	{
-		AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-		timer_disable(TIMER5);
-	}
+
 }
 void TIMER6_IRQHandler(void)//250ms
 {
@@ -412,6 +432,7 @@ void TIMER6_IRQHandler(void)//250ms
 	
 	if (ucDAMCommandWaitIndex >= ucDAMCommandWaitCount)
 	{	
+		AddDataToQueue(GET_TEMPERTURE_DATA, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
 		AddDataToQueue(SEND_DAM_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
 		ucDAMCommandWaitIndex = 0;
 	}

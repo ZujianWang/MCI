@@ -136,7 +136,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 #ifdef DEBUG_COIN
 		printf("proccessStatus:%02d\r\n",proccessStatus);
 #endif	
-	RequestData(2);
+	RequestData(2000);
 	if (proccessStatus==COMMAND_COIN_RETURN)
 	{	
 		if (ucCoinValidatorStatus==INITIALIZE_COIN_VALIDATOR)
@@ -245,7 +245,8 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 			{
 #ifdef DEBUG_MAIN
 		printf("Coin in channel pulse on \r\n");
-#endif				
+#endif		
+				runConfig.CoinSum += ucCoinTypeValues[6-ucCoinOutChannel];
 				ucCoinOutEnable=TRUE;
 				ucPulseOutType=PULSE_OUT_NA;
 				ui16PulseOutTimerIndex=0;

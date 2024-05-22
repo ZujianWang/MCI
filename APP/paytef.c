@@ -255,6 +255,10 @@ void ResetNayaxUnit()
 	ucPaytefResponseBytesCount = sizeof(ucDefaultCommandBytes);
 	ucPaytefWaitLabel = TELEVEND_CMD_IDLE;
 	PaytefEventCode = Event_IDLE;
+	
+	RELAY_CONTROL_OFF;
+	ucRelayOutputStatus=FALSE;
+	
 	if(ucPaytefWaitLabel != TELEVEND_CMD_RESET)
 	{
 #ifdef DEBUG_PAYTEF
@@ -402,8 +406,8 @@ void ProcessCardTransaction()
 #ifdef DEBUG_MAIN
 			printf("m-pulse start\r\n");
 #endif
-		//RELAY_CONTROL_ON;
-		//ucRelayOutputStatus = TRUE;
+		RELAY_CONTROL_ON;
+		ucRelayOutputStatus = TRUE;
 
 		ucCoinOutChannel=1;						
 		ui16PulseOutTimerIndex=0;
@@ -482,6 +486,7 @@ uint8_t ProcessEventCode(uint16_t startIndex,uint16_t currentDataLength)
 		printf("Card channel pulse on \r\n");
 #endif	
 		//´¦ÀíÂö³å
+		runConfig.cardSum += ui16BottonPrice;
 		ProcessCardTransaction();			
 		
 		ui16StartToWaitPulse = 1;

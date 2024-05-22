@@ -2,7 +2,10 @@
 #define __MCI2_MASTER_IO_H__
 
 #include "gd32f30x.h"
+#include "stdio.h"
+#include "string.h"
 #include "variables.h"
+#include "libarary.h"
 #include "parameter_spi.h"
 
 #define RELAY_CONTROL_ON 				gpio_bit_set(GPIOB, GPIO_PIN_5)

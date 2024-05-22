@@ -25,7 +25,7 @@ void SPICommunicationInit()
 	spi_ti_mode_enable(MASTER_COM_SPI);
 	spi_enable(MASTER_COM_SPI);	
 	
-	nvic_irq_enable(SPI1_IRQn,3,2);
+	nvic_irq_enable(SPI1_IRQn,3,0);
 }
 
 uint8_t spi_receive_send_byte(uint8_t data)
@@ -49,7 +49,7 @@ void spi_receive_send_data(uint8_t *sendData,uint16_t datalen)
 
 int fputc(int ch, FILE *f)
 {
-	if(runConfig.ucIsDebugMode && (!ucIsParameterMode))
+	if(runConfig.ucIsDebugMode)
 	{
 //		spi_i2s_data_transmit(SPI1, (uint8_t)ch);
 //		while(spi_i2s_flag_get(SPI1, SPI_FLAG_TBE) == RESET);
@@ -84,8 +84,8 @@ uint8_t GenerateRunSettingPackage(uint8_t *buffer)
 
 	buffer[i++]=(uint8_t)(runConfig.ucIsDebugMode>>8);
 	buffer[i++]=(uint8_t)(runConfig.ucIsDebugMode);
-	buffer[i++]=(uint8_t)(runConfig.AdblueFlowDelaySecond>>8); 
-	buffer[i++]=(uint8_t)(runConfig.AdblueFlowDelaySecond);
+//	buffer[i++]=(uint8_t)(runConfig.AdblueFlowDelaySecond>>8); 
+//	buffer[i++]=(uint8_t)(runConfig.AdblueFlowDelaySecond);
 	buffer[i++]=(uint8_t)(runConfig.DAMQueryDelayMinute>>8);
 	buffer[i++]=(uint8_t)(runConfig.DAMQueryDelayMinute);
 	return i;
@@ -117,15 +117,15 @@ uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	uint8_t i=0;
 	FlashConfig.ucIsDebugMode = ((uint16_t)inBuffer[i++])<<8;
 	FlashConfig.ucIsDebugMode += inBuffer[i++];
-	FlashConfig.AdblueFlowDelaySecond = ((uint16_t)inBuffer[i++])<<8;
-	FlashConfig.AdblueFlowDelaySecond += inBuffer[i++];
+//	FlashConfig.AdblueFlowDelaySecond = ((uint16_t)inBuffer[i++])<<8;
+//	FlashConfig.AdblueFlowDelaySecond += inBuffer[i++];
 	FlashConfig.DAMQueryDelayMinute = ((uint16_t)inBuffer[i++])<<8;
 	FlashConfig.DAMQueryDelayMinute += inBuffer[i++];
 	
 #ifdef DEBUG_MAIN
 	printf("Updata Parameter\r\n");
 	printf("ucIsDebugMode:%d\r\n",FlashConfig.ucIsDebugMode);
-	printf("AdblueFlowDelaySecond:%d\r\n",FlashConfig.AdblueFlowDelaySecond);
+//	printf("AdblueFlowDelaySecond:%d\r\n",FlashConfig.AdblueFlowDelaySecond);
 	printf("DAMQueryDelayMinute:%d\r\n",FlashConfig.DAMQueryDelayMinute);
 #endif
 	return 1;

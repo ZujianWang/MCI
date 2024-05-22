@@ -30,7 +30,7 @@ void Master_Rtc_Init()
 	uint8_t time[8] = {20,24,5,8,1,20,0,0};
 	RTC_config();
 	RTC_Set(time);
-	nvic_irq_enable(RTC_IRQn, 3, 0);
+	nvic_irq_enable(RTC_IRQn, 0, 2);
 	
 	MemorySet((uint8_t *)&CurrentTime,0,sizeof(CurrentTime));
 }
@@ -188,24 +188,28 @@ void RTC_IRQHandler(void){
 //	if(CurrentTime[5] == runConfig.ConnectTime[0] && CurrentTime[6] == runConfig.ConnectTime[1] && CurrentTime[7] == 0)//指定时间签到
 	if((CurrentTime[6]%7) == 0 && CurrentTime[7] == 0)//指定时间签到
 	{
-		ucModule4GCommand = QPOWD;
 		ucModule4GSubCommand = Sever_SignIn;
-		timer_enable(TIMER4);
+		if(runConfig.Module4GContinousConnection == FALSE)
+		{
+			ucModule4GCommand = QPOW;
+			timer_enable(TIMER4);
+		}
 #ifdef DEBUG_MAIN		
 		printf("%02d:%02d:%02d  Connecting Server SignIn\r\n",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 #endif
-		rtc_interrupt_disable(RTC_INT_SECOND);
 	}
 //	else if(CurrentTime[6] == 0 && CurrentTime[7] == 0)//分秒为0，则上传数据
 	else if((CurrentTime[6]%3) == 0 && CurrentTime[7] == 0)//秒为0，则上传数据
 	{
-		ucModule4GCommand = QPOWD;
 		ucModule4GSubCommand = Sever_UploadSensorData;
-		timer_enable(TIMER4);
+		if(runConfig.Module4GContinousConnection == FALSE)
+		{
+			ucModule4GCommand = QPOW;
+			timer_enable(TIMER4);
+		}		
 #ifdef DEBUG_MAIN				
 		printf("%02d:%02d:%02d  Connecting Server UploadSensorData\r\n",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 #endif
-		rtc_interrupt_disable(RTC_INT_SECOND);
 	}
 }
 

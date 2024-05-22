@@ -402,6 +402,11 @@
               <FilePath>.\APP\4G_module.c</FilePath>
             </File>
             <File>
+              <FileName>temperatureSensor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\temperatureSensor.c</FilePath>
+            </File>
+            <File>
               <FileName>touchscreen.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\touchscreen.c</FilePath>

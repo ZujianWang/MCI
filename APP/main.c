@@ -7,6 +7,7 @@
 #include "4G_module.h"
 #include "touchscreen.h"
 #include "parameter_spi.h"
+#include "temperatureSensor.h"
 #include "dam_i2c.h"
 #include "timer.h"
 #include "libarary.h"
@@ -60,6 +61,8 @@ void InitSoftWare()
 	Execute[SEND_DAM_COMMAND-1]=RequestSensorCommand;
 	Execute[CHECK_DAM_BUFFER-1]=ProcessSensorData;
 	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
+	Execute[GET_TEMPERTURE_DATA-1]=GetTempertureData;
+
 
 	//事件队列初始化
 	EventQueuePoint.Head=0;
@@ -127,7 +130,7 @@ void InitSoftWare()
 	Module4GInBufferPoint.QueueLen=0;
 	Module4GInBufferPoint.Len=IN_BUFFER_LENGTH;
 	
-	ucModule4GCommand=2;
+	ucModule4GCommand=0;
 	ucModule4GSubCommand=0;
 	ucModule4GCommandIndex=0;
 	ucModule4GCommandCount=MODULE4G_COMMAND_DELAY;
@@ -135,10 +138,18 @@ void InitSoftWare()
 	ucModule4GOverTimeIndex=0;
 	ucTCPConnectDelayIndex = 0;
 	ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
-
+	
+	IsConnectServer = FALSE;
+	ucTCPReceiveIndex = 0;
+	ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 
 	runConfig.ucIsDebugMode = TRUE;
+	runConfig.cardSum = 0;
+	runConfig.CoinSum = 0;
+	runConfig.DeviceType = PAYTEF;
+	runConfig.Module4GContinousConnection = FALSE;
 	SetConnectTime();
+	MemoryCopy((uint8_t *)runConfig.DomainAddtion,ucDefaultDomainAddtion,strlen(ucDefaultDomainAddtion));
 	MemoryCopy((uint8_t *)runConfig.SeralNumber,ucDefaultSerialNumber,strlen(ucDefaultSerialNumber));
 	MemoryCopy((uint8_t *)runConfig.SeverIP,ucDefaultServerIP,strlen(ucDefaultServerIP));
 	MemoryCopy((uint8_t *)runConfig.SeverPort,ucDefaultServerPort,strlen(ucDefaultServerPort));
@@ -152,7 +163,7 @@ void InitSoftWare()
 	ucDAMCommandWaitCount = 4*60/20;
 	ucQuerySlaveNoResponseCount = 0;
 	MemorySet((uint8_t *)&SensorData,0,6*2);
-	MemorySet((uint8_t *)&SSensorData,0,3);
+	MemorySet((uint8_t *)&SSensorData,0,6);
 
 	//============================SPI参数设置数据===============================================
 	MemorySet((uint8_t *)&ParameterInBuffer,0,IN_BUFFER_LENGTH);
@@ -163,7 +174,6 @@ void InitSoftWare()
 	ucParameterNoResponseCount = 0;
 
 	FlashConfig.ucIsDebugMode = 0;
-	FlashConfig.AdblueFlowDelaySecond = 0;
 	FlashConfig.DAMQueryDelayMinute = 0;
 
 	MemoryCopy((uint8_t *)FlashConfig.SeralNumber,0,sizeof(FlashConfig.SeralNumber));
@@ -177,7 +187,7 @@ void InitSoftWare()
 	
 	//============================SPI参数设置数据===============================================
 	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
-	
+	MemorySet((uint8_t *)&TouchScreenInBuffer,0,IN_BUFFER_LENGTH);
 }
 
 int main(void)
@@ -196,6 +206,7 @@ int main(void)
 	paytef_uartx_init();
 	module_4g_uartx_init();
 	Master_DAM_I2C_Init();
+	Temperture_IO_Init();
 	touchscreen_uartx_init();
 	InitSoftWare();
 	TIMx_Init();

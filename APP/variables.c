@@ -76,13 +76,19 @@ uint8_t ucModule4GOverTimeCount;
 uint8_t ucModule4GOverTimeIndex;
 uint8_t SIMOperator[10];
 uint8_t ucSIMOperatorLen;
+uint8_t ucAlarm[10];
+uint8_t IsConnectServer;
 
 uint16_t ucTCPConnectDelayIndex;
 uint16_t ucTCPConnectDelayCount;
 
+uint16_t ucTCPReceiveIndex;
+uint16_t ucTCPReceiveCount;
+
 
 uint8_t ucDefaultConnectTime[8] = "20:01:00";
-uint8_t ucDefaultSerialNumber[16] = "123456789abcdef";
+uint8_t ucDefaultSerialNumber[20] = "123456789abcdef";
+uint8_t ucDefaultDomainAddtion[32] = "www.airservservertest.cn";
 uint8_t ucDefaultServerIP[16] = "47.116.190.252";
 uint8_t ucDefaultServerPort[6] = "8000";
 uint8_t ucDefaultKeepAlive[16] = "@@WaitData##\r\n";
@@ -96,7 +102,7 @@ uint16_t ucDAMCommandWaitCount;
 uint8_t ucQuerySlaveNoResponseCount;
 
 int16_t SensorData[6][2];
-float SSensorData[3];
+float SSensorData[6];
 
 //=========================================参数设置数据================================================
 uint8_t ParameterInBuffer[IN_BUFFER_LENGTH];		
@@ -113,6 +119,6 @@ uint8_t CurrentTime[8];
 
 //============================================触摸屏数据=================================================
 uint8_t TouchScreenOutBuffer[OUT_BUFFER_LENGTH];
-
+uint8_t TouchScreenInBuffer[IN_BUFFER_LENGTH];
 //==============================================END==================================================//
 

@@ -1,6 +1,6 @@
 #include "4G_module.h"
 
-const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,20,20,5,5,5,5,5,5,5,};
+const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,20,20,5,5,5,5,5,8,6,};
 
 void module_4g_uartx_init(void)
 {
@@ -21,7 +21,7 @@ void module_4g_uartx_init(void)
 	usart_enable(MODULE_4G_USART);
 	
 	usart_interrupt_enable(MODULE_4G_USART, USART_INT_RBNE);
-  nvic_irq_enable(USART0_IRQn,0,2);
+  nvic_irq_enable(USART0_IRQn,2,0);
 	
 	gpio_init(MODULE_4G_PWR_EN_GPIO, GPIO_MODE_OUT_OD, GPIO_OSPEED_50MHZ, MODULE_4G_PWR_EN_PIN);
 	gpio_bit_reset(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
@@ -159,6 +159,12 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[7]);
 		dataIndex += 2;
 		Module4GOutBuffer[dataIndex++] = ';';
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%05d",runConfig.CoinSum);
+		dataIndex += 5;
+		Module4GOutBuffer[dataIndex++] = ';';
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%05d",runConfig.cardSum);
+		dataIndex += 5;
+		Module4GOutBuffer[dataIndex++] = ';';		
 		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeverIP,strlen(runConfig.SeverIP));//Server IP
 		dataIndex += strlen(runConfig.SeverIP);
 		Module4GOutBuffer[dataIndex++] = ';';
@@ -166,6 +172,8 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 		dataIndex += strlen(runConfig.SeverPort);
 		Module4GOutBuffer[dataIndex++] = '#';
 		Module4GOutBuffer[dataIndex++] = '#';
+		runConfig.CoinSum = 0;
+		runConfig.cardSum = 0;
 	}
 	else if(subCommandID == Sever_UploadSensorData)
 	{
@@ -176,14 +184,8 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
 		dataIndex += strlen(runConfig.SeralNumber);
 		Module4GOutBuffer[dataIndex++] = ';';
-		for(i=0;i<3;i++)
+		for(i=0;i<6;i++)
 		{
-			sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",i);
-			dataIndex += 2;
-			Module4GOutBuffer[dataIndex++] = ';';
-			sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",SensorData[i][0]);
-			dataIndex += 2;
-			Module4GOutBuffer[dataIndex++] = ';';
 			sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%.2f",SSensorData[i]);
 			dataIndex = strlen(Module4GOutBuffer);
 			Module4GOutBuffer[dataIndex++] = ';';
@@ -201,8 +203,8 @@ uint8_t Generate4GModuleSendData(uint8_t subCommandID)
 		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
 		dataIndex += strlen(runConfig.SeralNumber);
 		Module4GOutBuffer[dataIndex++] = ';';
-//		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",Alarm);
-		dataIndex += 2;
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],ucAlarm,strlen(ucAlarm));
+		dataIndex += strlen(ucAlarm);
 		Module4GOutBuffer[dataIndex++] = '#';
 		Module4GOutBuffer[dataIndex++] = '#';
 	}
@@ -220,15 +222,13 @@ void Proccess4GModuleCommand()
 	if(ucModule4GCommand == IDLE)
 	{
 		gpio_bit_reset(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
-		ucModule4GCommand++;
 #ifdef DEBUG_MODULE4G			
-		printf("CLOSE 4G MODULE\r\n");
+		printf("4G MODULE IDLE\r\n");
 #endif
 	}
-	else if(ucModule4GCommand == QPOWD)//模块电源管理
+	else if(ucModule4GCommand == QPOW)//模块电源管理
 	{
 		gpio_bit_set(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
-		ucModule4GCommand++;
 #ifdef DEBUG_MODULE4G			
 		printf("RESET 4G MODULE\r\n");
 #endif		
@@ -268,7 +268,13 @@ void Proccess4GModuleCommand()
 #endif	
 		module_4g_data_transmit("AT+CGREG?\r\n");		
 	}
-	else if(ucModule4GCommand == CGDCONT)//查询APN
+	else if(ucModule4GCommand == QCCID)//查询QCCID
+	{
+#ifdef DEBUG_MODULE4G			
+		printf("TX:AT+QCCID\r\n");
+#endif	
+		module_4g_data_transmit("AT+QCCID\r\n");
+	}	else if(ucModule4GCommand == CGDCONT)//查询APN
 	{
 #ifdef DEBUG_MODULE4G		
 		printf("TX:AT+CGDCONT?\r\n");		
@@ -313,22 +319,17 @@ void Proccess4GModuleCommand()
 #endif	
 		module_4g_send_data(Module4GOutBuffer,dataLen);			
 	}
-	else if(ucModule4GCommand == QICLOSE)//关闭Socket
-	{
-		gpio_bit_reset(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
-#ifdef DEBUG_MAIN	
-		printf("Close 4G Module\r\n");
-#endif	
-		timer_disable(TIMER4);
-		rtc_interrupt_enable(RTC_INT_SECOND);	
-	}
 			
 	ucModule4GCommandIndex=0;	
-	if(ucModule4GCommand >= AT && ucModule4GCommand != QICLOSE)
+	if(ucModule4GCommand == IDLE)
+	{
+		timer_disable(TIMER4);
+	}	
+	else if(ucModule4GCommand > IDLE)
 	{
 		ucModule4GOverTimeCount=ui16DefaultModule4GOverTimeCount[ucModule4GCommand];
-		timer_enable(TIMER5);				
-	}	
+		timer_enable(TIMER5);
+	}
 }
 
 uint8_t Proccess4GModuleData()
@@ -506,6 +507,26 @@ uint8_t Proccess4GModuleData()
 #endif
 			return TRUE;		
 		}
+	}	
+		else if(ucModule4GCommand == CGREG)//查询SIM卡卡号ICCID
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "QCCID");
+		if(pEnd == NULL)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("Wrong QCCID response\r\n");
+#endif	
+				return FALSE;
+		}
+		pStart = pEnd+3;
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "：");
+		pStart = pEnd+1;
+
+		MemoryCopy(runConfig.SeralNumber,pStart,20);
+		
+		printf("SeralNumber:%s",runConfig.SeralNumber);
+		
+		return TRUE;			
 	}	
 	else if(ucModule4GCommand == CGDCONT)//查询APN并保存
 	{

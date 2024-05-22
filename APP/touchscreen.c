@@ -27,7 +27,7 @@ void touchscreen_uartx_init(void)
 	usart_enable(TOUCHSCREEN_USART);
 	
 	usart_interrupt_enable(TOUCHSCREEN_USART, USART_INT_RBNE);
-  nvic_irq_enable(USART2_IRQn,3,0);
+  nvic_irq_enable(USART2_IRQn,2,1);
 }
 
 /**
@@ -66,20 +66,28 @@ void SendTouchScreenData()
 	
 	TouchScreenOutBuffer[i++] = 0x00;
 	TouchScreenOutBuffer[i++] = 0x00;
-	//第一个
+	//suction pressure
 	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[0][1]>>8);
 	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[0][1];
-	
-	//第二个
+	//air pressure
 	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[1][1]>>8);
 	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[1][1];
-	//第三个
+	//water pressure
 	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[2][1]>>8);
 	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[2][1];
-	
+	//internal temperture
+	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[3][1]>>8);
+	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[3][1];
+	//external temperture 
+	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[4][1]>>8);
+	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[4][1];
+	//mci internal temperture 
+	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[5][1]>>8);
+	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[5][1];
+
 	length = i;
 	TouchScreenOutBuffer[2] = length-3;
-#ifdef DEBUG_MAIN
+#ifdef DEBUG_SCREEN
 	printf("send touch screen data\r\n");
 #endif	
 	touchscreen_uart_send_data(TouchScreenOutBuffer,length);
