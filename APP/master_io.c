@@ -122,6 +122,7 @@ void EXTI2_IRQHandler(void)
 	if (RESET != exti_interrupt_flag_get(EXTI_2)) 
 	{
 		exti_interrupt_flag_clear(EXTI_2);
+		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		MemoryCopy((uint8_t *)ucAlarm,"Alarm4",strlen("Alarm4"));
 		printf("BOTTON 4 interuputer\r\n");
 	}
@@ -132,6 +133,7 @@ void EXTI4_IRQHandler(void)
 	if (RESET != exti_interrupt_flag_get(EXTI_4)) 
 	{
 		exti_interrupt_flag_clear(EXTI_4);
+		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		MemoryCopy((uint8_t *)ucAlarm,"Alarm2",strlen("Alarm2"));
 		printf("BOTTON 2 interuputer\r\n");
 	}
@@ -142,25 +144,28 @@ void EXTI5_9_IRQHandler(void)
 	if (RESET != exti_interrupt_flag_get(EXTI_5)) 
 	{
 		exti_interrupt_flag_clear(EXTI_5);
+		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		MemoryCopy((uint8_t *)ucAlarm,"Alarm1",strlen("Alarm1"));
 		ucModule4GSubCommand = Sever_Alarm;
 		if(runConfig.Module4GContinousConnection == FALSE)
 		{
 			ucModule4GCommand = QPOW;
-			timer_enable(TIMER4);
+			IsConnectServer = TRUE;
 		}
 #ifdef DEBUG_MAIN		
 		printf("Connecting Server Alarm1\r\n");		
-#endif	}
+#endif	
+	}
 	if (RESET != exti_interrupt_flag_get(EXTI_6)) 
 	{
 		exti_interrupt_flag_clear(EXTI_6);
+		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		MemoryCopy((uint8_t *)ucAlarm,"Alarm0",strlen("Alarm0"));
 		ucModule4GSubCommand = Sever_Alarm;
 		if(runConfig.Module4GContinousConnection == FALSE)
 		{
 			ucModule4GCommand = QPOW;
-			timer_enable(TIMER4);
+			IsConnectServer = TRUE;
 		}
 #ifdef DEBUG_MAIN		
 		printf("Connecting Server Alarm0\r\n");		

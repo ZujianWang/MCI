@@ -1,6 +1,6 @@
 #include "4G_module.h"
 
-const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,20,20,5,5,5,5,5,8,6,};
+const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,20,20,5,5,5,5,5,8,6,0};
 
 void module_4g_uartx_init(void)
 {
@@ -274,7 +274,8 @@ void Proccess4GModuleCommand()
 		printf("TX:AT+QCCID\r\n");
 #endif	
 		module_4g_data_transmit("AT+QCCID\r\n");
-	}	else if(ucModule4GCommand == CGDCONT)//查询APN
+	}		
+	else if(ucModule4GCommand == CGDCONT)//查询APN
 	{
 #ifdef DEBUG_MODULE4G		
 		printf("TX:AT+CGDCONT?\r\n");		
@@ -319,16 +320,31 @@ void Proccess4GModuleCommand()
 #endif	
 		module_4g_send_data(Module4GOutBuffer,dataLen);			
 	}
-			
+	else if(ucModule4GCommand == QICLOSE)//重启4G
+	{
+		gpio_bit_reset(MODULE_4G_PWR_EN_GPIO,MODULE_4G_PWR_EN_PIN);
+#ifdef DEBUG_MODULE4G	
+		printf("Close 4G module\r\n");
+#endif	
+	}	
 	ucModule4GCommandIndex=0;	
 	if(ucModule4GCommand == IDLE)
 	{
-		timer_disable(TIMER4);
+		IsConnectServer = 0;
 	}	
-	else if(ucModule4GCommand > IDLE)
+	else if(ucModule4GCommand == QPOW)
+	{
+		ucModule4GCommand++;
+	}
+	else if(ucModule4GCommand == QICLOSE)
+	{
+		ucModule4GCommand = QPOW;
+	}
+	else
 	{
 		ucModule4GOverTimeCount=ui16DefaultModule4GOverTimeCount[ucModule4GCommand];
-		timer_enable(TIMER5);
+		IsProcessReceive = TRUE;
+		ucTCPReceiveIndex = 0;
 	}
 }
 
@@ -646,7 +662,14 @@ uint8_t Proccess4GModuleData()
 	}
 	else if(ucModule4GCommand == QISEND)//处理回复ACK
 	{
-		if(ucModule4GSubCommand == Sever_SignIn)
+		if(ucModule4GSubCommand == Sever_KeepAlive)
+		{
+#ifdef DEBUG_MODULE4G
+			printf("MCI Wait Data From Server\r\n");
+#endif			
+			return TRUE;			
+		}
+		else if(ucModule4GSubCommand == Sever_SignIn)
 		{
 			pEnd = (uint8_t*)strstr((uint8_t*)pStart, "@");
 			if(pEnd == NULL)
@@ -749,33 +772,8 @@ uint8_t Proccess4GModuleData()
 					return TRUE;
 				}					
 			}			
-		}			
-		else if(ucModule4GSubCommand == Sever_KeepAlive)
-		{
-#ifdef DEBUG_MODULE4G
-			printf("MCI Wait Data From Server\r\n");
-#endif			
-			return TRUE;			
-		}
-	}	
-	else if(ucModule4GCommand == QICLOSE)//检查Socket是否关闭成功
-	{
-		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "OK");
-		if(pEnd == NULL)
-		{
-#ifdef DEBUG_MODULE4G
-			printf("Wrong QICLOSE response\r\n");
-#endif	
-				return FALSE;
-		}
-		else
-		{
-#ifdef DEBUG_MODULE4G
-			printf("process QICLOSE OK\r\n");
-#endif
-			return TRUE;		
 		}		
-	}		
+	}	
 	else
 	{
 #ifdef DEBUG_MODULE4G
@@ -805,15 +803,30 @@ void Proccess4GModuleUARTInBuffer()
 	
 	if(processStatus == TRUE)
 	{
-		if(ucModule4GCommand == QISEND && ucModule4GSubCommand == Sever_SignIn)
+		if(ucModule4GCommand != QISEND)
 		{
 			ucModule4GCommand++;
-//			ucModule4GSubCommand = Sever_KeepAlive;
 		}
 		else
 		{
-			ucModule4GCommand++;
+			if(Module4GCommandBufferPoint.QueueLen > 0)
+			{
+				uint8_t i=0;
+				i = Module4GCommandBufferPoint.Head++;
+				Module4GCommandBufferPoint.QueueLen--;
+				ucModule4GSubCommand = Module4GCommandBuffer[i];
+			}
+			else if(runConfig.Module4GContinousConnection)
+			{
+				ucModule4GSubCommand = Sever_KeepAlive;
+			}
+			else
+			{
+				ucModule4GCommand = Sever_IDLE;
+				IsConnectServer = FALSE;				
+			}
 		}
+		IsProcessReceive = FALSE;
 		ucModule4GOverTimeIndex=0;
 		ucModule4GCommandIndex=ucModule4GCommandCount;	
 		ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
@@ -824,11 +837,10 @@ void Proccess4GModuleUARTInBuffer()
 		ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
 		if(ucModule4GOverTimeIndex >= ucModule4GOverTimeCount)
 		{		
-			ucModule4GCommand=IDLE;
+			ucModule4GCommand=QICLOSE;
 			ucModule4GOverTimeIndex=0;
-			ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
 #ifdef DEBUG_MODULE4G
-			printf("No response for command:%o2x\r\n",ucModule4GCommand);
+			printf("No response for 4Gcommand:%02x\r\n",ucModule4GCommand);
 			printf("OverTime,go to reset 4G module!\e\n");
 #endif
 		}

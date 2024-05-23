@@ -9,7 +9,7 @@
 //#define DEBUG_COIN		
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
-//#define DEBUG_MODULE4G
+#define DEBUG_MODULE4G
 //#define DEBUG_TEMPERTURE
 //#define DEBUG_SCREEN
 //#define DEBUG_PARAMETER
@@ -174,15 +174,15 @@ extern const uint8_t ucDefaultCommandBytes[14];
 
 
 //===========================4G模块===================================
-#define MODULE4G_COMMAND_DELAY		4*5		//*250ms    	5s
-#define MODULE4G_TCP_CONNECT_DELAY 4*120  //*250ms    120s
-#define MODULE4G_TCP_REVEIVE_DELAY 4*60  //*250ms    60s
+#define MODULE4G_COMMAND_DELAY		5*3		//*200ms    	3s
+#define MODULE4G_TCP_CONNECT_DELAY 5*10  //*200ms    10s
+#define MODULE4G_TCP_REVEIVE_DELAY 5*6  //*200ms    6s
 
 
 enum Event4GModule
 {
 	IDLE=0,
-	QPOW=1,
+	QPOW,
 	AT,
 	ATE0,
 	CPIN,
@@ -195,19 +195,25 @@ enum Event4GModule
 	QIACT2,
 	QIOPEN,
 	QISEND,
+	QICLOSE,
 };
 enum EventSever
 {
-	Sever_KeepAlive=0,
+	Sever_IDLE=0,
 	Sever_SignIn,
 	Sever_UploadSensorData,
 	Sever_Alarm,
+	Sever_KeepAlive,
 };
 
 extern uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];				//4G接收缓存
 extern uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
+extern uint8_t Module4GCommandBuffer[EVENT_QUEUE_LENGTH];
+
 
 extern typQueuePoint Module4GInBufferPoint;
+extern typQueuePoint Module4GCommandBufferPoint;
+
 
 extern uint8_t ucModule4GCommand;
 extern uint8_t ucModule4GSubCommand;
@@ -219,7 +225,7 @@ extern uint8_t SIMOperator[10];
 extern uint8_t ucSIMOperatorLen;
 extern uint8_t ucAlarm[10];
 extern uint8_t IsConnectServer;
-
+extern uint8_t IsProcessReceive;
 
 extern uint16_t ucTCPConnectDelayIndex;
 extern uint16_t ucTCPConnectDelayCount;
@@ -234,7 +240,7 @@ extern uint8_t ucDefaultServerPort[6];
 extern uint8_t ucDefaultKeepAlive[16];
 
 //============================I2C通讯传感器数据=============================================
-#define DAM_CMD_DELAY 4*60*10  //*250ms
+#define DAM_CMD_DELAY 4*60  //*250ms
 
 extern uint8_t DAMInBuffer[IN_BUFFER_LENGTH];		//SPI通讯接收传感器数据接收缓存
 extern uint8_t DAMOutBuffer[OUT_BUFFER_LENGTH];

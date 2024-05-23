@@ -65,8 +65,11 @@ const uint8_t ucDefaultCommandBytes[14] = {0xFA,0xFA,0x00,0x0A,0x00,0x00,0x00,0x
 //====================================4G 模块相关变量==================================================
 uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];		//4G模块接收缓存
 uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
+uint8_t Module4GCommandBuffer[EVENT_QUEUE_LENGTH];
 
 typQueuePoint Module4GInBufferPoint;
+typQueuePoint Module4GCommandBufferPoint;
+
 
 uint8_t ucModule4GCommand;
 uint8_t ucModule4GSubCommand;
@@ -78,6 +81,7 @@ uint8_t SIMOperator[10];
 uint8_t ucSIMOperatorLen;
 uint8_t ucAlarm[10];
 uint8_t IsConnectServer;
+uint8_t IsProcessReceive;
 
 uint16_t ucTCPConnectDelayIndex;
 uint16_t ucTCPConnectDelayCount;

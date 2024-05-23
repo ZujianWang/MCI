@@ -53,15 +53,15 @@ void InitSoftWare()
 	//=============================初始化任务=========================================
 	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
 	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
-	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
-	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
+//	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
+//	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
 	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
 	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
-	Execute[CHECK_PARA_SPI_BUFFER-1]=ProccessParameterUARTInBuffer;
-	Execute[SEND_DAM_COMMAND-1]=RequestSensorCommand;
-	Execute[CHECK_DAM_BUFFER-1]=ProcessSensorData;
-	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
-	Execute[GET_TEMPERTURE_DATA-1]=GetTempertureData;
+//	Execute[CHECK_PARA_SPI_BUFFER-1]=ProccessParameterUARTInBuffer;
+//	Execute[SEND_DAM_COMMAND-1]=RequestSensorCommand;
+//	Execute[CHECK_DAM_BUFFER-1]=ProcessSensorData;
+//	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
+//	Execute[GET_TEMPERTURE_DATA-1]=GetTempertureData;
 
 
 	//事件队列初始化
@@ -124,11 +124,17 @@ void InitSoftWare()
 	//============================4G模块=======================================
 	MemorySet((uint8_t *)&Module4GInBuffer,0,sizeof(Module4GInBuffer));
 	MemorySet((uint8_t *)&Module4GOutBuffer,0,sizeof(Module4GOutBuffer));
+	MemorySet((uint8_t *)&Module4GCommandBuffer,0,sizeof(Module4GCommandBuffer));
 
 	Module4GInBufferPoint.Head=0;
 	Module4GInBufferPoint.Tail=0;
 	Module4GInBufferPoint.QueueLen=0;
 	Module4GInBufferPoint.Len=IN_BUFFER_LENGTH;
+	
+	Module4GCommandBufferPoint.Head=0;
+	Module4GCommandBufferPoint.Tail=0;
+	Module4GCommandBufferPoint.QueueLen=0;
+	Module4GCommandBufferPoint.Len=EVENT_QUEUE_LENGTH;
 	
 	ucModule4GCommand=0;
 	ucModule4GSubCommand=0;
@@ -139,6 +145,7 @@ void InitSoftWare()
 	ucTCPConnectDelayIndex = 0;
 	ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
 	
+	IsProcessReceive = FALSE;
 	IsConnectServer = FALSE;
 	ucTCPReceiveIndex = 0;
 	ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
@@ -159,7 +166,7 @@ void InitSoftWare()
 	MemorySet((uint8_t *)&DAMInBuffer,0,sizeof(DAMInBuffer));
 	
 	ucDAMCommandWaitIndex = 0;
-	ucDAMCommandWaitCount = DAM_CMD_DELAY;
+//	ucDAMCommandWaitCount = DAM_CMD_DELAY;
 	ucDAMCommandWaitCount = 4*60/20;
 	ucQuerySlaveNoResponseCount = 0;
 	MemorySet((uint8_t *)&SensorData,0,6*2);

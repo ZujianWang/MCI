@@ -225,7 +225,7 @@ void TIM4_Init(void)//250ms
     
     tim_struct.counterdirection = TIMER_COUNTER_UP;  //
     tim_struct.prescaler = (1200 - 1);  // 120MHz / 1200 = 100kHz
-    tim_struct.period = (25000 - 1);  // 100khz / 25000 = 4hz  =250ms
+    tim_struct.period = (20000 - 1);  // 100khz / 20000 = 5hz  =200ms
     
     timer_init(TIMER4, &tim_struct);
     
@@ -233,7 +233,7 @@ void TIM4_Init(void)//250ms
     
     timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);
     timer_interrupt_enable(TIMER4, TIMER_INT_UP);
-    timer_disable(TIMER4);
+    timer_enable(TIMER4);
 }
 void TIM5_Init(void)//200ms
 {
@@ -282,7 +282,7 @@ void TIMx_Init(void)
 
 void RequestData(__IO uint32_t us)
 {
-    timer1_val = ms;
+    timer1_val = us;
     while(timer1_val);
 }
 
@@ -364,7 +364,7 @@ void TIMER3_IRQHandler(void)//15.62ms
 			ProcessChannelOut();
 		}
 }
-void TIMER4_IRQHandler(void)//250ms
+void TIMER4_IRQHandler(void)//200ms
 {
     if(SET == timer_interrupt_flag_get(TIMER4, TIMER_INT_FLAG_UP))
 		{
@@ -372,14 +372,17 @@ void TIMER4_IRQHandler(void)//250ms
     }
 		if(runConfig.Module4GContinousConnection || IsConnectServer)
 		{
+			//处理发送命令
 			if(ucModule4GCommand > QIOPEN)
 			{
 				if(ucTCPConnectDelayIndex < ucTCPConnectDelayCount)
 				{
 					ucTCPConnectDelayIndex++;
+					printf("wait tcp connect\r\n");
 				}
 				else
 				{
+					printf("tcp connect\r\n");
 					ucTCPConnectDelayIndex=0;
 					AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 				}		
@@ -396,22 +399,35 @@ void TIMER4_IRQHandler(void)//250ms
 					AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 				}
 			}
-			
-			if(ucModule4GCommand == QISEND)
+			//处理接收
+			if(IsProcessReceive)
 			{
-				if(ucTCPReceiveIndex < ucTCPReceiveCount)
+				if(ucModule4GCommand == QISEND)
 				{
-					ucTCPReceiveIndex++;
+					if(ucTCPReceiveIndex < ucTCPReceiveCount)
+					{
+						printf("wait tcp rece\r\n");
+						ucTCPReceiveIndex++;
+					}
+					else
+					{
+						printf("tcp rece\r\n");
+						AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+						ucTCPReceiveIndex = 0;
+					}
 				}
 				else
 				{
-					AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-					ucTCPReceiveIndex = 0;
+					if(ucTCPReceiveIndex < 5)
+					{
+						ucTCPReceiveIndex++;
+					}
+					else
+					{
+						AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+						ucTCPReceiveIndex = 0;
+					}
 				}
-			}
-			else
-			{
-				AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 			}
 		}
 }
