@@ -23,8 +23,8 @@ void Master_I2C_ReceiveData(uint8_t *data,uint8_t rxlen,uint8_t address);
 void i2c_write_byte(uint8_t i2c_addr, uint8_t i2c_data);
 
 
-void RequestSensorCommand();
-void ProcessSensorData();
+void RequestDAMSensorCommand();
+void ProcessDAMSensorData();
 
 #endif /*__MASTER_DAM_H__ */
 

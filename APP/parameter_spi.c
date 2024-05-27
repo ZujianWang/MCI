@@ -25,27 +25,27 @@ void SPICommunicationInit()
 	spi_ti_mode_enable(MASTER_COM_SPI);
 	spi_enable(MASTER_COM_SPI);	
 	
-	nvic_irq_enable(SPI1_IRQn,3,0);
+//	nvic_irq_enable(SPI1_IRQn,3,0);
 }
 
-uint8_t spi_receive_send_byte(uint8_t data)
-{
-	spi_i2s_data_transmit(SPI1, data);
-	while(spi_i2s_flag_get(SPI1, SPI_FLAG_TBE) == RESET);
-	while(spi_i2s_flag_get(SPI1, SPI_FLAG_TRANS) == SET);
-	return spi_i2s_data_receive(SPI1);
-}
+//uint8_t spi_receive_send_byte(uint8_t data)
+//{
+//	spi_i2s_data_transmit(SPI1, data);
+//	while(spi_i2s_flag_get(SPI1, SPI_FLAG_TBE) == RESET);
+//	while(spi_i2s_flag_get(SPI1, SPI_FLAG_TRANS) == SET);
+//	return spi_i2s_data_receive(SPI1);
+//}
 
-void spi_receive_send_data(uint8_t *sendData,uint16_t datalen)
-{
-	uint8_t temp;
-	uint32_t i = 0;
-	
-	for(i=0;i<datalen;i++)
-	{
-		ParameterInBuffer[i] = spi_receive_send_byte(*sendData++);
-	}
-}
+//void spi_receive_send_data(uint8_t *sendData,uint16_t datalen)
+//{
+//	uint8_t temp;
+//	uint32_t i = 0;
+//	
+//	for(i=0;i<datalen;i++)
+//	{
+//		ParameterInBuffer[i] = spi_receive_send_byte(*sendData++);
+//	}
+//}
 
 int fputc(int ch, FILE *f)
 {
@@ -78,253 +78,5 @@ void debug_uartx_init(void)
 	usart_enable(DEBUG_USART);
 }
 
-uint8_t GenerateRunSettingPackage(uint8_t *buffer)
-{
-	uint16_t i=0;
 
-	buffer[i++]=(uint8_t)(runConfig.ucIsDebugMode>>8);
-	buffer[i++]=(uint8_t)(runConfig.ucIsDebugMode);
-//	buffer[i++]=(uint8_t)(runConfig.AdblueFlowDelaySecond>>8); 
-//	buffer[i++]=(uint8_t)(runConfig.AdblueFlowDelaySecond);
-	buffer[i++]=(uint8_t)(runConfig.DAMQueryDelayMinute>>8);
-	buffer[i++]=(uint8_t)(runConfig.DAMQueryDelayMinute);
-	return i;
-}
-
-uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
-{
-	uint16_t temp=0;
-	uint16_t i=0;
-	
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeralNumber,sizeof(runConfig.SeralNumber));
-	i+=sizeof(runConfig.SeralNumber);
-
-	buffer[i++]=runConfig.ConnectTime[0];
-	buffer[i++]=runConfig.ConnectTime[1];
-	buffer[i++]=0;
-
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeverIP,sizeof(runConfig.SeverIP));
-	i+=sizeof(runConfig.SeverIP);
-	temp = atoi(runConfig.SeverPort);
-	buffer[i++]=(uint8_t)(temp>>8);
-	buffer[i++]=(uint8_t)(temp);
-
-	return i;
-}
-
-uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
-{
-	uint8_t i=0;
-	FlashConfig.ucIsDebugMode = ((uint16_t)inBuffer[i++])<<8;
-	FlashConfig.ucIsDebugMode += inBuffer[i++];
-//	FlashConfig.AdblueFlowDelaySecond = ((uint16_t)inBuffer[i++])<<8;
-//	FlashConfig.AdblueFlowDelaySecond += inBuffer[i++];
-	FlashConfig.DAMQueryDelayMinute = ((uint16_t)inBuffer[i++])<<8;
-	FlashConfig.DAMQueryDelayMinute += inBuffer[i++];
-	
-#ifdef DEBUG_MAIN
-	printf("Updata Parameter\r\n");
-	printf("ucIsDebugMode:%d\r\n",FlashConfig.ucIsDebugMode);
-//	printf("AdblueFlowDelaySecond:%d\r\n",FlashConfig.AdblueFlowDelaySecond);
-	printf("DAMQueryDelayMinute:%d\r\n",FlashConfig.DAMQueryDelayMinute);
-#endif
-	return 1;
-}
-
-uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
-{
-	uint16_t i=0;
-	uint16_t temp=0;
-	
-	MemoryCopy((uint8_t *)&FlashConfig.SeralNumber[0],(uint8_t *)&inBuffer[i],sizeof(FlashConfig.SeralNumber));//16
-	i += sizeof(FlashConfig.SeralNumber);
-	
-	FlashConfig.ConnectTime[0] = inBuffer[i++];
-	FlashConfig.ConnectTime[1] = inBuffer[i++];
-	FlashConfig.ConnectTime[2] = inBuffer[i++];
-
-	MemoryCopy((uint8_t *)&FlashConfig.SeverIP[0],(uint8_t *)&inBuffer[i],sizeof(FlashConfig.SeverIP));
-	i += sizeof(FlashConfig.SeverIP);
-	temp=(uint16_t)((inBuffer[i++])<<8);
-	temp+=inBuffer[i++];
-	sprintf(FlashConfig.SeverPort,"%d",temp);
-	
-#ifdef DEBUG_MAIN
-	printf("SeralNumber:%s\r\n",FlashConfig.SeralNumber);
-	printf("ConnectTime:%d:%d:%d\r\n",FlashConfig.ConnectTime[0],FlashConfig.ConnectTime[1],FlashConfig.ConnectTime[2]);
-	printf("SeverIP:%s\r\n",FlashConfig.SeverIP);
-	printf("SeverPort:%s\r\n",FlashConfig.SeverPort);
-#endif
-	return 1;
-}
-
-void ProccessParameterRequest(uint8_t *dataBuffer,uint16_t currentDataLength)
-{
-	uint8_t i;
-	uint16_t bufferLength;
-	
-	uint8_t requestType=dataBuffer[0];
-	uint16_t length=0xFFFF;
-	
-	//帧头
-	ParameterOutBuffer[0]=CARD_FRAME_HEADER;
-	ParameterOutBuffer[1]=CARD_FRAME_HEADER;
-	//长度(2,3)
-	//数据类型
-	ParameterOutBuffer[4]=requestType+0x10;
-
-	if (requestType==GET_RUN_SETTINGS)//0x08
-	{
-		length=GenerateRunSettingPackage((uint8_t *)&ParameterOutBuffer[5]);
-	}
-	else if (requestType==GET_NAYAX_SETTINGS)//0x0E
-	{
-		length=GeneratePaytefSettingPackage((uint8_t *)&ParameterOutBuffer[5]);
-	}
-	else	if(requestType==SET_RUN_SETTINGS)//0x07
-	{
-		if(currentDataLength>=3)
-		{
-			currentDataLength-=3;
-		}
-		else
-		{
-			currentDataLength=0;
-		}
-		//应答
-		ParameterOutBuffer[5]=1;
-		length=UpdateRunConfig(dataBuffer+1,currentDataLength);
-#ifdef USE_PARAMETER_SAVE
-		ucSaveCardAccountDelayIndex=SAVE_FLASH_DELAY_SECOND;
-#endif
-	}
-	else if (requestType==SET_NAYAX_SETTINGS)//0x0D
-	{
-		if(currentDataLength>=3)
-		{
-			currentDataLength-=3;
-		}
-		else
-		{
-			currentDataLength=0;
-		}
-		ParameterOutBuffer[5]=1;
-		length=UpdatePaytefConfig(dataBuffer+1,currentDataLength);
-#ifdef USE_PARAMETER_SAVE
-		ucSaveCardAccountDelayIndex=SAVE_FLASH_DELAY_SECOND;
-#endif
-	}
-	if (length!=0xFFFF)
-	{
-    length+=2+1;
-		ParameterOutBuffer[2]=(uint8_t)(length>>8);
-		ParameterOutBuffer[3]=(uint8_t)(length);
-		bufferLength=length+2+1;
-		ParameterOutBuffer[bufferLength-1]=GenerateCheckSumValue((uint8_t *)&ParameterOutBuffer,bufferLength-1);
-		spi_receive_send_data(ParameterOutBuffer,bufferLength);
-#ifdef DEBUG_PARAMETER
-		printf("TX:");
-		for(i=0;i<bufferLength;i++)
-		{
-			uint8_t dataValue=ParameterOutBuffer[i];
-			printf("%02x ",dataValue);
-		}
-		printf("\r\n");
-#endif			
-	}	
-}
-
-uint16_t FindParameterInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t bufferLength, uint16_t *ui16CurrentBufferHeadIndex)
-{
-	uint16_t i=bufferIndex;
-	uint16_t currentDataLength;
-	uint8_t startIndex=0;
-
-	do 
-	{
-		if (dataBuffer[i]==MAIN_FRAME_HEADER && dataBuffer[i+1]==MAIN_FRAME_HEADER)
-		{
-			//起始位置为长度位置
-			startIndex=i+2;
-			currentDataLength=((uint16_t)dataBuffer[startIndex])<<8;
-			currentDataLength+=dataBuffer[startIndex+1];
-			//校验位置
-			if (CheckCheckSumValue(dataBuffer[startIndex+currentDataLength],(uint8_t *)&dataBuffer[i],currentDataLength+2))
-			{
-				//返回位置为数据类型位置
-				*ui16CurrentBufferHeadIndex=startIndex+2;
-				return currentDataLength;
-			}
-		}
-		i++;
-	} 
-	while (i<bufferLength-1);
-	*ui16CurrentBufferHeadIndex=i+2;
-	return 0;
-}
-
-
-uint8_t ProccessDataInParameterBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t bufferLength)
-{
-	uint8_t proccessStatus = FALSE;
-	uint16_t ui16CurrentBufferHeadIndex=bufferIndex;
-	uint16_t currentDataLength=0;
-
-	currentDataLength=FindParameterInBufferDataHead((uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex],ui16CurrentBufferHeadIndex,bufferLength,(uint16_t *)&ui16CurrentBufferHeadIndex);
-#ifdef DEBUG_PARAMETER
-	printf("currentDataLength:%d\r\n",currentDataLength);
-#endif		
-	if(currentDataLength>0)
-	{
-		proccessStatus = TRUE;
-		ProccessParameterRequest(dataBuffer+ui16CurrentBufferHeadIndex,currentDataLength);
-		ui16CurrentBufferHeadIndex+=currentDataLength+3;
-	}
-	else
-	{
-		proccessStatus = FALSE;
-	}
-	return proccessStatus;
-}
-
-void ProccessParameterUARTInBuffer()
-{
-	uint8_t i;
-	uint8_t proccessStatus = FALSE;
-	
-	if(ucIsParameterMode == 1)
-	{
-		spi_receive_send_data(ucDefaultSerialNumber,ucParameterDataLen);
-		ucIsParameterMode = 0;
-	}	
-	
-#ifdef DEBUG_PARAMETER
-	printf("RX:");
-	for(i=0;i<ucParameterDataLen;i++)
-	{
-		uint8_t dataValue=ParameterInBuffer[i];
-		printf("%02x ",dataValue);
-	}
-	printf("\r\n");
-#endif		
-	
-	proccessStatus=ProccessDataInParameterBuffer((uint8_t *)&ParameterInBuffer,0,ucParameterDataLen);
-	if(proccessStatus == FALSE)
-	{
-		ucParameterNoResponseCount++;
-		if (ucParameterNoResponseCount>=5)
-		{
-			ucParameterNoResponseCount=0;
-			MemorySet((uint8_t *)&ParameterInBuffer,0,sizeof(ParameterInBuffer));
-#ifdef DEBUG_PARAMETER
-			printf("OverTime,RESET Slavr MCU\r\n");
-#endif						
-		}
-	}
-	else
-	{
-		ucParameterNoResponseCount=0;
-		MemorySet((uint8_t *)&ParameterInBuffer,0,sizeof(ParameterInBuffer));
-	}
-}
 

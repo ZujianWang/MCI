@@ -10,15 +10,11 @@
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
 #define DEBUG_MODULE4G
+#define DEBUG_SCREEN
 //#define DEBUG_TEMPERTURE
-//#define DEBUG_SCREEN
-//#define DEBUG_PARAMETER
 //#define DEBUG_DAM
+#define DEBUG_IOINTERRUPUTER
 #endif
-
-//#define Version_1_Value         0x00
-//#define Version_2_Value         0x00
-//#define Version_3_Value         0x01
 
 #define MCI2_MasterMCU_Version  "00.00.02"
 
@@ -48,11 +44,11 @@ enum EventId
 	CHECK_PAYTEF_UART_BUFFER,
 	SEND_4G_COMMAND,
 	CHECK_4G_UART_BUFFER,
-	CHECK_PARA_SPI_BUFFER,
 	SEND_DAM_COMMAND,
 	CHECK_DAM_BUFFER,
 	SEND_TOUCHSREEN_DATA,
 	GET_TEMPERTURE_DATA,
+	CHECK_PARA_BUFFER,
 	EVENTID
 };
 enum CoinValidatorStatus
@@ -107,14 +103,14 @@ extern uint16_t ui16PulseOutTimerIndex;
 typedef struct 
 {	
 	uint16_t ucIsDebugMode;
-	uint16_t DAMQueryDelayMinute;
+	uint16_t DAMQueryDelaySec;
 	uint16_t CoinSum;
 	uint16_t cardSum;
 	uint16_t DeviceType;
 	uint16_t Module4GContinousConnection;
 	
 	
-	uint8_t SeralNumber[20];
+	uint8_t SeralNumber[21];
 	uint8_t SeverIP[16];								
 	uint8_t SeverPort[6];	
 	uint8_t DomainAddtion[32];	
@@ -178,6 +174,8 @@ extern const uint8_t ucDefaultCommandBytes[14];
 #define MODULE4G_TCP_CONNECT_DELAY 5*10  //*200ms    10s
 #define MODULE4G_TCP_REVEIVE_DELAY 5*6  //*200ms    6s
 
+#define MODULE4G_TCP_KEEPALIVE_DELAY 5*30//*60  //*200ms    30*60s
+
 
 enum Event4GModule
 {
@@ -199,11 +197,10 @@ enum Event4GModule
 };
 enum EventSever
 {
-	Sever_IDLE=0,
+	Sever_KeepAlive=0,
 	Sever_SignIn,
 	Sever_UploadSensorData,
 	Sever_Alarm,
-	Sever_KeepAlive,
 };
 
 extern uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];				//4G接收缓存
@@ -223,9 +220,11 @@ extern uint8_t ucModule4GOverTimeCount;
 extern uint8_t ucModule4GOverTimeIndex;
 extern uint8_t SIMOperator[10];
 extern uint8_t ucSIMOperatorLen;
-extern uint8_t ucAlarm[10];
+extern uint8_t Alarm[5];
 extern uint8_t IsConnectServer;
 extern uint8_t IsProcessReceive;
+extern uint8_t processNextSubCommand;
+
 
 extern uint16_t ucTCPConnectDelayIndex;
 extern uint16_t ucTCPConnectDelayCount;
@@ -252,7 +251,27 @@ extern uint8_t ucQuerySlaveNoResponseCount;
 extern int16_t SensorData[6][2];
 extern float SSensorData[6];
 
-//==============================参数设置数据=====================================================
+//===================================RTC数据============================================
+extern uint8_t CurrentTime[8];
+
+//============================================触摸屏数据=================================================
+typedef struct
+{
+	uint8_t IsDebugMod[4];
+	uint8_t DeviceType[6];
+	uint8_t Module4GContinnousConnect[4];
+	uint16_t DAMConnectTime;
+	
+	uint16_t ServerPort;
+	uint16_t ConnectHour;
+	uint16_t ConnectMinute;
+	uint16_t ConnectSec;
+	uint16_t ConnectCount;
+	uint8_t SeralNumber[20];
+	uint8_t Domainaddtion[32];
+	uint8_t SeverIp[16];
+}TouchScreenTyp;
+
 enum DeviceTyp
 {
 	NAYAX = 1,
@@ -263,7 +282,7 @@ typedef struct
 {
 	uint8_t	FlashFrame;
 	uint16_t ucIsDebugMode;
-	uint16_t DAMQueryDelayMinute;
+	uint16_t DAMQueryDelaySec;
 	uint16_t CoinSum;
 	uint16_t CardSum;
 	uint16_t DeviceType;
@@ -277,20 +296,16 @@ typedef struct
 	uint8_t ConnectCount;
 }FlashConfigTyp;
 
-extern uint8_t ParameterInBuffer[IN_BUFFER_LENGTH];		
-extern uint8_t ParameterOutBuffer[OUT_BUFFER_LENGTH];
-
-extern FlashConfigTyp FlashConfig;
-
-extern uint8_t ucIsParameterMode;
-extern uint8_t ucParameterDataLen;
-extern uint8_t ucParameterNoResponseCount;            
-
-
-//===================================RTC数据============================================
-extern uint8_t CurrentTime[8];
-
-//============================================触摸屏数据=================================================
 extern uint8_t TouchScreenOutBuffer[OUT_BUFFER_LENGTH];
 extern uint8_t TouchScreenInBuffer[IN_BUFFER_LENGTH];
+
+
+extern typQueuePoint TouchScreenInBufferPoint;
+extern TouchScreenTyp TouchScreenRunConfig;
+extern FlashConfigTyp FlashConfig;
+
+extern uint16_t SendSensorDataIndex;
+
+
+
 #endif /*__MASTER_VARIABIES_H__ */

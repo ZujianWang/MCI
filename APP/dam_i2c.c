@@ -62,7 +62,7 @@ uint16_t GenerateDAMCommand()
 	return sizeof(ucDefaultCommandDAMBytes);
 }
 
-void RequestSensorCommand()
+void RequestDAMSensorCommand()
 {
 	uint8_t i;
 //	uint16_t bufferLength = 0;
@@ -128,7 +128,7 @@ uint8_t FindDAMDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t buffer
 	return 0;
 }
 
-void ProcessSensorData()
+void ProcessDAMSensorData()
 {
 	float temp_float=0;
 	uint8_t i;
@@ -198,9 +198,6 @@ void ProcessSensorData()
 #ifdef DEBUG_DAM
 			printf("%d\r\n",SensorData[2][1]);
 #endif	
-
-			AddDataToQueue(SEND_TOUCHSREEN_DATA, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
-			
 		}
 		else if(SlaveResponseCommand == 0x02)
 		{

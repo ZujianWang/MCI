@@ -6,17 +6,10 @@
 */
 #include "gd32f30x.h"
 #include <stdint.h>
+#include <string.h>
 #include "variables.h"
 #include "libarary.h"
 #include "parameter_spi.h"
-
-
-#define TOUCHSCREEN_MIN_FRAME_LEN					10
-
-#define TOUCHSCREEN_FRAME_HEADER1					0xA5
-#define TOUCHSCREEN_FRAME_HEADER2					0x5A
-#define TOUCHSCREEN_FRAME_HEADER3					0x82
-
 
 #define TOUCHSCREEN_USART 					USART2
 #define TOUCHSCREEN_USART_RCC 			RCU_USART2
@@ -29,9 +22,31 @@
 #define TOUCHSCREEN_POWER_GPIO			GPIOD
 #define TOUCHSCREEN_POWER_PIN				GPIO_PIN_3
 
+
+
+#define TOUCHSCREEN_MIN_FRAME_LEN					6
+
+#define TOUCHSCREEN_HEADER1					0xA5
+#define TOUCHSCREEN_HEADER2					0x5A
+
+#define TOUCHSCREEN_WRITE					0x82
+#define TOUCHSCREEN_READ					0x83
+
+#define TOUCHSCREEN_RUNCFG_ADDR		0xF0
+#define TOUCHSCREEN_4GCFG_ADDR		0xF1
+
+
+#define TOUCHSCREEN_RUNCFG1				0x01
+#define TOUCHSCREEN_RUNCFG2				0x00
+
+#define TOUCHSCREEN_4GCFG1				0x02
+#define TOUCHSCREEN_4GCFG2				0x00
+
+
 void touchscreen_uartx_init(void);
 void touchscreen_uart_send_data(const uint8_t *data,uint16_t datalen);
 
 void SendTouchScreenData();
+void ProcessTouchScreenUARTInBuffer();
 
 #endif /*__MCI2_TOUCHSCREEN_H__ */

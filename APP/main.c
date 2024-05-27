@@ -48,21 +48,40 @@ void GetVersionValue()
 	ucVersionValue[2] = atoi(pStart);
 }
 
+void GenerateDefalutFlashAndRunConfig()
+{
+//	FlashConfig.FlashFrame
+	FlashConfig.CoinSum = 0;
+	FlashConfig.CardSum = 1;
+	
+	FlashConfig.ucIsDebugMode = TRUE;
+	FlashConfig.DAMQueryDelaySec = 1;
+	FlashConfig.DeviceType = PAYTEF;
+	FlashConfig.Module4GContinousConnection = FALSE;
+	
+
+	MemorySet((uint8_t *)FlashConfig.SeralNumber,0,sizeof(FlashConfig.SeralNumber));
+	MemorySet((uint8_t *)FlashConfig.SeverIP,0,sizeof(FlashConfig.SeverIP));
+	MemorySet((uint8_t *)FlashConfig.SeverPort,0,sizeof(FlashConfig.SeverPort));
+	MemorySet((uint8_t *)FlashConfig.ConnectTime,0,sizeof(FlashConfig.ConnectTime));
+	MemorySet((uint8_t *)FlashConfig.DomainAddtion,0,sizeof(FlashConfig.DomainAddtion));
+	FlashConfig.ConnectCount = 1;
+}
+
 void InitSoftWare()
 {
 	//=============================初始化任务=========================================
 	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
 	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
-//	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
-//	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
+	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
+	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
 	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
 	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
-//	Execute[CHECK_PARA_SPI_BUFFER-1]=ProccessParameterUARTInBuffer;
-//	Execute[SEND_DAM_COMMAND-1]=RequestSensorCommand;
-//	Execute[CHECK_DAM_BUFFER-1]=ProcessSensorData;
-//	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
-//	Execute[GET_TEMPERTURE_DATA-1]=GetTempertureData;
-
+	Execute[SEND_DAM_COMMAND-1]=RequestDAMSensorCommand;
+	Execute[CHECK_DAM_BUFFER-1]=ProcessDAMSensorData;
+	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
+	Execute[GET_TEMPERTURE_DATA-1]=GetTempertureData;
+	Execute[CHECK_PARA_BUFFER-1]=ProcessTouchScreenUARTInBuffer;
 
 	//事件队列初始化
 	EventQueuePoint.Head=0;
@@ -144,17 +163,22 @@ void InitSoftWare()
 	ucModule4GOverTimeIndex=0;
 	ucTCPConnectDelayIndex = 0;
 	ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+	MemorySet((uint8_t *)&Alarm,0,sizeof(Alarm));
 	
 	IsProcessReceive = FALSE;
 	IsConnectServer = FALSE;
+	processNextSubCommand = TRUE;
 	ucTCPReceiveIndex = 0;
 	ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 
-	runConfig.ucIsDebugMode = TRUE;
 	runConfig.cardSum = 0;
 	runConfig.CoinSum = 0;
+	runConfig.ucIsDebugMode = TRUE;
 	runConfig.DeviceType = PAYTEF;
 	runConfig.Module4GContinousConnection = FALSE;
+	runConfig.DAMQueryDelaySec = 1;
+	
+	runConfig.ConnectCount = 1;
 	SetConnectTime();
 	MemoryCopy((uint8_t *)runConfig.DomainAddtion,ucDefaultDomainAddtion,strlen(ucDefaultDomainAddtion));
 	MemoryCopy((uint8_t *)runConfig.SeralNumber,ucDefaultSerialNumber,strlen(ucDefaultSerialNumber));
@@ -166,35 +190,43 @@ void InitSoftWare()
 	MemorySet((uint8_t *)&DAMInBuffer,0,sizeof(DAMInBuffer));
 	
 	ucDAMCommandWaitIndex = 0;
-//	ucDAMCommandWaitCount = DAM_CMD_DELAY;
-	ucDAMCommandWaitCount = 4*60/20;
+	ucDAMCommandWaitCount = 3;
 	ucQuerySlaveNoResponseCount = 0;
 	MemorySet((uint8_t *)&SensorData,0,6*2);
 	MemorySet((uint8_t *)&SSensorData,0,6);
 
-	//============================SPI参数设置数据===============================================
-	MemorySet((uint8_t *)&ParameterInBuffer,0,IN_BUFFER_LENGTH);
-	MemorySet((uint8_t *)&ParameterOutBuffer,0,OUT_BUFFER_LENGTH);
-
-	ucIsParameterMode = FALSE;
-	ucParameterDataLen = 200;
-	ucParameterNoResponseCount = 0;
-
-	FlashConfig.ucIsDebugMode = 0;
-	FlashConfig.DAMQueryDelayMinute = 0;
-
-	MemoryCopy((uint8_t *)FlashConfig.SeralNumber,0,sizeof(FlashConfig.SeralNumber));
-	MemoryCopy((uint8_t *)FlashConfig.SeverIP,0,sizeof(FlashConfig.SeverIP));
-	MemoryCopy((uint8_t *)FlashConfig.SeverPort,0,sizeof(FlashConfig.SeverPort));
-	MemoryCopy((uint8_t *)FlashConfig.ConnectTime,0,sizeof(FlashConfig.ConnectTime));
-	
 	//============================RTC数据===============================================
 	MemorySet((uint8_t *)&CurrentTime,0,sizeof(CurrentTime));
 		
 	
-	//============================SPI参数设置数据===============================================
+	//============================触摸屏参数===============================================
 	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
 	MemorySet((uint8_t *)&TouchScreenInBuffer,0,IN_BUFFER_LENGTH);
+	
+	TouchScreenInBufferPoint.Head=0;
+	TouchScreenInBufferPoint.Tail=0;
+	TouchScreenInBufferPoint.QueueLen=0;
+	TouchScreenInBufferPoint.Len=IN_BUFFER_LENGTH;
+	
+	//touchScreen
+	MemorySet((uint8_t *)TouchScreenRunConfig.IsDebugMod,0,sizeof(TouchScreenRunConfig.IsDebugMod));
+	MemorySet((uint8_t *)TouchScreenRunConfig.DeviceType,0,sizeof(TouchScreenRunConfig.DeviceType));
+	MemorySet((uint8_t *)TouchScreenRunConfig.Module4GContinnousConnect,0,sizeof(TouchScreenRunConfig.Module4GContinnousConnect));
+	TouchScreenRunConfig.DAMConnectTime = 0;
+	
+	TouchScreenRunConfig.ServerPort = 0;
+	TouchScreenRunConfig.ConnectHour = 0;
+	TouchScreenRunConfig.ConnectMinute = 0;
+	TouchScreenRunConfig.ConnectSec = 0;
+	TouchScreenRunConfig.ConnectCount = 0;
+	MemorySet((uint8_t *)TouchScreenRunConfig.SeralNumber,0,sizeof(TouchScreenRunConfig.SeralNumber));
+	MemorySet((uint8_t *)TouchScreenRunConfig.Domainaddtion,0,sizeof(TouchScreenRunConfig.Domainaddtion));
+	MemorySet((uint8_t *)TouchScreenRunConfig.SeverIp,0,sizeof(TouchScreenRunConfig.SeverIp));
+	
+	SendSensorDataIndex = 0;
+	
+	//falsh
+	GenerateDefalutFlashAndRunConfig();
 }
 
 int main(void)
@@ -221,10 +253,7 @@ int main(void)
 #ifdef DEBUG_MAIN
 	debug_uartx_init();
 	printf("systemInit\r\n");
-	printf("SeralNumber:%s\r\n",runConfig.SeralNumber);
-	printf("SeverIP:%s\r\n",runConfig.SeverIP);
-	printf("SeverPort:%s\r\n",runConfig.SeverPort);
-	printf("ConnectTime:%02d:%02d:00\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1]);
+//	printf("ConnectTime:%02d:%02d:00\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1]);
 	printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
 #endif	
 

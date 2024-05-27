@@ -49,21 +49,26 @@ void touchscreen_uart_send_data(const uint8_t *data,uint16_t datalen)
 //TOUCHSCREEN_USART接收中断
 void USART2_IRQHandler(void)
 {
+	uint8_t temp;
 	if(SET == usart_interrupt_flag_get(USART2, USART_INT_FLAG_RBNE))
 	{
 		usart_interrupt_flag_clear(USART2, USART_INT_FLAG_RBNE);
-//		temp = usart_data_receive(USART2);		
 	}
+	temp = usart_data_receive(USART2);
+	AddDataToQueue(temp,(typQueuePoint *)&TouchScreenInBufferPoint,(uint8_t *)&TouchScreenInBuffer);
+	timer_enable(TIMER5);
 }
 
-void SendTouchScreenData()
+void SendTouchScreenData()//待修改
 {
 	uint8_t length=0,i=0;
-	TouchScreenOutBuffer[i++] = TOUCHSCREEN_FRAME_HEADER1;
-	TouchScreenOutBuffer[i++] = TOUCHSCREEN_FRAME_HEADER2;
-	i++;//长度先不填写
-	TouchScreenOutBuffer[i++] = TOUCHSCREEN_FRAME_HEADER3;
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
 	
+	TouchScreenOutBuffer[i++] = TOUCHSCREEN_HEADER1;
+	TouchScreenOutBuffer[i++] = TOUCHSCREEN_HEADER2;
+	i++;//长度先不填写
+	TouchScreenOutBuffer[i++] = TOUCHSCREEN_WRITE;
+	//addr
 	TouchScreenOutBuffer[i++] = 0x00;
 	TouchScreenOutBuffer[i++] = 0x00;
 	//suction pressure
@@ -87,12 +92,389 @@ void SendTouchScreenData()
 
 	length = i;
 	TouchScreenOutBuffer[2] = length-3;
-#ifdef DEBUG_SCREEN
-	printf("send touch screen data\r\n");
-#endif	
 	touchscreen_uart_send_data(TouchScreenOutBuffer,length);
 }
 
+uint8_t GenerateRunSettingPackage(uint8_t *buffer)
+{
+	uint16_t i=0;
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
+	
+	buffer[i++] = TOUCHSCREEN_HEADER1;
+	buffer[i++] = TOUCHSCREEN_HEADER2;
+	i++;//长度先空着
+	buffer[i++] = TOUCHSCREEN_WRITE;
+	
+	buffer[i++] = TOUCHSCREEN_RUNCFG1;
+	buffer[i++] = TOUCHSCREEN_RUNCFG2;
+	
+	if(runConfig.ucIsDebugMode)
+	{
+		MemoryCopy((uint8_t *)&TouchScreenRunConfig.IsDebugMod,"YES",sizeof("YES"));
+	}
+	else
+	{
+		MemoryCopy((uint8_t *)&TouchScreenRunConfig.IsDebugMod,"NO",sizeof("NO"));
+	}
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&TouchScreenRunConfig.IsDebugMod,sizeof(TouchScreenRunConfig.IsDebugMod));
+	i += sizeof(TouchScreenRunConfig.IsDebugMod);
+	
+	
+	if(runConfig.DeviceType == PAYTEF)
+	{
+		MemoryCopy((uint8_t *)&TouchScreenRunConfig.DeviceType,"Paytef",sizeof("Paytef"));
+	}
+	else
+	{
+		MemoryCopy((uint8_t *)&TouchScreenRunConfig.DeviceType,"Nayax",sizeof("Nayax"));
+	}
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&TouchScreenRunConfig.DeviceType,sizeof(TouchScreenRunConfig.DeviceType));
+	i += sizeof(TouchScreenRunConfig.DeviceType);
+	
+	if(runConfig.Module4GContinousConnection)
+	{
+		MemoryCopy((uint8_t *)&TouchScreenRunConfig.Module4GContinnousConnect,"YES",sizeof("YES"));
+	}
+	else
+	{
+		MemoryCopy((uint8_t *)&TouchScreenRunConfig.Module4GContinnousConnect,"NO",sizeof("NO"));
+	}
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&TouchScreenRunConfig.Module4GContinnousConnect,sizeof(TouchScreenRunConfig.Module4GContinnousConnect));
+	i += sizeof(TouchScreenRunConfig.Module4GContinnousConnect);
+	
+	TouchScreenRunConfig.DAMConnectTime = runConfig.DAMQueryDelaySec;
+	buffer[i++]=(uint8_t)(TouchScreenRunConfig.DAMConnectTime>>8);
+	buffer[i++]=(uint8_t)(TouchScreenRunConfig.DAMConnectTime);
+	buffer[2] = i-3;
+	return i;
+}
+
+uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
+{
+	uint16_t temp=0,i=0;	
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
+	
+	buffer[i++] = TOUCHSCREEN_HEADER1;
+	buffer[i++] = TOUCHSCREEN_HEADER2;
+	i++;//长度先空着
+	buffer[i++] = TOUCHSCREEN_WRITE;
+	
+	buffer[i++] = TOUCHSCREEN_4GCFG1;
+	buffer[i++] = TOUCHSCREEN_4GCFG2;
+	
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeralNumber,sizeof(TouchScreenRunConfig.SeralNumber));
+	i+=sizeof(TouchScreenRunConfig.SeralNumber);
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.DomainAddtion,sizeof(runConfig.DomainAddtion));
+	i+=sizeof(runConfig.DomainAddtion);
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeverIP,sizeof(runConfig.SeverIP));
+	i+=sizeof(runConfig.SeverIP);
+	
+	temp = atoi(runConfig.SeverPort);
+	buffer[i++]=(uint8_t)(temp >> 8);
+	buffer[i++]=(uint8_t)temp;
+	
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[0] >> 8);
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[0]);
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[1] >> 8);
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[1]);
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[2] >> 8);
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[2]);
+	buffer[i++]=0;
+	buffer[i++]=runConfig.ConnectCount;
+	
+	buffer[2] = i-3;
+	return i;
+}
+
+uint8_t GenerateReadDataPackage(uint8_t *buffer,uint8_t addr1,uint8_t addr2,uint8_t readWordLen)
+{
+	uint16_t temp=0,i=0;	
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
+	
+	buffer[i++] = TOUCHSCREEN_HEADER1;
+	buffer[i++] = TOUCHSCREEN_HEADER2;
+	i++;//长度先空着
+	buffer[i++] = TOUCHSCREEN_READ;
+	
+	buffer[i++] = addr1;
+	buffer[i++] = addr2;
+	buffer[i++] = readWordLen;
+	
+	buffer[2] = i-3;
+	return i;
+}
 
 
+uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
+{
+	uint8_t i=0;
+	uint16_t temp=0;
+	
+	MemoryCopy((uint8_t *)&TouchScreenRunConfig.IsDebugMod,(uint8_t *)&inBuffer[i],sizeof(TouchScreenRunConfig.IsDebugMod));
+	i += sizeof(TouchScreenRunConfig.IsDebugMod);
+	MemoryCopy((uint8_t *)&TouchScreenRunConfig.DeviceType,(uint8_t *)&inBuffer[i],sizeof(TouchScreenRunConfig.DeviceType));
+	i += sizeof(TouchScreenRunConfig.DeviceType);
+	MemoryCopy((uint8_t *)&TouchScreenRunConfig.Module4GContinnousConnect,(uint8_t *)&inBuffer[i],sizeof(TouchScreenRunConfig.Module4GContinnousConnect));
+	i += sizeof(TouchScreenRunConfig.Module4GContinnousConnect);
+	temp = (uint16_t)(inBuffer[i++]<<8);
+	temp += (uint16_t)(inBuffer[i++]);
+	
+	if(TouchScreenRunConfig.IsDebugMod[0] == 'Y')
+	{
+		FlashConfig.ucIsDebugMode = TRUE;
+	}
+	else
+	{
+		FlashConfig.ucIsDebugMode = FALSE;
+	}
+	
+	if(TouchScreenRunConfig.Module4GContinnousConnect[0] == 'Y')
+	{
+		FlashConfig.Module4GContinousConnection = TRUE;
+	}
+	else
+	{
+		FlashConfig.Module4GContinousConnection = FALSE;
+	}
+	
+	if(TouchScreenRunConfig.DeviceType[0] == 'P')
+	{
+		FlashConfig.DeviceType = PAYTEF;
+	}
+	else
+	{
+		FlashConfig.DeviceType = NAYAX;
+	}
+		
+	if(temp == 0)
+	{
+		FlashConfig.DAMQueryDelaySec = 1;
+	}
+	else
+	{
+		FlashConfig.DAMQueryDelaySec = temp;
+	}
+	
+#ifdef DEBUG_MAIN
+	printf("Updata Parameter\r\n");
+	printf("ucIsDebugMode:%d\r\n",FlashConfig.ucIsDebugMode);
+	printf("DeviceType:%d\r\n",FlashConfig.DeviceType);
+	printf("Module4GContinousConnection:%d\r\n",FlashConfig.Module4GContinousConnection);
+	printf("DAMQueryDelayMinute:%d\r\n",FlashConfig.DAMQueryDelaySec);
+#endif
+	
+	runConfig.ucIsDebugMode = FlashConfig.ucIsDebugMode;
+	runConfig.DeviceType = FlashConfig.DeviceType;
+	runConfig.Module4GContinousConnection = FlashConfig.Module4GContinousConnection;
+	runConfig.DAMQueryDelaySec = FlashConfig.DAMQueryDelaySec;
+	return 1;
+}
 
+uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
+{
+	uint16_t i=0;
+	uint16_t temp=0;
+	
+	MemoryCopy((uint8_t *)&TouchScreenRunConfig.SeralNumber[0],(uint8_t *)&inBuffer[i],sizeof(TouchScreenRunConfig.SeralNumber));//16
+	i += sizeof(TouchScreenRunConfig.SeralNumber);
+	MemoryCopy((uint8_t *)&FlashConfig.DomainAddtion,(uint8_t *)&inBuffer[i],sizeof(FlashConfig.DomainAddtion));
+	i += sizeof(FlashConfig.DomainAddtion);
+	MemoryCopy((uint8_t *)&FlashConfig.SeverIP[0],(uint8_t *)&inBuffer[i],sizeof(FlashConfig.SeverIP));
+	i += sizeof(FlashConfig.SeverIP);
+	
+	temp=(uint16_t)((inBuffer[i++])<<8);
+	temp+=inBuffer[i++];
+	sprintf(FlashConfig.SeverPort,"%d",temp);
+	
+	temp = (uint16_t)(inBuffer[i++]<<8);
+	temp += (uint16_t)inBuffer[i++];
+	FlashConfig.ConnectTime[0] = temp;
+	temp = (uint16_t)(inBuffer[i++]<<8);
+	temp += (uint16_t)inBuffer[i++];
+	FlashConfig.ConnectTime[1] = temp;
+	temp = (uint16_t)(inBuffer[i++]<<8);
+	temp += (uint16_t)inBuffer[i++];
+	FlashConfig.ConnectTime[2] = temp;
+
+	temp = (uint16_t)(inBuffer[i++]<<8);
+	temp += (uint16_t)inBuffer[i++];
+	FlashConfig.ConnectCount = temp;
+		
+#ifdef DEBUG_MAIN
+	printf("DomainAddtion:%s\r\n",FlashConfig.DomainAddtion);
+	printf("SeverIP:%s\r\n",FlashConfig.SeverIP);
+	printf("SeverPort:%s\r\n",FlashConfig.SeverPort);
+	printf("ConnectTime:%d:%d:%d\r\n",FlashConfig.ConnectTime[0],FlashConfig.ConnectTime[1],FlashConfig.ConnectTime[2]);
+	printf("ConnectCount:%d\r\n",FlashConfig.ConnectCount);
+#endif
+
+	MemoryCopy((uint8_t *)&runConfig.SeverIP[0],(uint8_t *)&FlashConfig.SeverIP[0],sizeof(FlashConfig.SeverIP));
+	MemoryCopy((uint8_t *)&runConfig.DomainAddtion[0],(uint8_t *)&FlashConfig.DomainAddtion[0],sizeof(FlashConfig.DomainAddtion));
+	MemoryCopy((uint8_t *)&runConfig.SeverPort[0],(uint8_t *)&FlashConfig.SeverPort[0],sizeof(FlashConfig.SeverPort));
+	MemoryCopy((uint8_t *)&runConfig.ConnectTime[0],(uint8_t *)&FlashConfig.ConnectTime[0],sizeof(FlashConfig.ConnectTime));
+	runConfig.ConnectCount = FlashConfig.ConnectCount;
+	return 1;
+}
+
+uint16_t FindScreenInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t bufferLength, uint16_t *ui16CurrentBufferHeadIndex)
+{
+	uint16_t i=bufferIndex;
+	uint16_t currentDataLength;
+	uint8_t startIndex=0;
+
+	do 
+	{
+		if (dataBuffer[i]==TOUCHSCREEN_HEADER1 && dataBuffer[i+1]==TOUCHSCREEN_HEADER2)
+		{
+			//起始位置为长度位置
+			startIndex=i+2;
+			currentDataLength=dataBuffer[startIndex];
+			//校验位置
+			if (TRUE||CheckCheckSumValue(dataBuffer[startIndex+currentDataLength],(uint8_t *)&dataBuffer[i],currentDataLength+2))
+			{
+				//返回位置为数据类型位置
+				*ui16CurrentBufferHeadIndex=startIndex+1;
+				return currentDataLength;
+			}
+		}
+		i++;
+	} 
+	while (i<bufferLength-1);
+	*ui16CurrentBufferHeadIndex=i+2;
+	return 0;
+}
+
+uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t bufferLength)
+{
+	uint8_t i,length=0;
+	uint8_t proccessStatus=FALSE;
+	uint16_t ui16CurrentBufferHeadIndex=0;
+	uint16_t currentDataLength;	
+	
+	currentDataLength=FindScreenInBufferDataHead((uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex],bufferIndex,bufferLength,(uint16_t *)&ui16CurrentBufferHeadIndex);
+		
+	if(currentDataLength > 0)
+	{
+		proccessStatus = TRUE;
+		if(dataBuffer[ui16CurrentBufferHeadIndex] == TOUCHSCREEN_READ)//触摸屏点击按钮
+		{
+			if(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_RUNCFG_ADDR)//runCFG地址
+			{
+				if(dataBuffer[ui16CurrentBufferHeadIndex+5] == 0xAB)//读
+				{
+					length = GenerateRunSettingPackage((uint8_t *)&TouchScreenOutBuffer[0]);
+				}
+				else if(dataBuffer[ui16CurrentBufferHeadIndex+5] == 0x2B)//写
+				{
+					length = GenerateReadDataPackage((uint8_t *)&TouchScreenOutBuffer[0],TOUCHSCREEN_RUNCFG1,TOUCHSCREEN_RUNCFG2,8);
+				}
+				else
+				{
+#ifdef DEBUG_SCREEN
+					printf("Undefined RunCFG Command\r\n");
+#endif					
+				}
+			}
+			else if(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_4GCFG_ADDR)//4GCFG地址
+			{
+				if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0xAB)
+				{
+					length = GeneratePaytefSettingPackage((uint8_t *)&TouchScreenOutBuffer[0]);
+				}
+				else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x2B)
+				{
+					length = GenerateReadDataPackage((uint8_t *)&TouchScreenOutBuffer[0],TOUCHSCREEN_4GCFG1,TOUCHSCREEN_4GCFG2,39);
+				}
+				else
+				{
+#ifdef DEBUG_SCREEN
+					printf("Undefined 4G Command\r\n");
+#endif					
+				}
+			}
+			else if((dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_RUNCFG1) && 
+				(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_RUNCFG2))
+			{
+				if(currentDataLength == ((dataBuffer[ui16CurrentBufferHeadIndex+3]*2)+4))
+				{
+					length = TouchScreenInBuffer[ui16CurrentBufferHeadIndex+3]*2;
+					UpdateRunConfig((uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex+4],length);
+					length = 0;
+				}
+				else
+				{
+#ifdef DEBUG_SCREEN
+					printf("Updata RunCFG ERR\r\n");
+#endif				
+				}
+			}
+			else if((dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_4GCFG1) && 
+				(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_4GCFG2))
+			{
+				if(currentDataLength == ((dataBuffer[ui16CurrentBufferHeadIndex+3]*2)+4))
+				{
+					length = TouchScreenInBuffer[ui16CurrentBufferHeadIndex+3]*2;
+					UpdatePaytefConfig((uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex+4],length);
+					length = 0;
+				}
+				else
+				{
+#ifdef DEBUG_SCREEN
+					printf("Updata 4GCFG ERR\r\n");
+#endif				
+				}				
+			}
+			else
+			{
+#ifdef DEBUG_SCREEN
+				printf("Undefined Command1\r\n");
+#endif				
+			}
+		}
+		else
+		{
+#ifdef DEBUG_SCREEN
+			printf("Undefined Command\r\n");
+#endif
+		}
+		
+		if(length != 0)
+		{
+#ifdef DEBUG_SCREEN
+			printf("TX:");
+			for(i=0;i<length;i++)
+			{
+				uint8_t dataValue=TouchScreenOutBuffer[i];
+				printf("%02x ",dataValue);
+			}
+			printf("\r\n");
+#endif	
+			touchscreen_uart_send_data(TouchScreenOutBuffer,length);
+			
+		}
+	}	
+	return proccessStatus;	
+}
+
+void ProcessTouchScreenUARTInBuffer()
+{
+	uint8_t i;
+	uint8_t proccessStatus=FALSE;
+
+	if(TouchScreenInBufferPoint.QueueLen > TOUCHSCREEN_MIN_FRAME_LEN)
+	{
+#ifdef DEBUG_SCREEN
+		printf("RX:%d\t",TouchScreenInBufferPoint.QueueLen);
+		for(i=0;i<TouchScreenInBufferPoint.QueueLen;i++)
+		{
+			uint8_t dataValue=TouchScreenInBuffer[i];
+			printf("%02x ",dataValue);
+		}
+		printf("\r\n");
+#endif
+		
+		proccessStatus=ProccessDataInTouchScreenBuffer((uint8_t *)&TouchScreenInBuffer,0,TouchScreenInBufferPoint.QueueLen);		
+
+	}
+	ClearQueue((typQueuePoint *)&TouchScreenInBufferPoint);
+}

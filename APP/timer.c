@@ -235,14 +235,14 @@ void TIM4_Init(void)//250ms
     timer_interrupt_enable(TIMER4, TIMER_INT_UP);
     timer_enable(TIMER4);
 }
-void TIM5_Init(void)//200ms
+void TIM5_Init(void)//100ms
 {
     timer_parameter_struct tim_struct= {0}; 
     rcu_periph_clock_enable(RCU_TIMER5);
     
     tim_struct.counterdirection = TIMER_COUNTER_UP; 
     tim_struct.prescaler = (12000 - 1);  // 120MHz / 12000 = 10kHz
-    tim_struct.period = (2000 - 1);  	// 10khz/20000 =5hz
+    tim_struct.period = (1000 - 1);  	// 10khz/20000 =5hz
     
     timer_init(TIMER5, &tim_struct);
     
@@ -373,16 +373,14 @@ void TIMER4_IRQHandler(void)//200ms
 		if(runConfig.Module4GContinousConnection || IsConnectServer)
 		{
 			//´¦Àí·¢ËÍÃüÁî
-			if(ucModule4GCommand > QIOPEN)
+			if(ucModule4GCommand == QISEND)
 			{
 				if(ucTCPConnectDelayIndex < ucTCPConnectDelayCount)
 				{
 					ucTCPConnectDelayIndex++;
-					printf("wait tcp connect\r\n");
 				}
 				else
 				{
-					printf("tcp connect\r\n");
 					ucTCPConnectDelayIndex=0;
 					AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 				}		
@@ -406,12 +404,10 @@ void TIMER4_IRQHandler(void)//200ms
 				{
 					if(ucTCPReceiveIndex < ucTCPReceiveCount)
 					{
-						printf("wait tcp rece\r\n");
 						ucTCPReceiveIndex++;
 					}
 					else
 					{
-						printf("tcp rece\r\n");
 						AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 						ucTCPReceiveIndex = 0;
 					}
@@ -431,13 +427,14 @@ void TIMER4_IRQHandler(void)//200ms
 			}
 		}
 }
-void TIMER5_IRQHandler(void)//200ms
+void TIMER5_IRQHandler(void)//100ms
 {
 	if(SET == timer_interrupt_flag_get(TIMER5, TIMER_INT_FLAG_UP))
 	{
 		timer_interrupt_flag_clear(TIMER5, TIMER_INT_FLAG_UP);
 	}	
-
+	AddDataToQueue(CHECK_PARA_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+	timer_disable(TIMER5);
 }
 void TIMER6_IRQHandler(void)//250ms
 {
@@ -446,7 +443,7 @@ void TIMER6_IRQHandler(void)//250ms
 		 timer_interrupt_flag_clear(TIMER6, TIMER_INT_FLAG_UP);	
 	}
 	
-	if (ucDAMCommandWaitIndex >= ucDAMCommandWaitCount)
+	if (ucDAMCommandWaitIndex > ucDAMCommandWaitCount)
 	{	
 		AddDataToQueue(GET_TEMPERTURE_DATA, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
 		AddDataToQueue(SEND_DAM_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
@@ -456,4 +453,14 @@ void TIMER6_IRQHandler(void)//250ms
 	{
 		ucDAMCommandWaitIndex++;
 	}	
+	
+	if (SendSensorDataIndex > (runConfig.DAMQueryDelaySec*4))
+	{	
+		AddDataToQueue(SEND_TOUCHSREEN_DATA, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+		SendSensorDataIndex = 0;
+	}
+	else
+	{
+		SendSensorDataIndex++;
+	}		
 }

@@ -35,17 +35,10 @@ void Master_IO_Init()
 	RELAY_CONTROL_OFF;
 	
 	//Flow_detect	
-	gpio_init(GPIOC, GPIO_MODE_IPD, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
+	gpio_init(GPIOC, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
 	nvic_irq_enable(EXTI3_IRQn, 3, 2);
-	exti_init(EXTI_3, EXTI_INTERRUPT, EXTI_TRIG_RISING);
+	exti_init(EXTI_3, EXTI_INTERRUPT, EXTI_TRIG_FALLING);
 	exti_interrupt_flag_clear(EXTI_3);
-	
-	//parameter
-	gpio_init(GPIOE, GPIO_MODE_IPD, GPIO_OSPEED_50MHZ, GPIO_PIN_11);
-	nvic_irq_enable(EXTI10_15_IRQn, 2, 0);
-	gpio_exti_source_select(GPIO_PORT_SOURCE_GPIOE,GPIO_PIN_SOURCE_11);
-	exti_init(EXTI_11, EXTI_INTERRUPT, EXTI_TRIG_RISING);
-	exti_interrupt_flag_clear(EXTI_11);
 	
 	//Coin Alarm   botton0
 	gpio_init(GPIOE, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_6);
@@ -65,10 +58,10 @@ void Master_IO_Init()
 	gpio_exti_source_select(GPIO_PORT_SOURCE_GPIOE,GPIO_PIN_SOURCE_4);
 	exti_init(EXTI_4, EXTI_INTERRUPT, EXTI_TRIG_FALLING);
 	exti_interrupt_flag_clear(EXTI_4);	
-//	// botton3
-//	gpio_init(GPIOE, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
+	// botton3
+	gpio_init(GPIOE, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_3);
 //	nvic_irq_enable(EXTI3_IRQn,3,3);
-//	gpio_exti_source_select(GPIO_PORT_SOURCE_GPIOE,GPIO_PIN_SOURCE_3);
+	gpio_exti_source_select(GPIO_PORT_SOURCE_GPIOE,GPIO_PIN_SOURCE_3);
 //	exti_init(EXTI_3, EXTI_INTERRUPT, EXTI_TRIG_FALLING);
 //	exti_interrupt_flag_clear(EXTI_3);	
 	// botton4
@@ -104,7 +97,12 @@ void EXTI3_IRQHandler(void)
 	if (RESET != exti_interrupt_flag_get(EXTI_3)) 
 	{
 		exti_interrupt_flag_clear(EXTI_3);
-		
+	}
+	if(gpio_input_bit_get(GPIOC,GPIO_PIN_3) == RESET)
+	{
+#ifdef DEBUG_IOINTERRUPUTER
+		printf("Flow Detect\r\n");
+#endif
 		if(ucBottonPluse > 0)
 		{
 			ucBottonPluse--;
@@ -115,6 +113,28 @@ void EXTI3_IRQHandler(void)
 			}
 		}		
 	}
+	else if(gpio_input_bit_get(GPIOE,GPIO_PIN_3) == RESET)
+	{
+		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+		Alarm[3] |= 1;		
+		if(runConfig.Module4GContinousConnection == FALSE)
+		{
+			if(ucModule4GCommand == IDLE)
+			{
+				ucModule4GCommand = QPOW; 
+			}
+			IsConnectServer = TRUE;
+		}
+#ifdef DEBUG_IOINTERRUPUTER
+		printf("Connecting Server Alarm3\r\n");
+#endif
+	}
+	else
+	{
+#ifdef DEBUG_IOINTERRUPUTER
+		printf("Unknow interuputer\r\n");
+#endif
+	}
 }
 
 void EXTI2_IRQHandler(void)
@@ -123,8 +143,18 @@ void EXTI2_IRQHandler(void)
 	{
 		exti_interrupt_flag_clear(EXTI_2);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
-		MemoryCopy((uint8_t *)ucAlarm,"Alarm4",strlen("Alarm4"));
-		printf("BOTTON 4 interuputer\r\n");
+		Alarm[4] |= 1;		
+		if(runConfig.Module4GContinousConnection == FALSE)
+		{
+			if(ucModule4GCommand == IDLE)
+			{
+				ucModule4GCommand = QPOW; 
+			}
+			IsConnectServer = TRUE;
+		}
+#ifdef DEBUG_IOINTERRUPUTER
+		printf("Connecting Server Alarm4\r\n");
+#endif
 	}
 }
 
@@ -134,8 +164,18 @@ void EXTI4_IRQHandler(void)
 	{
 		exti_interrupt_flag_clear(EXTI_4);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
-		MemoryCopy((uint8_t *)ucAlarm,"Alarm2",strlen("Alarm2"));
-		printf("BOTTON 2 interuputer\r\n");
+		Alarm[2] |= 1;
+		if(runConfig.Module4GContinousConnection == FALSE)
+		{
+			if(ucModule4GCommand == IDLE)
+			{
+				ucModule4GCommand = QPOW; 
+			}
+			IsConnectServer = TRUE;
+		}
+#ifdef DEBUG_IOINTERRUPUTER		
+		printf("Connecting Server Alarm2\r\n");
+#endif
 	}
 }
 
@@ -145,14 +185,16 @@ void EXTI5_9_IRQHandler(void)
 	{
 		exti_interrupt_flag_clear(EXTI_5);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
-		MemoryCopy((uint8_t *)ucAlarm,"Alarm1",strlen("Alarm1"));
-		ucModule4GSubCommand = Sever_Alarm;
+		Alarm[1] |= 1;
 		if(runConfig.Module4GContinousConnection == FALSE)
 		{
-			ucModule4GCommand = QPOW;
+			if(ucModule4GCommand == IDLE)
+			{
+				ucModule4GCommand = QPOW; 
+			}
 			IsConnectServer = TRUE;
 		}
-#ifdef DEBUG_MAIN		
+#ifdef DEBUG_IOINTERRUPUTER		
 		printf("Connecting Server Alarm1\r\n");		
 #endif	
 	}
@@ -160,25 +202,17 @@ void EXTI5_9_IRQHandler(void)
 	{
 		exti_interrupt_flag_clear(EXTI_6);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
-		MemoryCopy((uint8_t *)ucAlarm,"Alarm0",strlen("Alarm0"));
-		ucModule4GSubCommand = Sever_Alarm;
+		Alarm[0] |= 1;
 		if(runConfig.Module4GContinousConnection == FALSE)
 		{
-			ucModule4GCommand = QPOW;
+			if(ucModule4GCommand == IDLE)
+			{
+				ucModule4GCommand = QPOW; 
+			}
 			IsConnectServer = TRUE;
 		}
-#ifdef DEBUG_MAIN		
+#ifdef DEBUG_IOINTERRUPUTER		
 		printf("Connecting Server Alarm0\r\n");		
 #endif
 	}
 }	
-
-void EXTI10_15_IRQHandler(void)
-{
-	if (exti_interrupt_flag_get(EXTI_11) == SET)
-	{
-		exti_interrupt_flag_clear(EXTI_11);
-		ucIsParameterMode = TRUE;
-		AddDataToQueue(CHECK_PARA_SPI_BUFFER, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
-	}
-}

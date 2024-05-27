@@ -275,27 +275,6 @@ void ResetNayaxUnit()
 
 void ResetAdBlueStatus()
 {
-////	//V3.4.5 ResetAdBlueStatus???????????
-////	//20170513: ??ResetAdBlueStatus?,???????,?????
-////	//20180123:???????????????
-////	if (ucCheckMagCardStatus>=WAIT_LOC_CARD_CHECK && ucCheckMagCardStatus<=CHECK_RMT_CARD_PASS)
-////	{
-////		return;
-////	}
-
-////	if (ucCheckMagCardStatus==MAG_CARD_ADBLUE_DELAY && (ucPulseOutType==PULSE_OUT_MAG_CARD || ucPulseOutType==PULSE_OUT_MAG_CARD_ADBLUE) && ui16MagCardAdBlueDelayCount>0)
-////	{
-////		return;
-////	}
-////	//?????
-////	touchlessCardInBufferPoint.Len=TOUCHLESS_CARD_IN_BUFFER_LENGTH;
-
-////	ucCheckMagCardStatus=NOT_PROCESS_MAG_CARD;
-////	ucCheckMagCardError=NO_CARD_FAIL;
-
-////	ui16MagCardAdBlueDelayCount=0;
-////	ucMultiPulseAdBlueLEDDelay=0;
-
 ////	ucPulseOutType=PULSE_OUT_NA;
 ////	COIN_CHANNEL  &=~ucCoinTypePins[0];
 ////	RELAY_CONTROL_OFF;
@@ -319,10 +298,6 @@ void ResetAdBlueStatus()
 ////	ucTouchlessCardLEDToggle=FALSE;
 
 ////	outputPulse=FALSE;
-////	//20190217:????????
-////	//20200102: ?????? 
-////	//????,????????
-////	//20200208: ?????????????,????????
 ////	ui16TouchlessCardValue=runConfig.ui16NormalTouchlessCardValue;
 ////	//ui16TouchlessCardValue=adBlueConfig.ui16AdBlueLtrCoinValue[0];
 

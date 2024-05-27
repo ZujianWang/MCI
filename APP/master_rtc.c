@@ -179,35 +179,46 @@ uint8_t RTC_Set(uint8_t *time)
 	return 0;
 }
 
-void RTC_IRQHandler(void){
+void RTC_IRQHandler(void)
+{
+	uint8_t temp=1;
 	if(rtc_flag_get(RTC_FLAG_SECOND) != RESET)//判断是否为秒中断
 	{ 
 		rtc_flag_clear(RTC_FLAG_SECOND);
 		RTC_Get();
 	}
-//	if(CurrentTime[5] == runConfig.ConnectTime[0] && CurrentTime[6] == runConfig.ConnectTime[1] && CurrentTime[7] == 0)//指定时间签到
+	temp = 24/runConfig.ConnectCount;
+//	if((((CurrentTime[5]+24-runConfig.ConnectTime[0])%temp) == 0 ||
+//	((CurrentTime[5]+24-runConfig.ConnectTime[0])%temp) == 24) && 
+//	CurrentTime[6] == runConfig.ConnectTime[1] && CurrentTime[7] == 0)//指定时间签到
 	if((CurrentTime[6]%7) == 0 && CurrentTime[7] == 0)//指定时间签到
 	{
 		AddDataToQueue(Sever_SignIn,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		if(runConfig.Module4GContinousConnection == FALSE)
 		{
-			ucModule4GCommand = QPOW;
+			if(ucModule4GCommand == IDLE)
+			{
+				ucModule4GCommand = QPOW; 
+			}
 			IsConnectServer = TRUE;
 		}
-#ifdef DEBUG_MAIN		
+#ifdef DEBUG_IOINTERRUPUTER		
 		printf("%02d:%02d:%02d  Connecting Server SignIn\r\n",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 #endif
 	}
-//	else if(CurrentTime[6] == 0 && CurrentTime[7] == 0)//分秒为0，则上传数据
-	else if((CurrentTime[6]%3) == 0 && CurrentTime[7] == 0)//秒为0，则上传数据
+//	if((CurrentTime[6]%30) == 0 && CurrentTime[7] == 0)//每30min则上传数据
+	if((CurrentTime[6]%3) == 0 && CurrentTime[7] == 0)//每3min则上传数据
 	{
 		AddDataToQueue(Sever_UploadSensorData,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		if(runConfig.Module4GContinousConnection == FALSE)
 		{
-			ucModule4GCommand = QPOW;
+			if(ucModule4GCommand == IDLE)
+			{
+				ucModule4GCommand = QPOW; 
+			}
 			IsConnectServer = TRUE;
 		}		
-#ifdef DEBUG_MAIN				
+#ifdef DEBUG_IOINTERRUPUTER				
 		printf("%02d:%02d:%02d  Connecting Server UploadSensorData\r\n",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 #endif
 	}
