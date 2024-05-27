@@ -16,7 +16,7 @@
 #define DEBUG_IOINTERRUPUTER
 #endif
 
-#define MCI2_MasterMCU_Version  "00.00.02"
+#define MCI2_MasterMCU_Version  "00.00.03"
 
 #define FALSE 0
 #define TRUE 1
@@ -174,7 +174,7 @@ extern const uint8_t ucDefaultCommandBytes[14];
 #define MODULE4G_TCP_CONNECT_DELAY 5*10  //*200ms    10s
 #define MODULE4G_TCP_REVEIVE_DELAY 5*6  //*200ms    6s
 
-#define MODULE4G_TCP_KEEPALIVE_DELAY 5*30//*60  //*200ms    30*60s
+#define MODULE4G_TCP_KEEPALIVE_DELAY 5*60*10  //*200ms    60s*10=10min
 
 
 enum Event4GModule
