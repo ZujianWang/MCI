@@ -8,6 +8,7 @@
 #include "touchscreen.h"
 #include "parameter_spi.h"
 #include "temperatureSensor.h"
+#include "Internal_flash.h"
 #include "dam_i2c.h"
 #include "timer.h"
 #include "libarary.h"
@@ -48,9 +49,25 @@ void GetVersionValue()
 	ucVersionValue[2] = atoi(pStart);
 }
 
+void GenerateDefalutRunConfig()
+{
+	runConfig.cardSum = 0;
+	runConfig.CoinSum = 0;
+	runConfig.ucIsDebugMode = TRUE;
+	runConfig.DeviceType = PAYTEF;
+	runConfig.Module4GContinousConnection = FALSE;
+	runConfig.DAMQueryDelaySec = 1;
+	
+	MemoryCopy((uint8_t *)runConfig.SeralNumber,ucDefaultSerialNumber,strlen(ucDefaultSerialNumber));
+	MemoryCopy((uint8_t *)runConfig.DomainAddtion,ucDefaultDomainAddtion,strlen(ucDefaultDomainAddtion));
+	MemoryCopy((uint8_t *)runConfig.SeverIP,ucDefaultServerIP,strlen(ucDefaultServerIP));
+	MemoryCopy((uint8_t *)runConfig.SeverPort,ucDefaultServerPort,strlen(ucDefaultServerPort));
+	SetConnectTime();
+	runConfig.ConnectCount = 1;
+}
 void GenerateDefalutFlashAndRunConfig()
 {
-//	FlashConfig.FlashFrame
+	FlashConfig.FlashFrame = 3;
 	FlashConfig.CoinSum = 0;
 	FlashConfig.CardSum = 1;
 	
@@ -77,8 +94,8 @@ void InitSoftWare()
 	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
 	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
 	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
-	Execute[SEND_DAM_COMMAND-1]=RequestDAMSensorCommand;
-	Execute[CHECK_DAM_BUFFER-1]=ProcessDAMSensorData;
+//	Execute[SEND_DAM_COMMAND-1]=RequestDAMSensorCommand;
+//	Execute[CHECK_DAM_BUFFER-1]=ProcessDAMSensorData;
 	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
 	Execute[GET_TEMPERTURE_DATA-1]=GetTempertureData;
 	Execute[CHECK_PARA_BUFFER-1]=ProcessTouchScreenUARTInBuffer;
@@ -171,20 +188,7 @@ void InitSoftWare()
 	ucTCPReceiveIndex = 0;
 	ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 
-	runConfig.cardSum = 0;
-	runConfig.CoinSum = 0;
-	runConfig.ucIsDebugMode = TRUE;
-	runConfig.DeviceType = PAYTEF;
-	runConfig.Module4GContinousConnection = FALSE;
-	runConfig.DAMQueryDelaySec = 1;
-	
-	runConfig.ConnectCount = 1;
-	SetConnectTime();
-	MemoryCopy((uint8_t *)runConfig.DomainAddtion,ucDefaultDomainAddtion,strlen(ucDefaultDomainAddtion));
-	MemoryCopy((uint8_t *)runConfig.SeralNumber,ucDefaultSerialNumber,strlen(ucDefaultSerialNumber));
-	MemoryCopy((uint8_t *)runConfig.SeverIP,ucDefaultServerIP,strlen(ucDefaultServerIP));
-	MemoryCopy((uint8_t *)runConfig.SeverPort,ucDefaultServerPort,strlen(ucDefaultServerPort));
-
+	GenerateDefalutRunConfig();
 
 	//==========================I2C通讯传感器数据=============================================
 	MemorySet((uint8_t *)&DAMInBuffer,0,sizeof(DAMInBuffer));
@@ -231,6 +235,8 @@ void InitSoftWare()
 
 int main(void)
 {
+			uint32_t temp=0;
+	
 	uint8_t i;
 	uint8_t head,tail;
 	enum EventId eventID;	
@@ -251,12 +257,15 @@ int main(void)
 	TIMx_Init();
 	
 #ifdef DEBUG_MAIN
-	debug_uartx_init();
+//	debug_uartx_init();
 	printf("systemInit\r\n");
 //	printf("ConnectTime:%02d:%02d:00\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1]);
 	printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
 #endif	
 
+	temp = FMC_READ(FLASH_FRAME_ADDR);
+	printf("default:%x\r\n",temp);
+		
 	for(;;)
 	{	
 		head=EventQueuePoint.Head;

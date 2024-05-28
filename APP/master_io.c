@@ -117,7 +117,11 @@ void EXTI3_IRQHandler(void)
 	{
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[3] |= 1;		
-		if(runConfig.Module4GContinousConnection == FALSE)
+		if(runConfig.Module4GContinousConnection)
+		{
+			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+		}
+		else
 		{
 			if(ucModule4GCommand == IDLE)
 			{
@@ -144,7 +148,11 @@ void EXTI2_IRQHandler(void)
 		exti_interrupt_flag_clear(EXTI_2);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[4] |= 1;		
-		if(runConfig.Module4GContinousConnection == FALSE)
+		if(runConfig.Module4GContinousConnection)
+		{
+			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+		}
+		else
 		{
 			if(ucModule4GCommand == IDLE)
 			{
@@ -165,7 +173,11 @@ void EXTI4_IRQHandler(void)
 		exti_interrupt_flag_clear(EXTI_4);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[2] |= 1;
-		if(runConfig.Module4GContinousConnection == FALSE)
+		if(runConfig.Module4GContinousConnection)
+		{
+			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+		}
+		else
 		{
 			if(ucModule4GCommand == IDLE)
 			{
@@ -186,7 +198,11 @@ void EXTI5_9_IRQHandler(void)
 		exti_interrupt_flag_clear(EXTI_5);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[1] |= 1;
-		if(runConfig.Module4GContinousConnection == FALSE)
+		if(runConfig.Module4GContinousConnection)
+		{
+			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+		}
+		else
 		{
 			if(ucModule4GCommand == IDLE)
 			{
@@ -203,7 +219,11 @@ void EXTI5_9_IRQHandler(void)
 		exti_interrupt_flag_clear(EXTI_6);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[0] |= 1;
-		if(runConfig.Module4GContinousConnection == FALSE)
+		if(runConfig.Module4GContinousConnection)
+		{
+			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+		}
+		else
 		{
 			if(ucModule4GCommand == IDLE)
 			{

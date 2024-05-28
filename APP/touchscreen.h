@@ -35,13 +35,12 @@
 #define TOUCHSCREEN_RUNCFG_ADDR		0xF0
 #define TOUCHSCREEN_4GCFG_ADDR		0xF1
 
-
 #define TOUCHSCREEN_RUNCFG1				0x01
 #define TOUCHSCREEN_RUNCFG2				0x00
-
 #define TOUCHSCREEN_4GCFG1				0x02
 #define TOUCHSCREEN_4GCFG2				0x00
-
+#define TOUCHSCREEN_PASSWORD1			0x03
+#define TOUCHSCREEN_PASSWORD2			0x00
 
 void touchscreen_uartx_init(void);
 void touchscreen_uart_send_data(const uint8_t *data,uint16_t datalen);

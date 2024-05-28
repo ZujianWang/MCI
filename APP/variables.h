@@ -9,8 +9,8 @@
 //#define DEBUG_COIN		
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
-#define DEBUG_MODULE4G
-#define DEBUG_SCREEN
+//#define DEBUG_MODULE4G
+//#define DEBUG_SCREEN
 //#define DEBUG_TEMPERTURE
 //#define DEBUG_DAM
 #define DEBUG_IOINTERRUPUTER
@@ -102,10 +102,11 @@ extern uint16_t ui16PulseOutTimerIndex;
 
 typedef struct 
 {	
-	uint16_t ucIsDebugMode;
-	uint16_t DAMQueryDelaySec;
 	uint16_t CoinSum;
 	uint16_t cardSum;
+	
+	uint16_t ucIsDebugMode;
+	uint16_t DAMQueryDelaySec;
 	uint16_t DeviceType;
 	uint16_t Module4GContinousConnection;
 	
@@ -174,7 +175,7 @@ extern const uint8_t ucDefaultCommandBytes[14];
 #define MODULE4G_TCP_CONNECT_DELAY 5*10  //*200ms    10s
 #define MODULE4G_TCP_REVEIVE_DELAY 5*6  //*200ms    6s
 
-#define MODULE4G_TCP_KEEPALIVE_DELAY 5*60*10  //*200ms    60s*10=10min
+#define MODULE4G_TCP_KEEPALIVE_DELAY 5*60*5  //*200ms    60s*5=5min
 
 
 enum Event4GModule
@@ -270,6 +271,8 @@ typedef struct
 	uint8_t SeralNumber[20];
 	uint8_t Domainaddtion[32];
 	uint8_t SeverIp[16];
+	
+	uint8_t PassWord[8];
 }TouchScreenTyp;
 
 enum DeviceTyp
@@ -280,11 +283,15 @@ enum DeviceTyp
 
 typedef struct
 {
-	uint8_t	FlashFrame;
-	uint16_t ucIsDebugMode;
-	uint16_t DAMQueryDelaySec;
+	uint16_t	FlashFrame;
+	
+	uint8_t PassWord[8];
+	
 	uint16_t CoinSum;
 	uint16_t CardSum;
+	
+	uint16_t ucIsDebugMode;
+	uint16_t DAMQueryDelaySec;
 	uint16_t DeviceType;
 	uint16_t Module4GContinousConnection;
 	

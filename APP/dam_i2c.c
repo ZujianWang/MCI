@@ -71,7 +71,9 @@ void RequestDAMSensorCommand()
 //	crcData = GenerateCRC16Value((uint8_t*)&DAMOutBuffer[0], bufferLength - 2);
 //	DAMOutBuffer[bufferLength - 1] = (uint8_t)(crcData >> 8);
 //	DAMOutBuffer[bufferLength - 2] = crcData;
-
+#ifdef DEBUG_DAM
+	printf("Request DAM Data1\r\n");	
+#endif	
 	Master_I2C_ReceiveData(DAMInBuffer,DAM_MIN_FRAME_LEN,I2C0_OWN_ADDR);
 #ifdef DEBUG_DAM
 	printf("Request DAM Data\r\n");	

@@ -95,7 +95,7 @@ uint8_t ucDefaultConnectTime[8] = "20:00:00";
 uint8_t ucDefaultSerialNumber[20] = "123456789abcdef";
 uint8_t ucDefaultDomainAddtion[32] = "www.airservservertest.cn";
 uint8_t ucDefaultServerIP[16] = "47.116.190.252";
-uint8_t ucDefaultServerPort[6] = "8000";
+uint8_t ucDefaultServerPort[6] = "7000";
 uint8_t ucDefaultKeepAlive[16] = "@@WaitData##\r\n";
 
 //=========================================传感器数据==================================================
@@ -122,7 +122,7 @@ FlashConfigTyp FlashConfig;
 
 uint16_t SendSensorDataIndex;
 
-
+//============================================FLASH=================================================
 
 
 

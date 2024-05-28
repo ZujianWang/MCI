@@ -412,11 +412,6 @@
               <FilePath>.\APP\touchscreen.c</FilePath>
             </File>
             <File>
-              <FileName>parameter_spi.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\parameter_spi.c</FilePath>
-            </File>
-            <File>
               <FileName>dam_i2c.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\dam_i2c.c</FilePath>
@@ -425,6 +420,16 @@
               <FileName>master_rtc.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\master_rtc.c</FilePath>
+            </File>
+            <File>
+              <FileName>Internal_flash.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\Internal_flash.c</FilePath>
+            </File>
+            <File>
+              <FileName>parameter_spi.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\parameter_spi.c</FilePath>
             </File>
             <File>
               <FileName>timer.c</FileName>
