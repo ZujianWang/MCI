@@ -125,16 +125,6 @@ uint8_t Generate4GModuleSignInCommand()
 	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[2]);
 	dataIndex += 2;
 	Module4GOutBuffer[dataIndex++] = ';';
-	//slave Version
-	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[0]);
-	dataIndex += 2;
-	Module4GOutBuffer[dataIndex++] = '.';
-	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[1]);
-	dataIndex += 2;
-	Module4GOutBuffer[dataIndex++] = '.';
-	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[2]);
-	dataIndex += 2;
-	Module4GOutBuffer[dataIndex++] = ';';
 	//connect time
 	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[0]);
 	dataIndex += 2;
@@ -171,6 +161,7 @@ uint8_t Generate4GModuleSignInCommand()
 	Module4GOutBuffer[dataIndex++] = '#';
 	runConfig.CoinSum = 0;
 	runConfig.CardSum = 0;
+	flash_updata_write_frame();
 	return dataIndex;
 }
 uint8_t Generate4GModuleUploadDataCommand()

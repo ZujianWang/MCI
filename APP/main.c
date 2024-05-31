@@ -134,8 +134,8 @@ void InitSoftWare()
 	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
 	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
 	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
-//	Execute[SEND_DAM_COMMAND-1]=RequestDAMSensorCommand;
-//	Execute[CHECK_DAM_BUFFER-1]=ProcessDAMSensorData;
+	Execute[SEND_DAM_COMMAND-1]=RequestDAMSensorCommand;
+	Execute[CHECK_DAM_BUFFER-1]=ProcessDAMSensorData;
 	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
 	Execute[GET_TEMPERTURE_DATA-1]=GetTempertureData;
 	Execute[CHECK_PARA_BUFFER-1]=ProcessTouchScreenUARTInBuffer;

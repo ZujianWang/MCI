@@ -10,7 +10,7 @@
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
 //#define DEBUG_MODULE4G
-#define DEBUG_SCREEN
+//#define DEBUG_SCREEN
 //#define DEBUG_TEMPERTURE
 //#define DEBUG_DAM
 #define DEBUG_IOINTERRUPUTER
@@ -258,7 +258,7 @@ extern float SSensorData[6];
 extern uint8_t CurrentTime[8];
 
 //============================================ดฅรþฦมสýพÝ=================================================
-#define FLASH_FRAME_VALUE 0xABAB
+#define FLASH_FRAME_VALUE 0xABAC
 
 typedef struct
 {

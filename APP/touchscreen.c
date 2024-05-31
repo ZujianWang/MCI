@@ -443,9 +443,6 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				MemorySet((uint8_t *)&TouchScreenRunConfig.PassWord[0],0,sizeof(TouchScreenRunConfig.PassWord));
 				MemoryCopy((uint8_t *)&TouchScreenRunConfig.PassWord[0],(uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex+4],length);
 				temp = strncmp(TouchScreenRunConfig.PassWord,runConfig.PassWord,sizeof(runConfig.PassWord));
-				printf("runConfig.PassWord:%s\r\n",runConfig.PassWord);
-				printf("TouchScreenRunConfig.PassWord:%s\r\n",TouchScreenRunConfig.PassWord);
-				printf("isPassWordCorrect:%d\r\n",temp);
 				if(temp == 0)
 				{
 					length = GeneratePassWordPackage(TRUE);
