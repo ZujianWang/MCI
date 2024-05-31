@@ -51,10 +51,10 @@ int fputc(int ch, FILE *f)
 {
 	if(runConfig.ucIsDebugMode)
 	{
-		spi_i2s_data_transmit(SPI1, (uint8_t)ch);
-		while(spi_i2s_flag_get(SPI1, SPI_FLAG_TBE) == RESET);
-//		usart_data_transmit(DEBUG_USART, (uint8_t)ch);
-//		while(RESET == usart_flag_get(DEBUG_USART, USART_FLAG_TBE));
+//		spi_i2s_data_transmit(SPI1, (uint8_t)ch);
+//		while(spi_i2s_flag_get(SPI1, SPI_FLAG_TBE) == RESET);
+		usart_data_transmit(DEBUG_USART, (uint8_t)ch);
+		while(RESET == usart_flag_get(DEBUG_USART, USART_FLAG_TBE));
 		return ch;
 	}
 }

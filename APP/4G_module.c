@@ -159,7 +159,7 @@ uint8_t Generate4GModuleSignInCommand()
 	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%05d",runConfig.CoinSum);
 	dataIndex += 5;
 	Module4GOutBuffer[dataIndex++] = ';';
-	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%05d",runConfig.cardSum);
+	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%05d",runConfig.CardSum);
 	dataIndex += 5;
 	Module4GOutBuffer[dataIndex++] = ';';		
 	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeverIP,strlen(runConfig.SeverIP));//Server IP
@@ -170,7 +170,7 @@ uint8_t Generate4GModuleSignInCommand()
 	Module4GOutBuffer[dataIndex++] = '#';
 	Module4GOutBuffer[dataIndex++] = '#';
 	runConfig.CoinSum = 0;
-	runConfig.cardSum = 0;
+	runConfig.CardSum = 0;
 	return dataIndex;
 }
 uint8_t Generate4GModuleUploadDataCommand()
@@ -236,31 +236,6 @@ uint8_t Generate4GModuleKeepAliveCommand()
 uint8_t Generate4GModuleSendData()
 {
 	uint8_t i,dataIndex=0;
-//	MemorySet((uint8_t*)&Module4GOutBuffer,0,sizeof(Module4GOutBuffer));
-//	
-//	if(Module4GCommandBufferPoint.QueueLen > 0)
-//	{
-//		i = Module4GCommandBufferPoint.Head++;
-//		Module4GCommandBufferPoint.QueueLen--;
-//		ucModule4GSubCommand = Module4GCommandBuffer[i];
-//		if(Module4GCommandBufferPoint.QueueLen == 0)
-//		{
-//			ClearQueue((typQueuePoint *)&Module4GCommandBufferPoint);
-//		}
-//	}
-//	else
-//	{
-//		if(runConfig.Module4GContinousConnection == FALSE)
-//		{
-//			ucModule4GCommand = IDLE;
-//			ucModule4GSubCommand = Sever_KeepAlive;
-//			return 0;
-//		}
-//		else
-//		{
-//			ucModule4GSubCommand = Sever_KeepAlive;
-//		}
-//	}
 	if(ucModule4GSubCommand == Sever_SignIn)
 	{
 		dataIndex = Generate4GModuleSignInCommand();
@@ -644,9 +619,7 @@ uint8_t Proccess4GModuleData()
 		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ":");
 		pStart = pEnd+2;
 		MemoryCopy(runConfig.SeralNumber,pStart,20);
-		
 		printf("SeralNumber:%s\r\n",runConfig.SeralNumber);
-		
 		return TRUE;			
 	}	
 	else if(ucModule4GCommand == CGDCONT)//≤È—ØAPN≤¢±£¥Ê

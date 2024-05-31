@@ -49,14 +49,16 @@
 #define FLASH_DOMAINADDTION_ADDR4 		((uint32_t)(FMC_WRITE_START_ADDR + 0x05CU))
 #define FLASH_DOMAINADDTION_ADDR5 		((uint32_t)(FMC_WRITE_START_ADDR + 0x060U))
 #define FLASH_DOMAINADDTION_ADDR6 		((uint32_t)(FMC_WRITE_START_ADDR + 0x064U))
-#define FLASH_DOMAINADDTION_ADDR7 		((uint32_t)(FMC_WRITE_START_ADDR + 0x058U))
-#define FLASH_DOMAINADDTION_ADDR8 		((uint32_t)(FMC_WRITE_START_ADDR + 0x05CU))
+#define FLASH_DOMAINADDTION_ADDR7 		((uint32_t)(FMC_WRITE_START_ADDR + 0x068U))
+#define FLASH_DOMAINADDTION_ADDR8 		((uint32_t)(FMC_WRITE_START_ADDR + 0x06CU))
 
-#define FLASH_CONNECTTIME_ADDR 		((uint32_t)(FMC_WRITE_START_ADDR + 0x060U))
-#define FLASH_CONNECTCOUNT_ADDR 		((uint32_t)(FMC_WRITE_START_ADDR + 0x064U))
+#define FLASH_CONNECTTIME_ADDR 		((uint32_t)(FMC_WRITE_START_ADDR + 0x070U))
+#define FLASH_CONNECTCOUNT_ADDR 		((uint32_t)(FMC_WRITE_START_ADDR + 0x074U))
 
 
 void fmc_erase_pages(void);
 void flash_updata_frame();
+void flash_updata_write_frame();
+void flash_updata_read_frame();
 #endif /*__INTERNAL_FLASH_H__ */
 

@@ -10,6 +10,7 @@
 #include "variables.h"
 #include "libarary.h"
 #include "parameter_spi.h"
+#include "Internal_flash.h"
 
 #define TOUCHSCREEN_USART 					USART2
 #define TOUCHSCREEN_USART_RCC 			RCU_USART2

@@ -10,7 +10,7 @@
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
 //#define DEBUG_MODULE4G
-//#define DEBUG_SCREEN
+#define DEBUG_SCREEN
 //#define DEBUG_TEMPERTURE
 //#define DEBUG_DAM
 #define DEBUG_IOINTERRUPUTER
@@ -102,8 +102,10 @@ extern uint16_t ui16PulseOutTimerIndex;
 
 typedef struct 
 {	
+	uint8_t PassWord[8];
+
 	uint16_t CoinSum;
-	uint16_t cardSum;
+	uint16_t CardSum;
 	
 	uint16_t ucIsDebugMode;
 	uint16_t DAMQueryDelaySec;
@@ -256,6 +258,8 @@ extern float SSensorData[6];
 extern uint8_t CurrentTime[8];
 
 //============================================´¥ÃþÆÁÊý¾Ý=================================================
+#define FLASH_FRAME_VALUE 0xABAB
+
 typedef struct
 {
 	uint8_t IsDebugMod[4];
@@ -273,6 +277,7 @@ typedef struct
 	uint8_t SeverIp[16];
 	
 	uint8_t PassWord[8];
+	uint8_t Reserv;
 }TouchScreenTyp;
 
 enum DeviceTyp
@@ -313,6 +318,6 @@ extern FlashConfigTyp FlashConfig;
 
 extern uint16_t SendSensorDataIndex;
 
-
+extern uint8_t ucDefaultPassWord[8];
 
 #endif /*__MASTER_VARIABIES_H__ */

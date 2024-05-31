@@ -1,6 +1,6 @@
 #include "variables.h"
 
-uint8_t EventQueue[EVENT_QUEUE_LENGTH];				//事件队列
+uint8_t EventQueue[EVENT_QUEUE_LENGTH];			//事件队列
 typQueuePoint EventQueuePoint;//事件队列
 
 
@@ -121,6 +121,9 @@ TouchScreenTyp TouchScreenRunConfig;
 FlashConfigTyp FlashConfig;
 
 uint16_t SendSensorDataIndex;
+
+uint8_t ucDefaultPassWord[8] = "airserv1";
+
 
 //============================================FLASH=================================================
 

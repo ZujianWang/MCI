@@ -9,6 +9,7 @@
 #include "variables.h"
 #include "libarary.h"
 #include "parameter_spi.h"
+#include "Internal_flash.h"
 
 #define UNKNOW_COIN_RETURN			0
 #define COMMAND_COIN_RETURN			1

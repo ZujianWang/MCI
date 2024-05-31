@@ -1,15 +1,9 @@
 #include "touchscreen.h"
 
-/**
-*@brief: 投币机串口初始化
-*@param  波特率：9600
-*@retval NONE
-*/
 void touchscreen_uartx_init(void)
 {
-	/* 初始化时钟和对应的io口 */	//给投币机供电需要打开PD3,并设置为高电平
 	rcu_periph_clock_enable(TOUCHSCREEN_USART_RCC);
-	//PC12:TX  PD2:RX
+
 	gpio_init(TOUCHSCREEN_USART_TX_GPIO, GPIO_MODE_AF_PP, GPIO_OSPEED_50MHZ, TOUCHSCREEN_USART_TX_PIN);
 	gpio_init(TOUCHSCREEN_USART_RX_GPIO, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, TOUCHSCREEN_USART_RX_PIN);
 	//供电管脚初始化并拉高
@@ -221,52 +215,49 @@ uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	
 	if(TouchScreenRunConfig.IsDebugMod[0] == 'Y')
 	{
-		FlashConfig.ucIsDebugMode = TRUE;
+		runConfig.ucIsDebugMode = TRUE;
 	}
 	else
 	{
-		FlashConfig.ucIsDebugMode = FALSE;
+		runConfig.ucIsDebugMode = FALSE;
 	}
 	
 	if(TouchScreenRunConfig.Module4GContinnousConnect[0] == 'Y')
 	{
-		FlashConfig.Module4GContinousConnection = TRUE;
+		runConfig.Module4GContinousConnection = TRUE;
 	}
 	else
 	{
-		FlashConfig.Module4GContinousConnection = FALSE;
+		runConfig.Module4GContinousConnection = FALSE;
 	}
 	
 	if(TouchScreenRunConfig.DeviceType[0] == 'P')
 	{
-		FlashConfig.DeviceType = PAYTEF;
+		runConfig.DeviceType = PAYTEF;
 	}
 	else
 	{
-		FlashConfig.DeviceType = NAYAX;
+		runConfig.DeviceType = NAYAX;
 	}
 		
 	if(temp == 0)
 	{
-		FlashConfig.DAMQueryDelaySec = 1;
+		runConfig.DAMQueryDelaySec = 1;
 	}
 	else
 	{
-		FlashConfig.DAMQueryDelaySec = temp;
+		runConfig.DAMQueryDelaySec = temp;
 	}
 	
 #ifdef DEBUG_MAIN
 	printf("Updata Parameter\r\n");
-	printf("ucIsDebugMode:%d\r\n",FlashConfig.ucIsDebugMode);
-	printf("DeviceType:%d\r\n",FlashConfig.DeviceType);
-	printf("Module4GContinousConnection:%d\r\n",FlashConfig.Module4GContinousConnection);
-	printf("DAMQueryDelayMinute:%d\r\n",FlashConfig.DAMQueryDelaySec);
+	printf("ucIsDebugMode:%d\r\n",runConfig.ucIsDebugMode);
+	printf("DeviceType:%d\r\n",runConfig.DeviceType);
+	printf("Module4GContinousConnection:%d\r\n",runConfig.Module4GContinousConnection);
+	printf("DAMQueryDelayMinute:%d\r\n",runConfig.DAMQueryDelaySec);
 #endif
 	
-	runConfig.ucIsDebugMode = FlashConfig.ucIsDebugMode;
-	runConfig.DeviceType = FlashConfig.DeviceType;
-	runConfig.Module4GContinousConnection = FlashConfig.Module4GContinousConnection;
-	runConfig.DAMQueryDelaySec = FlashConfig.DAMQueryDelaySec;
+	flash_updata_write_frame();
 	return 1;
 }
 
@@ -277,43 +268,63 @@ uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	
 	MemoryCopy((uint8_t *)&TouchScreenRunConfig.SeralNumber[0],(uint8_t *)&inBuffer[i],sizeof(TouchScreenRunConfig.SeralNumber));//16
 	i += sizeof(TouchScreenRunConfig.SeralNumber);
-	MemoryCopy((uint8_t *)&FlashConfig.DomainAddtion,(uint8_t *)&inBuffer[i],sizeof(FlashConfig.DomainAddtion));
-	i += sizeof(FlashConfig.DomainAddtion);
-	MemoryCopy((uint8_t *)&FlashConfig.SeverIP[0],(uint8_t *)&inBuffer[i],sizeof(FlashConfig.SeverIP));
-	i += sizeof(FlashConfig.SeverIP);
+	MemoryCopy((uint8_t *)&runConfig.DomainAddtion,(uint8_t *)&inBuffer[i],sizeof(runConfig.DomainAddtion));
+	i += sizeof(runConfig.DomainAddtion);
+	MemoryCopy((uint8_t *)&runConfig.SeverIP[0],(uint8_t *)&inBuffer[i],sizeof(runConfig.SeverIP));
+	i += sizeof(runConfig.SeverIP);
 	
 	temp=(uint16_t)((inBuffer[i++])<<8);
 	temp+=inBuffer[i++];
-	sprintf(FlashConfig.SeverPort,"%d",temp);
+	sprintf((uint8_t *)runConfig.SeverPort,"%d",temp);
 	
 	temp = (uint16_t)(inBuffer[i++]<<8);
 	temp += (uint16_t)inBuffer[i++];
-	FlashConfig.ConnectTime[0] = temp;
+	runConfig.ConnectTime[0] = temp;
 	temp = (uint16_t)(inBuffer[i++]<<8);
 	temp += (uint16_t)inBuffer[i++];
-	FlashConfig.ConnectTime[1] = temp;
+	runConfig.ConnectTime[1] = temp;
 	temp = (uint16_t)(inBuffer[i++]<<8);
 	temp += (uint16_t)inBuffer[i++];
-	FlashConfig.ConnectTime[2] = temp;
+	runConfig.ConnectTime[2] = temp;
 
 	temp = (uint16_t)(inBuffer[i++]<<8);
 	temp += (uint16_t)inBuffer[i++];
-	FlashConfig.ConnectCount = temp;
+	runConfig.ConnectCount = temp;
 		
 #ifdef DEBUG_MAIN
-	printf("DomainAddtion:%s\r\n",FlashConfig.DomainAddtion);
-	printf("SeverIP:%s\r\n",FlashConfig.SeverIP);
-	printf("SeverPort:%s\r\n",FlashConfig.SeverPort);
-	printf("ConnectTime:%d:%d:%d\r\n",FlashConfig.ConnectTime[0],FlashConfig.ConnectTime[1],FlashConfig.ConnectTime[2]);
-	printf("ConnectCount:%d\r\n",FlashConfig.ConnectCount);
+	printf("DomainAddtion:%s\r\n",runConfig.DomainAddtion);
+	printf("SeverIP:%s\r\n",runConfig.SeverIP);
+	printf("SeverPort:%s\r\n",runConfig.SeverPort);
+	printf("ConnectTime:%d:%d:%d\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1],runConfig.ConnectTime[2]);
+	printf("ConnectCount:%d\r\n",runConfig.ConnectCount);
 #endif
-
-	MemoryCopy((uint8_t *)&runConfig.SeverIP[0],(uint8_t *)&FlashConfig.SeverIP[0],sizeof(FlashConfig.SeverIP));
-	MemoryCopy((uint8_t *)&runConfig.DomainAddtion[0],(uint8_t *)&FlashConfig.DomainAddtion[0],sizeof(FlashConfig.DomainAddtion));
-	MemoryCopy((uint8_t *)&runConfig.SeverPort[0],(uint8_t *)&FlashConfig.SeverPort[0],sizeof(FlashConfig.SeverPort));
-	MemoryCopy((uint8_t *)&runConfig.ConnectTime[0],(uint8_t *)&FlashConfig.ConnectTime[0],sizeof(FlashConfig.ConnectTime));
-	runConfig.ConnectCount = FlashConfig.ConnectCount;
+	
+	flash_updata_write_frame();
 	return 1;
+}
+
+uint8_t GeneratePassWordPackage(_Bool isPassWordCorrect)
+{
+	uint16_t temp=0,i=0;	
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
+	
+	TouchScreenOutBuffer[i++] = TOUCHSCREEN_HEADER1;
+	TouchScreenOutBuffer[i++] = TOUCHSCREEN_HEADER2;
+	i++;//长度先空着
+	TouchScreenOutBuffer[i++] = 0x80;
+	
+	TouchScreenOutBuffer[i++] = 0x03;
+	TouchScreenOutBuffer[i++] = 0x00;
+	if(isPassWordCorrect)
+	{
+		TouchScreenOutBuffer[i++] = 0x05;
+	}
+	else
+	{
+		TouchScreenOutBuffer[i++] = 0x03;
+	}
+	TouchScreenOutBuffer[2] = i-3;
+	return i;
 }
 
 uint16_t FindScreenInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t bufferLength, uint16_t *ui16CurrentBufferHeadIndex)
@@ -424,11 +435,31 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 #endif				
 				}				
 			}
-			else
+			else if((dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_PASSWORD1)&&
+				(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_PASSWORD2))
 			{
+				int8_t temp;
+				length = TouchScreenInBuffer[ui16CurrentBufferHeadIndex+3]*2;
+				MemorySet((uint8_t *)&TouchScreenRunConfig.PassWord[0],0,sizeof(TouchScreenRunConfig.PassWord));
+				MemoryCopy((uint8_t *)&TouchScreenRunConfig.PassWord[0],(uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex+4],length);
+				temp = strncmp(TouchScreenRunConfig.PassWord,runConfig.PassWord,sizeof(runConfig.PassWord));
+				printf("runConfig.PassWord:%s\r\n",runConfig.PassWord);
+				printf("TouchScreenRunConfig.PassWord:%s\r\n",TouchScreenRunConfig.PassWord);
+				printf("isPassWordCorrect:%d\r\n",temp);
+				if(temp == 0)
+				{
+					length = GeneratePassWordPackage(TRUE);
 #ifdef DEBUG_SCREEN
-				printf("Undefined Command1\r\n");
+					printf("Password Correct\r\n");
 #endif				
+				}
+				else
+				{
+					length = GeneratePassWordPackage(FALSE);
+#ifdef DEBUG_SCREEN
+					printf("Password ERR\r\n");
+#endif			
+				}
 			}
 		}
 		else

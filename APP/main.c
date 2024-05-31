@@ -49,40 +49,80 @@ void GetVersionValue()
 	ucVersionValue[2] = atoi(pStart);
 }
 
-void GenerateDefalutRunConfig()
+void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 {
-	runConfig.cardSum = 0;
-	runConfig.CoinSum = 0;
-	runConfig.ucIsDebugMode = TRUE;
-	runConfig.DeviceType = PAYTEF;
-	runConfig.Module4GContinousConnection = FALSE;
-	runConfig.DAMQueryDelaySec = 1;
-	
-	MemoryCopy((uint8_t *)runConfig.SeralNumber,ucDefaultSerialNumber,strlen(ucDefaultSerialNumber));
-	MemoryCopy((uint8_t *)runConfig.DomainAddtion,ucDefaultDomainAddtion,strlen(ucDefaultDomainAddtion));
-	MemoryCopy((uint8_t *)runConfig.SeverIP,ucDefaultServerIP,strlen(ucDefaultServerIP));
-	MemoryCopy((uint8_t *)runConfig.SeverPort,ucDefaultServerPort,strlen(ucDefaultServerPort));
-	SetConnectTime();
-	runConfig.ConnectCount = 1;
+	if(isReadFromFlash)
+	{
+		runConfig.CardSum = FlashConfig.CardSum;
+		runConfig.CoinSum = FlashConfig.CoinSum;
+		runConfig.ucIsDebugMode = FlashConfig.ucIsDebugMode;
+		runConfig.DeviceType = FlashConfig.DeviceType;
+		runConfig.Module4GContinousConnection = FlashConfig.Module4GContinousConnection;
+		runConfig.DAMQueryDelaySec = FlashConfig.DAMQueryDelaySec;
+		
+		MemoryCopy((uint8_t *)runConfig.SeralNumber,FlashConfig.SeralNumber,sizeof(FlashConfig.SeralNumber));
+		MemoryCopy((uint8_t *)runConfig.DomainAddtion,FlashConfig.DomainAddtion,sizeof(FlashConfig.DomainAddtion));
+		MemoryCopy((uint8_t *)runConfig.SeverIP,FlashConfig.SeverIP,sizeof(FlashConfig.SeverIP));
+		MemoryCopy((uint8_t *)runConfig.SeverPort,FlashConfig.SeverPort,sizeof(FlashConfig.SeverPort));
+		runConfig.ConnectTime[0] = FlashConfig.ConnectTime[0];
+		runConfig.ConnectTime[1] = FlashConfig.ConnectTime[1];
+		runConfig.ConnectTime[2] = FlashConfig.ConnectTime[2];
+		runConfig.ConnectCount = FlashConfig.ConnectCount;
+		
+		MemoryCopy((uint8_t *)runConfig.PassWord,FlashConfig.PassWord,sizeof(FlashConfig.PassWord));
+	}
+	else
+	{
+		runConfig.CardSum = 0;
+		runConfig.CoinSum = 0;
+		runConfig.ucIsDebugMode = TRUE;
+		runConfig.DeviceType = PAYTEF;
+		runConfig.Module4GContinousConnection = FALSE;
+		runConfig.DAMQueryDelaySec = 1;
+		
+		MemoryCopy((uint8_t *)runConfig.SeralNumber,ucDefaultSerialNumber,strlen(ucDefaultSerialNumber));
+		MemoryCopy((uint8_t *)runConfig.DomainAddtion,ucDefaultDomainAddtion,strlen(ucDefaultDomainAddtion));
+		MemoryCopy((uint8_t *)runConfig.SeverIP,ucDefaultServerIP,strlen(ucDefaultServerIP));
+		MemoryCopy((uint8_t *)runConfig.SeverPort,ucDefaultServerPort,strlen(ucDefaultServerPort));
+		MemoryCopy((uint8_t *)runConfig.PassWord,ucDefaultPassWord,strlen(ucDefaultPassWord));
+		SetConnectTime();
+		runConfig.ConnectCount = 1;
+	}
 }
 void GenerateDefalutFlashAndRunConfig()
 {
-	FlashConfig.FlashFrame = 3;
-	FlashConfig.CoinSum = 0;
-	FlashConfig.CardSum = 1;
-	
-	FlashConfig.ucIsDebugMode = TRUE;
-	FlashConfig.DAMQueryDelaySec = 1;
-	FlashConfig.DeviceType = PAYTEF;
-	FlashConfig.Module4GContinousConnection = FALSE;
-	
-
-	MemorySet((uint8_t *)FlashConfig.SeralNumber,0,sizeof(FlashConfig.SeralNumber));
-	MemorySet((uint8_t *)FlashConfig.SeverIP,0,sizeof(FlashConfig.SeverIP));
-	MemorySet((uint8_t *)FlashConfig.SeverPort,0,sizeof(FlashConfig.SeverPort));
-	MemorySet((uint8_t *)FlashConfig.ConnectTime,0,sizeof(FlashConfig.ConnectTime));
-	MemorySet((uint8_t *)FlashConfig.DomainAddtion,0,sizeof(FlashConfig.DomainAddtion));
-	FlashConfig.ConnectCount = 1;
+	uint32_t temp=0;
+	temp = FMC_READ(FLASH_FRAME_ADDR);
+	if(temp == FLASH_FRAME_VALUE)
+	{
+		flash_updata_read_frame();
+		GenerateDefalutRunConfig(TRUE);
+		printf("load from flash\r\n");
+	}
+	else
+	{
+		GenerateDefalutRunConfig(FALSE);
+		
+		FlashConfig.FlashFrame = FLASH_FRAME_VALUE;
+		MemoryCopy((uint8_t *)FlashConfig.PassWord,runConfig.PassWord,sizeof(FlashConfig.PassWord));
+		FlashConfig.CardSum = runConfig.CardSum;
+		FlashConfig.CoinSum = runConfig.CoinSum;
+		FlashConfig.ucIsDebugMode = runConfig.ucIsDebugMode;
+		FlashConfig.DeviceType = runConfig.DeviceType;
+		FlashConfig.Module4GContinousConnection = runConfig.Module4GContinousConnection;
+		FlashConfig.DAMQueryDelaySec = runConfig.DAMQueryDelaySec;
+		
+		MemoryCopy((uint8_t *)FlashConfig.SeralNumber,runConfig.SeralNumber,sizeof(FlashConfig.SeralNumber));
+		MemoryCopy((uint8_t *)FlashConfig.DomainAddtion,runConfig.DomainAddtion,sizeof(FlashConfig.DomainAddtion));
+		MemoryCopy((uint8_t *)FlashConfig.SeverIP,runConfig.SeverIP,sizeof(FlashConfig.SeverIP));
+		MemoryCopy((uint8_t *)FlashConfig.SeverPort,runConfig.SeverPort,sizeof(FlashConfig.SeverPort));
+		FlashConfig.ConnectTime[0] = runConfig.ConnectTime[0];
+		FlashConfig.ConnectTime[1] = runConfig.ConnectTime[1];
+		FlashConfig.ConnectTime[2] = runConfig.ConnectTime[2];
+		FlashConfig.ConnectCount = runConfig.ConnectCount;
+		flash_updata_write_frame();
+		printf("first load\r\n");
+	}
 }
 
 void InitSoftWare()
@@ -188,8 +228,6 @@ void InitSoftWare()
 	ucTCPReceiveIndex = 0;
 	ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 
-	GenerateDefalutRunConfig();
-
 	//==========================I2C通讯传感器数据=============================================
 	MemorySet((uint8_t *)&DAMInBuffer,0,sizeof(DAMInBuffer));
 	
@@ -243,7 +281,7 @@ int main(void)
 	
 	SystemInit();
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
-//	Init_Fwdgt();
+	Init_Fwdgt();
 	SPICommunicationInit();
 	Master_IO_Init();
 	coin_uartx_init();
@@ -253,19 +291,27 @@ int main(void)
 	Master_DAM_I2C_Init();
 	Temperture_IO_Init();
 	touchscreen_uartx_init();
-	InitSoftWare();
 	TIMx_Init();
+	RequestData(5000);
+	debug_uartx_init();
+	InitSoftWare();
+	fwdgt_counter_reload();
 	
 #ifdef DEBUG_MAIN
-//	debug_uartx_init();
 	printf("systemInit\r\n");
-//	printf("ConnectTime:%02d:%02d:00\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1]);
+	printf("CoinSum:%d\tCardSum:%d\r\n",runConfig.CoinSum,runConfig.CardSum);
+	printf("ucIsDebugMode:%d\r\nDeviceType:%d\r\n",runConfig.ucIsDebugMode,runConfig.DeviceType);
+	printf("Module4GContinousConnection:%d\r\nDAMQueryDelaySec:%d\r\n",runConfig.Module4GContinousConnection,runConfig.DAMQueryDelaySec);
+
+	printf("SeralNumber:%s\r\n",runConfig.SeralNumber);
+	printf("SeverIP:%s\r\n",runConfig.SeverIP);
+	printf("SeverPort:%s\r\n",runConfig.SeverPort);
+	printf("DomainAddtion:%s\r\n",runConfig.DomainAddtion);
+	printf("ConnectTime:%02d:%02d:00\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1]);
+	printf("ConnectCount:%d\r\n",runConfig.ConnectCount);
 	printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
 #endif	
-
-	temp = FMC_READ(FLASH_FRAME_ADDR);
-	printf("default:%x\r\n",temp);
-		
+	fwdgt_counter_reload();
 	for(;;)
 	{	
 		head=EventQueuePoint.Head;
@@ -288,13 +334,14 @@ int main(void)
 					(Execute[eventID])();
 					gpio_bit_write(GPIOC, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_0)));
 					//喂狗操作//
-					//fwdgt_counter_reload();
+					fwdgt_counter_reload();
 				}
 				if(head>=EventQueuePoint.Len)
 					head=0;		
 			}while(head!=tail);
 			EventQueuePoint.Head=tail;
 			EventQueuePoint.QueueLen=0;
+			fwdgt_counter_reload();
 		}
 	}
 }

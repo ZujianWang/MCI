@@ -461,7 +461,8 @@ uint8_t ProcessEventCode(uint16_t startIndex,uint16_t currentDataLength)
 		printf("Card channel pulse on \r\n");
 #endif	
 		//´¦ÀíÂö³å
-		runConfig.cardSum += ui16BottonPrice;
+		runConfig.CardSum += ui16BottonPrice;
+		flash_updata_write_frame();
 		ProcessCardTransaction();			
 		
 		ui16StartToWaitPulse = 1;

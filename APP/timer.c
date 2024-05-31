@@ -337,7 +337,7 @@ void TIMER2_IRQHandler(void)//100ms
 	}		
 	
 	//Í¶±Ò»ú
-	if (ucSendCoinCommandIndex>=2)
+	if (ucSendCoinCommandIndex>2)
 	{
 		AddDataToQueue(SEND_COIN_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 		ucSendCoinCommandIndex=0;

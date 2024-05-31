@@ -11,6 +11,7 @@
 #include "parameter_spi.h"
 #include "libarary.h"
 #include "master_io.h"
+#include "Internal_flash.h"
 
 #define PAYTEF_USART 					USART1
 #define PAYTEF_USART_RCC 			RCU_USART1

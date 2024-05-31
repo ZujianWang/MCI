@@ -247,6 +247,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 		printf("Coin in channel pulse on \r\n");
 #endif		
 				runConfig.CoinSum += ucCoinTypeValues[6-ucCoinOutChannel];
+				flash_updata_write_frame();
 				ucCoinOutEnable=TRUE;
 				ucPulseOutType=PULSE_OUT_NA;
 				ui16PulseOutTimerIndex=0;
