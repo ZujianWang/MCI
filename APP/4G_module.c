@@ -262,7 +262,7 @@ void Proccess4GModuleCommand()
 	{
 		if(Module4GCommandBufferPoint.QueueLen > 0)
 		{
-			i = Module4GCommandBufferPoint.Head++;
+			i = Module4GCommandBufferPoint.Head;
 			ucModule4GSubCommand = Module4GCommandBuffer[i];
 			if(Module4GCommandBufferPoint.QueueLen == 0)
 			{
@@ -908,6 +908,7 @@ void Proccess4GModuleUARTInBuffer()
 		{
 			if(Module4GCommandBufferPoint.QueueLen>0)
 			{
+				Module4GCommandBufferPoint.Head++;
 				Module4GCommandBufferPoint.QueueLen--;
 			}
 		}

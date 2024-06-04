@@ -195,6 +195,8 @@ void RTC_IRQHandler(void)
 		AddDataToQueue(Sever_SignIn,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		AddDataToQueue(Sever_UploadSensorData,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		IsConnectServer = TRUE;
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;

@@ -300,8 +300,7 @@ int main(void)
 	Temperture_IO_Init();
 	touchscreen_uartx_init();
 	TIMx_Init();
-	RequestData(5000);
-	debug_uartx_init();
+//	debug_uartx_init();
 	InitSoftWare();
 	fwdgt_counter_reload();
 	

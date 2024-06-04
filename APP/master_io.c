@@ -118,6 +118,8 @@ void EXTI3_IRQHandler(void)
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[3] |= 1;		
 		IsConnectServer = TRUE;
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
@@ -149,6 +151,8 @@ void EXTI2_IRQHandler(void)
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[4] |= 1;		
 		IsConnectServer = TRUE;
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
@@ -174,6 +178,8 @@ void EXTI4_IRQHandler(void)
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[2] |= 1;
 		IsConnectServer = TRUE;
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
@@ -199,6 +205,8 @@ void EXTI5_9_IRQHandler(void)
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[1] |= 1;
 		IsConnectServer = TRUE;
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
@@ -220,6 +228,8 @@ void EXTI5_9_IRQHandler(void)
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[0] |= 1;
 		IsConnectServer = TRUE;
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;

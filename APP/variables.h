@@ -7,12 +7,12 @@
 
 #ifdef DEBUG_MAIN
 //#define DEBUG_COIN		
-//#define DEBUG_PAYTEF
-//#define DEBUG_PLUSE
+#define DEBUG_PAYTEF
+#define DEBUG_PLUSE
 #define DEBUG_MODULE4G
-//#define DEBUG_SCREEN
-//#define DEBUG_TEMPERTURE
-//#define DEBUG_DAM
+#define DEBUG_SCREEN
+#define DEBUG_TEMPERTURE
+#define DEBUG_DAM
 #define DEBUG_IOINTERRUPUTER
 #endif
 
@@ -258,7 +258,7 @@ extern float SSensorData[6];
 extern uint8_t CurrentTime[8];
 
 //============================================´¥ÃþÆÁÊý¾Ý=================================================
-#define FLASH_FRAME_VALUE 0xABAB
+#define FLASH_FRAME_VALUE 0xABAA
 #define PASSWORD_DELAY 4*2//2s
 #define PASSWORD_ERR_DELAY 4*10//5s
 #define PASSWORD_COUNT 2
