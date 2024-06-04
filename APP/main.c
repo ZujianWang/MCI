@@ -75,7 +75,7 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 	{
 		runConfig.CardSum = 0;
 		runConfig.CoinSum = 0;
-		runConfig.ucIsDebugMode = TRUE;
+		runConfig.ucIsDebugMode = FALSE;
 		runConfig.DeviceType = PAYTEF;
 		runConfig.Module4GContinousConnection = FALSE;
 		runConfig.DAMQueryDelaySec = 1;
@@ -266,6 +266,14 @@ void InitSoftWare()
 	MemorySet((uint8_t *)TouchScreenRunConfig.SeverIp,0,sizeof(TouchScreenRunConfig.SeverIp));
 	
 	SendSensorDataIndex = 0;
+	
+	isPassWordMode = FALSE;
+	PassWordCount = 0;
+	PassWordDelayIndex = 0;
+	isEnterPassWordScreen = FALSE;
+	EnterPassWordDelayIndex = 0;
+	isPassWordERR = FALSE;
+	PassWordERRDelayIndex = 0;
 	
 	//falsh
 	GenerateDefalutFlashAndRunConfig();

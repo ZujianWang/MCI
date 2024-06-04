@@ -282,17 +282,17 @@ void TIMx_Init(void)
 
 void RequestData(__IO uint32_t us)
 {
-    timer1_val = us;
-    while(timer1_val);
+	timer1_val = us;
+	while(timer1_val);
 }
 
 void TIMER1_IRQHandler(void)
 {
-    if(SET == timer_interrupt_flag_get(TIMER1, TIMER_INT_FLAG_UP))
-		{
-       timer_interrupt_flag_clear(TIMER1, TIMER_INT_FLAG_UP);
-       if(timer1_val) --timer1_val;
-    }			
+	if(SET == timer_interrupt_flag_get(TIMER1, TIMER_INT_FLAG_UP))
+	{
+		 timer_interrupt_flag_clear(TIMER1, TIMER_INT_FLAG_UP);
+		 if(timer1_val) --timer1_val;
+	}			
 }
 
 void TIMER2_IRQHandler(void)//100ms
@@ -366,66 +366,71 @@ void TIMER3_IRQHandler(void)//15.62ms
 }
 void TIMER4_IRQHandler(void)//200ms
 {
-    if(SET == timer_interrupt_flag_get(TIMER4, TIMER_INT_FLAG_UP))
+	if(SET == timer_interrupt_flag_get(TIMER4, TIMER_INT_FLAG_UP))
+	{
+			timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP); 
+	}
+	if(runConfig.Module4GContinousConnection || IsConnectServer)
+	{
+		//处理发送命令
+		if(ucModule4GCommand == QISEND)
 		{
-        timer_interrupt_flag_clear(TIMER4, TIMER_INT_FLAG_UP);  
-    }
-		if(runConfig.Module4GContinousConnection || IsConnectServer)
-		{
-			//处理发送命令
-			if(ucModule4GCommand == QISEND)
+			if(ucTCPConnectDelayIndex < ucTCPConnectDelayCount)
 			{
-				if(ucTCPConnectDelayIndex < ucTCPConnectDelayCount)
-				{
-					ucTCPConnectDelayIndex++;
-				}
-				else
-				{
-					ucTCPConnectDelayIndex=0;
-					AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-				}		
+				ucTCPConnectDelayIndex++;
 			}
 			else
 			{
-				if(ucModule4GCommandIndex < ucModule4GCommandCount)
+				ucTCPConnectDelayIndex=0;
+				AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+			}		
+		}
+		else
+		{
+			if(ucModule4GCommandIndex < ucModule4GCommandCount)
+			{
+				ucModule4GCommandIndex++;
+			}
+			else
+			{
+				ucModule4GCommandIndex=0;
+				AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+			}
+		}
+		//处理接收
+		if(IsProcessReceive)
+		{
+			if(ucModule4GCommand == QISEND)
+			{
+				if(ucTCPReceiveIndex < ucTCPReceiveCount)
 				{
-					ucModule4GCommandIndex++;
+					ucTCPReceiveIndex++;
 				}
 				else
 				{
-					ucModule4GCommandIndex=0;
-					AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+					AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+					ucTCPReceiveIndex = 0;
 				}
 			}
-			//处理接收
-			if(IsProcessReceive)
+			else
 			{
-				if(ucModule4GCommand == QISEND)
+				if(ucTCPReceiveIndex < 5)
 				{
-					if(ucTCPReceiveIndex < ucTCPReceiveCount)
-					{
-						ucTCPReceiveIndex++;
-					}
-					else
-					{
-						AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-						ucTCPReceiveIndex = 0;
-					}
+					ucTCPReceiveIndex++;
 				}
 				else
 				{
-					if(ucTCPReceiveIndex < 5)
-					{
-						ucTCPReceiveIndex++;
-					}
-					else
-					{
-						AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-						ucTCPReceiveIndex = 0;
-					}
+					AddDataToQueue(CHECK_4G_UART_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+					ucTCPReceiveIndex = 0;
 				}
 			}
 		}
+	}
+	else if(ucModule4GCommand != IDLE)
+	{
+		ucModule4GCommand = IDLE;
+		AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+	}
 }
 void TIMER5_IRQHandler(void)//100ms
 {
@@ -441,6 +446,54 @@ void TIMER6_IRQHandler(void)//250ms
 	if(SET == timer_interrupt_flag_get(TIMER6, TIMER_INT_FLAG_UP))
 	{
 		 timer_interrupt_flag_clear(TIMER6, TIMER_INT_FLAG_UP);	
+	}
+	if(isPassWordMode)
+	{
+		if(PassWordDelayIndex < PASSWORD_DELAY)
+		{
+			PassWordDelayIndex++;
+		}
+		else
+		{
+			PassWordDelayIndex = 0;
+			isPassWordMode = FALSE;
+			PassWordCount = 0;
+#ifdef DEBUG_SCREEN
+			printf("Enter PassWord Screen OverTime\r\n");
+#endif		
+		}
+	}
+	if(isEnterPassWordScreen)
+	{
+		if(EnterPassWordDelayIndex < PASSWORD_OVERTIMR)
+		{
+			EnterPassWordDelayIndex++;
+		}
+		else
+		{
+			EnterPassWordDelayIndex = 0;
+			isEnterPassWordScreen = FALSE;
+			touchscreen_uart_send_data(ucDefaultReturnMainScreen,sizeof(ucDefaultReturnMainScreen));
+#ifdef DEBUG_SCREEN
+			printf("Enter PassWord OverTime\r\n");
+#endif		
+		}
+	}
+	if(isPassWordERR)
+	{
+		if(PassWordERRDelayIndex < PASSWORD_ERR_DELAY)
+		{
+			PassWordERRDelayIndex++;
+		}
+		else
+		{
+			PassWordERRDelayIndex = 0;
+			isPassWordERR = FALSE;
+			touchscreen_uart_send_data(ucDefaultReturnMainScreen,sizeof(ucDefaultReturnMainScreen));
+#ifdef DEBUG_SCREEN
+			printf("PassWordERR OverTime\r\n");
+#endif		
+		}
 	}
 	
 	if (ucDAMCommandWaitIndex > ucDAMCommandWaitCount)

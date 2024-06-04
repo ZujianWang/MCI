@@ -9,14 +9,14 @@
 //#define DEBUG_COIN		
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
-//#define DEBUG_MODULE4G
+#define DEBUG_MODULE4G
 //#define DEBUG_SCREEN
 //#define DEBUG_TEMPERTURE
 //#define DEBUG_DAM
 #define DEBUG_IOINTERRUPUTER
 #endif
 
-#define MCI2_MasterMCU_Version  "00.00.03"
+#define MCI2_MasterMCU_Version  "10.01.00"
 
 #define FALSE 0
 #define TRUE 1
@@ -258,7 +258,11 @@ extern float SSensorData[6];
 extern uint8_t CurrentTime[8];
 
 //============================================´¥ÃþÆÁÊý¾Ý=================================================
-#define FLASH_FRAME_VALUE 0xABAC
+#define FLASH_FRAME_VALUE 0xABAB
+#define PASSWORD_DELAY 4*2//2s
+#define PASSWORD_ERR_DELAY 4*10//5s
+#define PASSWORD_COUNT 2
+#define PASSWORD_OVERTIMR 4*30//30s
 
 typedef struct
 {
@@ -317,7 +321,14 @@ extern TouchScreenTyp TouchScreenRunConfig;
 extern FlashConfigTyp FlashConfig;
 
 extern uint16_t SendSensorDataIndex;
+extern uint8_t isPassWordMode;
+extern uint8_t PassWordCount;
+extern uint16_t PassWordDelayIndex;
+extern uint8_t isEnterPassWordScreen;
+extern uint16_t EnterPassWordDelayIndex;
+extern uint8_t isPassWordERR;
+extern uint16_t PassWordERRDelayIndex;
 
 extern uint8_t ucDefaultPassWord[8];
-
+extern uint8_t ucDefaultReturnMainScreen[8];
 #endif /*__MASTER_VARIABIES_H__ */

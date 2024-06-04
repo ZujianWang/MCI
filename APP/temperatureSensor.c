@@ -290,6 +290,7 @@ void GetTempertureData()
 	printf("External temperture:%.2f  %d\r\n",SSensorData[4],SensorData[4][1]);
 #endif
 	
+	fwdgt_counter_reload();
 	SSensorData[5] = mci_temperture_read();
 	SensorData[5][1] = (int16_t)(SSensorData[5]*100);
 #ifdef DEBUG_TEMPERTURE	

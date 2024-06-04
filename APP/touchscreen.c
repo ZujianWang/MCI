@@ -53,7 +53,7 @@ void USART2_IRQHandler(void)
 	timer_enable(TIMER5);
 }
 
-void SendTouchScreenData()//待修改
+void SendTouchScreenData()
 {
 	uint8_t length=0,i=0;
 	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
@@ -322,11 +322,28 @@ uint8_t GeneratePassWordPackage(_Bool isPassWordCorrect)
 	else
 	{
 		TouchScreenOutBuffer[i++] = 0x03;
+		isPassWordERR = TRUE;
+		PassWordERRDelayIndex = 0;
 	}
 	TouchScreenOutBuffer[2] = i-3;
 	return i;
 }
-
+uint8_t GenerateScreenPackage(uint8_t ScreenCode)
+{
+	uint16_t temp=0,i=0;	
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
+	
+	TouchScreenOutBuffer[i++] = TOUCHSCREEN_HEADER1;
+	TouchScreenOutBuffer[i++] = TOUCHSCREEN_HEADER2;
+	i++;//长度先空着
+	TouchScreenOutBuffer[i++] = 0x80;
+	
+	TouchScreenOutBuffer[i++] = 0x03;
+	TouchScreenOutBuffer[i++] = 0x00;
+	TouchScreenOutBuffer[i++] = ScreenCode;
+	TouchScreenOutBuffer[2] = i-3;
+	return i;
+}
 uint16_t FindScreenInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t bufferLength, uint16_t *ui16CurrentBufferHeadIndex)
 {
 	uint16_t i=bufferIndex;
@@ -403,6 +420,54 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 #endif					
 				}
 			}
+			else if(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_PWFLG_ADDR)//密码模式
+			{
+#ifdef DEBUG_SCREEN
+			printf("Enter PassWord Screen \r\n");
+#endif				
+				isPassWordMode = TRUE;
+				PassWordCount++;
+				if(PassWordCount >= PASSWORD_COUNT)
+				{
+					isPassWordMode = FALSE;
+					PassWordCount = 0;
+					length = GenerateScreenPackage(TOUCHSCREEN_PASSWORD_SCREEN);
+					isEnterPassWordScreen = TRUE;
+				}
+			}
+			else if((dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_PASSWORD1)&&
+				(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_PASSWORD2))
+			{
+				int8_t temp;
+				isEnterPassWordScreen = FALSE;
+				EnterPassWordDelayIndex = 0;
+				length = TouchScreenInBuffer[ui16CurrentBufferHeadIndex+3]*2;
+				MemorySet((uint8_t *)&TouchScreenRunConfig.PassWord[0],0,sizeof(TouchScreenRunConfig.PassWord));
+				MemoryCopy((uint8_t *)&TouchScreenRunConfig.PassWord[0],(uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex+4],length);
+				temp = strncmp(TouchScreenRunConfig.PassWord,runConfig.PassWord,sizeof(runConfig.PassWord));
+				if(temp == 0)
+				{
+					length = GeneratePassWordPackage(TRUE);
+#ifdef DEBUG_SCREEN
+					printf("Password Correct\r\n");
+#endif				
+				}
+				else
+				{
+					length = GeneratePassWordPackage(FALSE);
+#ifdef DEBUG_SCREEN
+					printf("Password ERR\r\n");
+#endif			
+				}
+			}
+			else if(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_PWERRFLG_ADDR)//密码模式
+			{
+#ifdef DEBUG_SCREEN
+			printf("PassWordERR Screen Retuen\r\n");
+#endif				
+				isPassWordERR = FALSE;
+				PassWordERRDelayIndex = 0;
+			}			
 			else if((dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_RUNCFG1) && 
 				(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_RUNCFG2))
 			{
@@ -434,29 +499,6 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 					printf("Updata 4GCFG ERR\r\n");
 #endif				
 				}				
-			}
-			else if((dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_PASSWORD1)&&
-				(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_PASSWORD2))
-			{
-				int8_t temp;
-				length = TouchScreenInBuffer[ui16CurrentBufferHeadIndex+3]*2;
-				MemorySet((uint8_t *)&TouchScreenRunConfig.PassWord[0],0,sizeof(TouchScreenRunConfig.PassWord));
-				MemoryCopy((uint8_t *)&TouchScreenRunConfig.PassWord[0],(uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex+4],length);
-				temp = strncmp(TouchScreenRunConfig.PassWord,runConfig.PassWord,sizeof(runConfig.PassWord));
-				if(temp == 0)
-				{
-					length = GeneratePassWordPackage(TRUE);
-#ifdef DEBUG_SCREEN
-					printf("Password Correct\r\n");
-#endif				
-				}
-				else
-				{
-					length = GeneratePassWordPackage(FALSE);
-#ifdef DEBUG_SCREEN
-					printf("Password ERR\r\n");
-#endif			
-				}
 			}
 		}
 		else

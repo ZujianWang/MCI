@@ -159,9 +159,7 @@ uint8_t Generate4GModuleSignInCommand()
 	dataIndex += strlen(runConfig.SeverPort);
 	Module4GOutBuffer[dataIndex++] = '#';
 	Module4GOutBuffer[dataIndex++] = '#';
-	runConfig.CoinSum = 0;
-	runConfig.CardSum = 0;
-	flash_updata_write_frame();
+	
 	return dataIndex;
 }
 uint8_t Generate4GModuleUploadDataCommand()
@@ -205,7 +203,6 @@ uint8_t Generate4GModuleAlarmCommand()
 	Module4GOutBuffer[--dataIndex] = '#';
 	Module4GOutBuffer[++dataIndex] = '#';
 	dataIndex++;
-	MemorySet((uint8_t*)&Alarm,0,sizeof(Alarm));
 	return dataIndex;
 }
 uint8_t Generate4GModuleKeepAliveCommand()
@@ -266,7 +263,6 @@ void Proccess4GModuleCommand()
 		if(Module4GCommandBufferPoint.QueueLen > 0)
 		{
 			i = Module4GCommandBufferPoint.Head++;
-			Module4GCommandBufferPoint.QueueLen--;
 			ucModule4GSubCommand = Module4GCommandBuffer[i];
 			if(Module4GCommandBufferPoint.QueueLen == 0)
 			{
@@ -396,9 +392,13 @@ void Proccess4GModuleCommand()
 #endif	
 	}	
 	ucModule4GCommandIndex=0;	
-	if(ucModule4GCommand == IDLE)
+	if(Module4GCommandBufferPoint.QueueLen == 0)
 	{
 		IsConnectServer = FALSE;
+	}
+	
+	if(ucModule4GCommand == IDLE)
+	{
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucModule4GCommand++;
@@ -754,7 +754,10 @@ uint8_t Proccess4GModuleData()
 				}	
 				else		
 				{
-#ifdef DEBUG_MODULE4G
+					runConfig.CoinSum = 0;
+					runConfig.CardSum = 0;
+					flash_updata_write_frame();
+#ifdef DEBUG_MAIN
 					printf("MCI SignIn Success\r\n");
 #endif			
 					return TRUE;
@@ -791,7 +794,7 @@ uint8_t Proccess4GModuleData()
 				}	
 				else		
 				{
-#ifdef DEBUG_MODULE4G
+#ifdef DEBUG_MAIN
 					printf("MCI UploadSensorData Success\r\n");
 #endif			
 					return TRUE;
@@ -828,7 +831,8 @@ uint8_t Proccess4GModuleData()
 				}	
 				else		
 				{
-#ifdef DEBUG_MODULE4G
+					MemorySet((uint8_t*)&Alarm,0,sizeof(Alarm));
+#ifdef DEBUG_MAIN
 					printf("MCI Send Alarm Success\r\n");
 #endif			
 					return TRUE;
@@ -899,6 +903,13 @@ void Proccess4GModuleUARTInBuffer()
 		if(ucModule4GCommand != QISEND)
 		{
 			ucModule4GCommand++;
+		}
+		else
+		{
+			if(Module4GCommandBufferPoint.QueueLen>0)
+			{
+				Module4GCommandBufferPoint.QueueLen--;
+			}
 		}
 		
 		if(ucModule4GSubCommand != Sever_KeepAlive)

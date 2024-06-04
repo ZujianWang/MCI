@@ -3,6 +3,7 @@
 
 #include "gd32f30x.h"
 #include "master_io.h"
+#include "touchscreen.h"
 #include "parameter_spi.h"
 #include "libarary.h"
 #include "variables.h"

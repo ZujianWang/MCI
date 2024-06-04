@@ -121,9 +121,16 @@ TouchScreenTyp TouchScreenRunConfig;
 FlashConfigTyp FlashConfig;
 
 uint16_t SendSensorDataIndex;
+uint8_t isPassWordMode;
+uint8_t PassWordCount;
+uint16_t PassWordDelayIndex;
+uint8_t isEnterPassWordScreen;
+uint16_t EnterPassWordDelayIndex;
+uint8_t isPassWordERR;
+uint16_t PassWordERRDelayIndex;
 
 uint8_t ucDefaultPassWord[8] = "airserv1";
-
+uint8_t ucDefaultReturnMainScreen[8] = {0xA5,0x5A,0x04,0x80,0x03,0x00,0x00};
 
 //============================================FLASH=================================================
 

@@ -117,6 +117,7 @@ void EXTI3_IRQHandler(void)
 	{
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[3] |= 1;		
+		IsConnectServer = TRUE;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
@@ -127,7 +128,6 @@ void EXTI3_IRQHandler(void)
 			{
 				ucModule4GCommand = QPOW; 
 			}
-			IsConnectServer = TRUE;
 		}
 #ifdef DEBUG_IOINTERRUPUTER
 		printf("Connecting Server Alarm3\r\n");
@@ -148,6 +148,7 @@ void EXTI2_IRQHandler(void)
 		exti_interrupt_flag_clear(EXTI_2);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[4] |= 1;		
+		IsConnectServer = TRUE;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
@@ -158,7 +159,6 @@ void EXTI2_IRQHandler(void)
 			{
 				ucModule4GCommand = QPOW; 
 			}
-			IsConnectServer = TRUE;
 		}
 #ifdef DEBUG_IOINTERRUPUTER
 		printf("Connecting Server Alarm4\r\n");
@@ -173,6 +173,7 @@ void EXTI4_IRQHandler(void)
 		exti_interrupt_flag_clear(EXTI_4);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[2] |= 1;
+		IsConnectServer = TRUE;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
@@ -183,7 +184,6 @@ void EXTI4_IRQHandler(void)
 			{
 				ucModule4GCommand = QPOW; 
 			}
-			IsConnectServer = TRUE;
 		}
 #ifdef DEBUG_IOINTERRUPUTER		
 		printf("Connecting Server Alarm2\r\n");
@@ -198,6 +198,7 @@ void EXTI5_9_IRQHandler(void)
 		exti_interrupt_flag_clear(EXTI_5);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[1] |= 1;
+		IsConnectServer = TRUE;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
@@ -208,7 +209,6 @@ void EXTI5_9_IRQHandler(void)
 			{
 				ucModule4GCommand = QPOW; 
 			}
-			IsConnectServer = TRUE;
 		}
 #ifdef DEBUG_IOINTERRUPUTER		
 		printf("Connecting Server Alarm1\r\n");		
@@ -219,6 +219,7 @@ void EXTI5_9_IRQHandler(void)
 		exti_interrupt_flag_clear(EXTI_6);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[0] |= 1;
+		IsConnectServer = TRUE;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
@@ -229,7 +230,6 @@ void EXTI5_9_IRQHandler(void)
 			{
 				ucModule4GCommand = QPOW; 
 			}
-			IsConnectServer = TRUE;
 		}
 #ifdef DEBUG_IOINTERRUPUTER		
 		printf("Connecting Server Alarm0\r\n");		
