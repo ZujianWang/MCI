@@ -290,7 +290,7 @@ int main(void)
 	SystemInit();
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
 	Init_Fwdgt();
-	SPICommunicationInit();
+//	SPICommunicationInit();
 	Master_IO_Init();
 	coin_uartx_init();
 	Master_Rtc_Init();

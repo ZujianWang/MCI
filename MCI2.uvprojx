@@ -402,19 +402,9 @@
               <FilePath>.\APP\4G_module.c</FilePath>
             </File>
             <File>
-              <FileName>temperatureSensor.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\temperatureSensor.c</FilePath>
-            </File>
-            <File>
               <FileName>touchscreen.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\touchscreen.c</FilePath>
-            </File>
-            <File>
-              <FileName>dam_i2c.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\dam_i2c.c</FilePath>
             </File>
             <File>
               <FileName>master_rtc.c</FileName>
@@ -425,6 +415,21 @@
               <FileName>Internal_flash.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\Internal_flash.c</FilePath>
+            </File>
+            <File>
+              <FileName>temperatureSensor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\temperatureSensor.c</FilePath>
+            </File>
+            <File>
+              <FileName>wk2124.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\wk2124.c</FilePath>
+            </File>
+            <File>
+              <FileName>dam_i2c.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\dam_i2c.c</FilePath>
             </File>
             <File>
               <FileName>parameter_spi.c</FileName>
