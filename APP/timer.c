@@ -500,6 +500,7 @@ void TIMER6_IRQHandler(void)//250ms
 	{	
 		AddDataToQueue(GET_TEMPERTURE_DATA, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
 		AddDataToQueue(SEND_DAM_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+		AddDataToQueue(CHECK_DAM_BUFFER, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
 		ucDAMCommandWaitIndex = 0;
 	}
 	else

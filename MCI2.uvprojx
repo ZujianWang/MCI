@@ -80,9 +80,9 @@
             <nStopB2X>0</nStopB2X>
           </BeforeMake>
           <AfterMake>
-            <RunUserProg1>0</RunUserProg1>
+            <RunUserProg1>1</RunUserProg1>
             <RunUserProg2>0</RunUserProg2>
-            <UserProg1Name>"F:\project\MCI Source\mci2\OutputHex.bat"</UserProg1Name>
+            <UserProg1Name>fromelf --bin -o "$L@L.bin" "#L"</UserProg1Name>
             <UserProg2Name></UserProg2Name>
             <UserProg1Dos16Mode>0</UserProg1Dos16Mode>
             <UserProg2Dos16Mode>0</UserProg2Dos16Mode>
@@ -427,14 +427,9 @@
               <FilePath>.\APP\wk2124.c</FilePath>
             </File>
             <File>
-              <FileName>dam_i2c.c</FileName>
+              <FileName>dam.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\APP\dam_i2c.c</FilePath>
-            </File>
-            <File>
-              <FileName>parameter_spi.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\APP\parameter_spi.c</FilePath>
+              <FilePath>.\APP\dam.c</FilePath>
             </File>
             <File>
               <FileName>timer.c</FileName>

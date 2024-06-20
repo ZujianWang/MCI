@@ -1,7 +1,9 @@
-//#ifndef __MCI2_WK2124_H__
-//#define __MCI2_WK2124_H__
+#ifndef __MCI2_WK2124_H__
+#define __MCI2_WK2124_H__
 
 #include "gd32f30x.h"
+#include "stdio.h"
+#include "variables.h"
 
 /****************************************************/
 /*External clock=11.0592Mhz*/
@@ -131,7 +133,14 @@
 #define WK2XXX_UART_PARITY_ODD                     ((uint8_t)(LCR_PAM0_BIT | LCR_PAEN_BIT)) //奇校验
 #define WK2XXX_UART_PARITY_MARK                    ((uint8_t)(LCR_PAM0_BIT | LCR_PAM1_BIT|LCR_PAEN_BIT)) //1校验
 
-#define DEBUG_WK2124
+
+#define DAM_PORT 				1
+#define SWIPE_CARD_PORT 2
+#define DEBUG_PORT 			3
+#define RESERV_PORT 		4
+
+void Wk2124_SpiInit();
+uint8_t SPI_ReadWriteByte(uint8_t TxData);
 
 void SPI_CS_L(void);
 void SPI_CS_H(void);
@@ -144,13 +153,12 @@ void WkReadSFifo(uint8_t port,uint8_t *rec,int num);
 int Wk2xxxTxChars(uint8_t port,int len,uint8_t *sendbuf);
 int Wk2xxxRxChars(uint8_t port,uint8_t *recbuf);
 
-void Wk2xxxDeInit(uint8_t port);
+int fputc(int ch, FILE *f);
 
+void Wk2xxxDeInit(uint8_t port);
 void WkUartInit(uint8_t port);
 uint8_t WkUartSetBaud(uint8_t port,uint32_t baudrate);
-
-
 void Wk2124Init();
 uint8_t WkUartProcess(void);
 
-//#endif
+#endif

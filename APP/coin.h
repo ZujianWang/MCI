@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include "variables.h"
 #include "libarary.h"
-#include "parameter_spi.h"
+#include "wk2124.h"
 #include "Internal_flash.h"
 
 #define UNKNOW_COIN_RETURN			0

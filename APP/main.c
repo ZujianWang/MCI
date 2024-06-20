@@ -1,3 +1,13 @@
+//20240601 初版完成
+//20240620 更改slave wk2124芯片
+
+
+
+
+
+
+
+
 #include "gd32f30x.h"
 #include "systick.h"
 #include "master_io.h"
@@ -6,10 +16,10 @@
 #include "paytef.h"
 #include "4G_module.h"
 #include "touchscreen.h"
-#include "parameter_spi.h"
 #include "temperatureSensor.h"
 #include "Internal_flash.h"
-#include "dam_i2c.h"
+#include "wk2124.h"
+#include "dam.h"
 #include "timer.h"
 #include "libarary.h"
 #include "variables.h"
@@ -134,8 +144,8 @@ void InitSoftWare()
 	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
 	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
 	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
-	Execute[SEND_DAM_COMMAND-1]=RequestDAMSensorCommand;
-	Execute[CHECK_DAM_BUFFER-1]=ProcessDAMSensorData;
+	Execute[SEND_DAM_COMMAND-1]=SendDAMCommand;
+	Execute[CHECK_DAM_BUFFER-1]=ProcessDAMInBuffer;
 	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
 	Execute[GET_TEMPERTURE_DATA-1]=GetTempertureData;
 	Execute[CHECK_PARA_BUFFER-1]=ProcessTouchScreenUARTInBuffer;
@@ -233,8 +243,8 @@ void InitSoftWare()
 	
 	ucDAMCommandWaitIndex = 0;
 	ucDAMCommandWaitCount = 3;
-	ucQuerySlaveNoResponseCount = 0;
-	MemorySet((uint8_t *)&SensorData,0,6*2);
+//	ucQuerySlaveNoResponseCount = 0;
+	MemorySet((uint8_t *)&SensorData,0,6);
 	MemorySet((uint8_t *)&SSensorData,0,6);
 
 	//============================RTC数据===============================================
@@ -281,26 +291,21 @@ void InitSoftWare()
 
 int main(void)
 {
-			uint32_t temp=0;
-	
-	uint8_t i;
 	uint8_t head,tail;
 	enum EventId eventID;	
 	
-	SystemInit();
+//	SystemInit();
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
 	Init_Fwdgt();
-//	SPICommunicationInit();
 	Master_IO_Init();
+	Wk2124Init();
 	coin_uartx_init();
 	Master_Rtc_Init();
 	paytef_uartx_init();
 	module_4g_uartx_init();
-	Master_DAM_I2C_Init();
 	Temperture_IO_Init();
 	touchscreen_uartx_init();
 	TIMx_Init();
-//	debug_uartx_init();
 	InitSoftWare();
 	fwdgt_counter_reload();
 	

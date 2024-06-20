@@ -6,7 +6,7 @@
 #include "string.h"
 #include "variables.h"
 #include "libarary.h"
-#include "parameter_spi.h"
+#include "wk2124.h"
 
 #define RELAY_CONTROL_ON 				gpio_bit_set(GPIOB, GPIO_PIN_5)
 #define RELAY_CONTROL_OFF				gpio_bit_reset(GPIOB, GPIO_PIN_5)

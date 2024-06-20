@@ -9,7 +9,7 @@
 #include "gd32f30x.h"
 #include "timer.h"
 #include "libarary.h"
-#include "parameter_spi.h"
+#include "wk2124.h"
 
 #define MODULE_4G_USART 					USART0
 #define MODULE_4G_USART_RCC 			RCU_USART0

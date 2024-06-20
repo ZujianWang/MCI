@@ -3,21 +3,23 @@
 void Wk2124_SpiInit()
 {
 	spi_parameter_struct spi_init_struct;
+	rcu_periph_clock_enable(RCU_GPIOA);
 	rcu_periph_clock_enable(RCU_GPIOB);
+	rcu_periph_clock_enable(RCU_GPIOC);
 	rcu_periph_clock_enable(RCU_SPI1);
 	rcu_periph_clock_enable(RCU_AF);
 	
 	//RST
-	gpio_init(GPIOB, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
-	gpio_bit_set(GPIOB, GPIO_PIN_0);
+	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_13);
+	gpio_bit_set(GPIOC, GPIO_PIN_13);
 	//IRQ
-	gpio_init(GPIOB, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_1);
-	nvic_irq_enable(EXTI1_IRQn,2,2);
-	gpio_exti_source_select(GPIO_PORT_SOURCE_GPIOB,GPIO_PIN_SOURCE_1);
-	exti_init(EXTI_1, EXTI_INTERRUPT, EXTI_TRIG_FALLING);
-	exti_interrupt_flag_clear(EXTI_1);	
+	gpio_init(GPIOA, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
+	nvic_irq_enable(EXTI0_IRQn,2,2);
+	gpio_exti_source_select(GPIO_PORT_SOURCE_GPIOA,GPIO_PIN_SOURCE_0);
+	exti_init(EXTI_0, EXTI_INTERRUPT, EXTI_TRIG_FALLING);
+	exti_interrupt_flag_clear(EXTI_0);	
 
-	//SPI 相关IO初始化
+	//SPI
 	gpio_init(GPIOB, GPIO_MODE_AF_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_13);//SCK
 	gpio_init(GPIOB, GPIO_MODE_AF_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_15);////MOSI
 	gpio_init(GPIOB, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, GPIO_PIN_14);//MISO
@@ -54,11 +56,14 @@ uint8_t SPI_ReadWriteByte(uint8_t TxData)
 	return spi_i2s_data_receive(SPI1); //返回通过SPIx最近接收的数据					    
 }
 
-
-
-
-
-
+void EXTI0_IRQHandler(void)
+{
+	if (RESET != exti_interrupt_flag_get(EXTI_0)) 
+	{
+		exti_interrupt_flag_clear(EXTI_0);
+	}
+	WkUartProcess();
+}
 
 void SPI_CS_L(void)
 {
@@ -144,7 +149,7 @@ void WkReadSFifo(uint8_t port,uint8_t *rec,int num)
 
 int Wk2xxxTxChars(uint8_t port,int len,uint8_t *sendbuf)
 {
-#if 1
+#if 0
 	WkWriteSFifo(port,sendbuf,len);//通过fifo方式发送数据
 	return 0;
 #else
@@ -156,6 +161,16 @@ int Wk2xxxTxChars(uint8_t port,int len,uint8_t *sendbuf)
 	return 0;
 #endif	
 }
+
+int fputc(int ch, FILE *f)
+{
+	if(runConfig.ucIsDebugMode)
+	{
+		WkWriteSReg(DEBUG_PORT,WK2XXX_FDAT,(uint8_t)ch);
+		return ch;
+	}
+}
+
 
 int Wk2xxxRxChars(uint8_t port,uint8_t *recbuf)
 {
@@ -213,16 +228,30 @@ void WkUartInit(uint8_t port)
 	sier |= WK2XXX_RFTRIG_IEN|WK2XXX_RXOUT_IEN;
 	WkWriteSReg(port,WK2XXX_SIER,sier);
 	//初始化FIFO和设置固定中断触点
-	WkWriteSReg(port,WK2XXX_FCR,0XFF);  
+	WkWriteSReg(port,WK2XXX_FCR,0XFF);
 	//设置任意中断触点，如果下面的设置有效，
 	//那么上面FCR寄存器中断的固定中断触点将失效
 	WkWriteSReg(port,WK2XXX_SPAGE,1);//切换到page1
-	WkWriteSReg(port,WK2XXX_RFTL,0X02);//设置接收触点为2个字节
-	WkWriteSReg(port,WK2XXX_TFTL,0X02);//设置发送触点为2个字节
+	if(port == DAM_PORT)
+	{
+		WkWriteSReg(port,WK2XXX_RFTL,0X0B);//设置接收触点为2个字节
+	}
+	else
+	{
+		WkWriteSReg(port,WK2XXX_RFTL,0X08);//设置接收触点为2个字节
+	}
+	WkWriteSReg(port,WK2XXX_TFTL,0X04);//设置发送触点为2个字节
 	WkWriteSReg(port,WK2XXX_SPAGE,0);//切换到page0 
 	//使能子串口的发送和接收使能
 	scr=WkReadSReg(port,WK2XXX_SCR); 
-	scr|=WK2XXX_TXEN|WK2XXX_RXEN;
+	if(port == DEBUG_PORT)
+	{
+		scr|=WK2XXX_TXEN;
+	}
+	else
+	{
+		scr|=WK2XXX_TXEN|WK2XXX_RXEN;
+	}
 	WkWriteSReg(port,WK2XXX_SCR,scr);		  
 }
 
@@ -241,10 +270,9 @@ uint8_t WkUartSetBaud(uint8_t port,uint32_t baudrate)
 		baud0=(uint8_t)(temp&0xff);
 		temp=(((freq%(baudrate*16))*100)/(baudrate));
 		pres=(temp+100/2)/100;
-#ifdef DEBUG_WK2124			
-		printf("Wk_SetBaud---freq:%d,baudrate:%d\n",freq,baudrate);
-		printf("Wk_SetBaud---baud1:%x,baud0:%x,pres:%x\n",baud1,baud0,pres);
-#endif
+		
+//		printf("Wk_SetBaud---freq:%d,baudrate:%d\n",freq,baudrate);
+//		printf("Wk_SetBaud---baud1:%x,baud0:%x,pres:%x\n",baud1,baud0,pres);
 		//关掉子串口收发使能
 		scr=WkReadSReg(port,WK2XXX_SCR); 
 		WkWriteSReg(port,WK2XXX_SCR,0);
@@ -260,9 +288,7 @@ uint8_t WkUartSetBaud(uint8_t port,uint32_t baudrate)
 	}
 	else
 	{
-#ifdef DEBUG_WK2124			
-		printf("Wk_SetBaud error！！！！\n");
-#endif
+//		printf("Wk_SetBaud error！！！！\n");
 		return 1;
 	}
 }
@@ -286,79 +312,49 @@ void Wk2xxxDeInit(uint8_t port)
 
 void Wk2124Init()//初始化WK2124
 {
+	Wk2124_SpiInit();
+	
+	Wk2xxxDeInit(DAM_PORT);
+	Wk2xxxDeInit(SWIPE_CARD_PORT);
+	Wk2xxxDeInit(DEBUG_PORT);
+	Wk2xxxDeInit(RESERV_PORT);
 	//初始化子串口
-	WkUartInit(1);
-	WkUartInit(2);
-	WkUartInit(3);
-	WkUartInit(4);
+	WkUartInit(DAM_PORT);
+	WkUartInit(SWIPE_CARD_PORT);
+	WkUartInit(DEBUG_PORT);
+//	WkUartInit(RESERV_PORT);
 	//设置子串口波特率
-	WkUartSetBaud(1,115200);
-	WkUartSetBaud(2,115200);
-	WkUartSetBaud(3,115200);
-	WkUartSetBaud(4,115200);
+	WkUartSetBaud(DAM_PORT,9600);
+	WkUartSetBaud(SWIPE_CARD_PORT,115200);
+	WkUartSetBaud(DEBUG_PORT,115200);
+//	WkUartSetBaud(RESERV_PORT,115200);
 }
 
-//函数功能:数据处理。本函数主要实现把接收的数据，然后再发送出来。
+//函数功能:数据处理。本函数主要实现把接收的数据
 uint8_t WkUartProcess(void)
 { 
-	int rxlen=0;
+	uint8_t i,temp,rxlen=0;
 	uint8_t gifr,rxbuf[260];
 	gifr=WkReadGReg(WK2XXX_GIFR);
 	do{
 		if(gifr & WK2XXX_UT1INT)//判断子串口1是否有中断    /*数据处理*/
 		{ 
-			rxlen=Wk2xxxRxChars(1,rxbuf);//一次接收的数据不会超过256Byte
-			if(rxlen>0)//把接收的数据发送出去
-			{
-				printf("1:%s\r\n",rxbuf);
-				Wk2xxxTxChars(1,rxlen,rxbuf);
-			}
+			ReceiveLen=Wk2xxxRxChars(DAM_PORT,DAMInBuffer);//一次接收的数据不会超过256Byte
 		}
-		if(gifr & WK2XXX_UT2INT)//判断子串口2是否有中断
+		if(gifr & WK2XXX_UT2INT)
 		{
-			rxlen=Wk2xxxRxChars(2,rxbuf);//一次接收的数据不会超过256Byte
-			if(rxlen>0)
-			{
-				printf("2:%s\r\n",rxbuf);
-				Wk2xxxTxChars(2,rxlen,rxbuf);
-			}
+			rxlen=Wk2xxxRxChars(SWIPE_CARD_PORT,rxbuf);
 		}
-		if(gifr & WK2XXX_UT3INT)//判断子串口3是否有中断
+		if(gifr & WK2XXX_UT3INT)
 		{
-			rxlen=Wk2xxxRxChars(3,rxbuf);//一次接收的数据不会超过256Byte
-			if(rxlen>0)
-			{
-				printf("3:%s\r\n",rxbuf);
-				Wk2xxxTxChars(3,rxlen,rxbuf);
-			}
+			rxlen=Wk2xxxRxChars(DEBUG_PORT,rxbuf);
 		}
-		if(gifr & WK2XXX_UT4INT)//判断子串口4是否有中断
+		if(gifr & WK2XXX_UT4INT)
 		{
-			rxlen=Wk2xxxRxChars(4,rxbuf);//一次接收的数据不会超过256Byte
-			if(rxlen>0)
-			{
-				printf("4:%s\r\n",rxbuf);
-				Wk2xxxTxChars(4,rxlen,rxbuf);
-			}
+			rxlen=Wk2xxxRxChars(RESERV_PORT,rxbuf);
 		}
 		
 		gifr=WkReadGReg(WK2XXX_GIFR);
 	}while(gifr&0x0f);
 	return gifr;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

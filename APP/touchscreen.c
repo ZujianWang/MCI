@@ -66,23 +66,23 @@ void SendTouchScreenData()
 	TouchScreenOutBuffer[i++] = 0x00;
 	TouchScreenOutBuffer[i++] = 0x00;
 	//suction pressure
-	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[0][1]>>8);
-	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[0][1];
+	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[0]>>8);
+	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[0];
 	//air pressure
-	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[1][1]>>8);
-	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[1][1];
+	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[1]>>8);
+	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[1];
 	//water pressure
-	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[2][1]>>8);
-	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[2][1];
+	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[2]>>8);
+	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[2];
 	//internal temperture
-	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[3][1]>>8);
-	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[3][1];
+	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[3]>>8);
+	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[3];
 	//external temperture 
-	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[4][1]>>8);
-	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[4][1];
+	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[4]>>8);
+	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[4];
 	//mci internal temperture 
-	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[5][1]>>8);
-	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[5][1];
+	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[5]>>8);
+	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[5];
 
 	length = i;
 	TouchScreenOutBuffer[2] = length-3;

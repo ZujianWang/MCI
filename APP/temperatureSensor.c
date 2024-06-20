@@ -250,19 +250,19 @@ void GetTempertureData()
 		
 	temp_L=internal_ReadByte(); 
 	temp_H=internal_ReadByte(); 
-	SensorData[3][1] = temp_L|(temp_H<<8);  
+	SensorData[3] = temp_L|(temp_H<<8);  
 
-	if(SensorData[3][1] > 0)
+	if(SensorData[3] > 0)
 	{
-		SSensorData[3] = SensorData[3][1]*0.0625;
+		SSensorData[3] = SensorData[3]*0.0625;
 	}
 	else
 	{
-		SSensorData[3] = (~SensorData[3][1]+1)*0.0625;
+		SSensorData[3] = (~SensorData[3]+1)*0.0625;
 	}	
-	SensorData[3][1] = (int16_t)(SSensorData[3]*100);
+	SensorData[3] = (int16_t)(SSensorData[3]*100);
 #ifdef DEBUG_TEMPERTURE	
-	printf("Internal temperture:%.2f  %d\r\n",SSensorData[3],SensorData[3][1]);
+	printf("Internal temperture:%.2f  %d\r\n",SSensorData[3],SensorData[3]);
 #endif
 	
 	init_external_ds80();   
@@ -275,26 +275,26 @@ void GetTempertureData()
 		
 	temp_L=external_ReadByte(); 
 	temp_H=external_ReadByte(); 
-	SensorData[4][1] = temp_L|(temp_H<<8);  
+	SensorData[4] = temp_L|(temp_H<<8);  
 
-	if(SensorData[4][1] > 0)
+	if(SensorData[4] > 0)
 	{
-		SSensorData[4] = SensorData[4][1]*0.0625;
+		SSensorData[4] = SensorData[4]*0.0625;
 	}
 	else
 	{
-		SSensorData[4] = (~SensorData[4][1]+1)*0.0625;
+		SSensorData[4] = (~SensorData[4]+1)*0.0625;
 	}	
-	SensorData[4][1] = (int16_t)(SSensorData[4]*100);
+	SensorData[4] = (int16_t)(SSensorData[4]*100);
 #ifdef DEBUG_TEMPERTURE	
-	printf("External temperture:%.2f  %d\r\n",SSensorData[4],SensorData[4][1]);
+	printf("External temperture:%.2f  %d\r\n",SSensorData[4],SensorData[4]);
 #endif
 	
 	fwdgt_counter_reload();
 	SSensorData[5] = mci_temperture_read();
-	SensorData[5][1] = (int16_t)(SSensorData[5]*100);
+	SensorData[5] = (int16_t)(SSensorData[5]*100);
 #ifdef DEBUG_TEMPERTURE	
-	printf("MCI temperture:%.2f  %d\r\n",SSensorData[5],SensorData[5][1]);
+	printf("MCI temperture:%.2f  %d\r\n",SSensorData[5],SensorData[5]);
 #endif
 }
 

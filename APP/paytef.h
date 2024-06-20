@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include "master_rtc.h"
 #include "variables.h"
-#include "parameter_spi.h"
+#include "wk2124.h"
 #include "libarary.h"
 #include "master_io.h"
 #include "Internal_flash.h"

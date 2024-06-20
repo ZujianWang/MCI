@@ -104,10 +104,11 @@ uint8_t DAMOutBuffer[OUT_BUFFER_LENGTH];
 
 uint16_t ucDAMCommandWaitIndex;
 uint16_t ucDAMCommandWaitCount;
-uint8_t ucQuerySlaveNoResponseCount;
+//uint8_t ucQuerySlaveNoResponseCount;
 
-int16_t SensorData[6][2];
+int16_t SensorData[6];
 float SSensorData[6];
+uint8_t ReceiveLen;
 
 //============================================RTCÊý¾Ý=================================================
 uint8_t CurrentTime[8];

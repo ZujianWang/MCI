@@ -7,16 +7,16 @@
 
 #ifdef DEBUG_MAIN
 //#define DEBUG_COIN		
-#define DEBUG_PAYTEF
-#define DEBUG_PLUSE
+//#define DEBUG_PAYTEF
+//#define DEBUG_PLUSE
 #define DEBUG_MODULE4G
-#define DEBUG_SCREEN
-#define DEBUG_TEMPERTURE
-#define DEBUG_DAM
+//#define DEBUG_SCREEN
+//#define DEBUG_TEMPERTURE
+//#define DEBUG_DAM
 #define DEBUG_IOINTERRUPUTER
 #endif
 
-#define MCI2_MasterMCU_Version  "10.01.00"
+#define MCI2_MasterMCU_Version  "10.01.01"
 
 #define FALSE 0
 #define TRUE 1
@@ -98,7 +98,7 @@ extern uint16_t ui16PulseOutTimerIndex;
 //脉冲发送间隔3s
 #define MULTI_PULSE_INTERVAL_COUNT 		64*3
 //默认流量延时次数
-#define DEFAULT_FLOW_DELAY_COUNT			300
+#define DEFAULT_FLOW_DELAY_COUNT			250
 
 typedef struct 
 {	
@@ -249,10 +249,11 @@ extern uint8_t DAMOutBuffer[OUT_BUFFER_LENGTH];
 
 extern uint16_t ucDAMCommandWaitIndex;
 extern uint16_t ucDAMCommandWaitCount;
-extern uint8_t ucQuerySlaveNoResponseCount;
+//extern uint8_t ucQuerySlaveNoResponseCount;
 
-extern int16_t SensorData[6][2];
+extern int16_t SensorData[6];
 extern float SSensorData[6];
+extern uint8_t ReceiveLen;
 
 //===================================RTC数据============================================
 extern uint8_t CurrentTime[8];
