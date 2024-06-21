@@ -6,14 +6,14 @@
 #define DEBUG_MAIN		
 
 #ifdef DEBUG_MAIN
-//#define DEBUG_COIN		
+#define DEBUG_COIN		
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
-#define DEBUG_MODULE4G
+//#define DEBUG_MODULE4G
 //#define DEBUG_SCREEN
 //#define DEBUG_TEMPERTURE
 //#define DEBUG_DAM
-#define DEBUG_IOINTERRUPUTER
+//#define DEBUG_IOINTERRUPUTER
 #endif
 
 #define MCI2_MasterMCU_Version  "10.01.01"
@@ -234,12 +234,12 @@ extern uint16_t ucTCPConnectDelayCount;
 extern uint16_t ucTCPReceiveIndex;
 extern uint16_t ucTCPReceiveCount;
 
-extern uint8_t ucDefaultConnectTime[8];
-extern uint8_t ucDefaultSerialNumber[20];
-extern uint8_t ucDefaultDomainAddtion[32];
-extern uint8_t ucDefaultServerIP[16];
-extern uint8_t ucDefaultServerPort[6];
-extern uint8_t ucDefaultKeepAlive[16];
+extern const uint8_t ucDefaultConnectTime[8];
+extern const uint8_t ucDefaultSerialNumber[20];
+extern const uint8_t ucDefaultDomainAddtion[32];
+extern const uint8_t ucDefaultServerIP[16];
+extern const uint8_t ucDefaultServerPort[6];
+extern const uint8_t ucDefaultKeepAlive[16];
 
 //============================I2C通讯传感器数据=============================================
 #define DAM_CMD_DELAY 4*60  //*250ms

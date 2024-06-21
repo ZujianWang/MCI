@@ -234,13 +234,13 @@ void WkUartInit(uint8_t port)
 	WkWriteSReg(port,WK2XXX_SPAGE,1);//切换到page1
 	if(port == DAM_PORT)
 	{
-		WkWriteSReg(port,WK2XXX_RFTL,0X0B);//设置接收触点为2个字节
+		WkWriteSReg(port,WK2XXX_RFTL,0X0B);//设置接收触点为11个字节
 	}
 	else
 	{
-		WkWriteSReg(port,WK2XXX_RFTL,0X08);//设置接收触点为2个字节
+		WkWriteSReg(port,WK2XXX_RFTL,0X08);//设置接收触点为8个字节
 	}
-	WkWriteSReg(port,WK2XXX_TFTL,0X04);//设置发送触点为2个字节
+	WkWriteSReg(port,WK2XXX_TFTL,0X01);//设置发送触点为1个字节
 	WkWriteSReg(port,WK2XXX_SPAGE,0);//切换到page0 
 	//使能子串口的发送和接收使能
 	scr=WkReadSReg(port,WK2XXX_SCR); 

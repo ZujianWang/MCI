@@ -274,12 +274,12 @@
               <OCR_RVCT4>
                 <Type>1</Type>
                 <StartAddress>0x8000000</StartAddress>
-                <Size>0x80000</Size>
+                <Size>0x28000</Size>
               </OCR_RVCT4>
               <OCR_RVCT5>
                 <Type>1</Type>
-                <StartAddress>0x0</StartAddress>
-                <Size>0x0</Size>
+                <StartAddress>0x8028000</StartAddress>
+                <Size>0x28000</Size>
               </OCR_RVCT5>
               <OCR_RVCT6>
                 <Type>0</Type>

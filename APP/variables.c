@@ -91,12 +91,12 @@ uint16_t ucTCPReceiveIndex;
 uint16_t ucTCPReceiveCount;
 
 
-uint8_t ucDefaultConnectTime[8] = "20:00:00";
-uint8_t ucDefaultSerialNumber[20] = "123456789abcdef";
-uint8_t ucDefaultDomainAddtion[32] = "www.airservservertest.cn";
-uint8_t ucDefaultServerIP[16] = "47.116.190.252";
-uint8_t ucDefaultServerPort[6] = "7000";
-uint8_t ucDefaultKeepAlive[16] = "@@WaitData##\r\n";
+const uint8_t ucDefaultConnectTime[8] = "20:00:00";
+const uint8_t ucDefaultSerialNumber[20] = "123456789abcdef";
+const uint8_t ucDefaultDomainAddtion[32] = "www.airservservertest.cn";
+const uint8_t ucDefaultServerIP[16] = "47.116.190.252";
+const uint8_t ucDefaultServerPort[6] = "7000";
+const uint8_t ucDefaultKeepAlive[16] = "@@WaitData##\r\n";
 
 //=========================================传感器数据==================================================
 uint8_t DAMInBuffer[IN_BUFFER_LENGTH];		//I2C通讯接收传感器数据接收缓存
