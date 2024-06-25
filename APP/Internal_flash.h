@@ -55,9 +55,8 @@
 #define FLASH_CONNECTTIME_ADDR 		((uint32_t)(FMC_WRITE_START_ADDR + 0x070U))
 #define FLASH_CONNECTCOUNT_ADDR 		((uint32_t)(FMC_WRITE_START_ADDR + 0x074U))
 
-
 void fmc_erase_pages(void);
-void flash_updata_frame();
+void fmc_program(uint32_t data,uint32_t addressx);
 void flash_updata_write_frame();
 void flash_updata_read_frame();
 #endif /*__INTERNAL_FLASH_H__ */

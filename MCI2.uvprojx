@@ -437,6 +437,11 @@
               <FilePath>.\APP\timer.c</FilePath>
             </File>
             <File>
+              <FileName>ota.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\APP\ota.c</FilePath>
+            </File>
+            <File>
               <FileName>libarary.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\APP\libarary.c</FilePath>

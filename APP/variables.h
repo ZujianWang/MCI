@@ -6,7 +6,7 @@
 #define DEBUG_MAIN		
 
 #ifdef DEBUG_MAIN
-#define DEBUG_COIN		
+//#define DEBUG_COIN		
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
 //#define DEBUG_MODULE4G
@@ -112,14 +112,12 @@ typedef struct
 	uint16_t DeviceType;
 	uint16_t Module4GContinousConnection;
 	
-	
 	uint8_t SeralNumber[21];
 	uint8_t SeverIP[16];								
 	uint8_t SeverPort[6];	
 	uint8_t DomainAddtion[32];	
 	uint8_t ConnectTime[3];
 	uint8_t ConnectCount;
-	
 }typRunConfig;
 enum PaytefStatus
 {
@@ -234,12 +232,12 @@ extern uint16_t ucTCPConnectDelayCount;
 extern uint16_t ucTCPReceiveIndex;
 extern uint16_t ucTCPReceiveCount;
 
-extern const uint8_t ucDefaultConnectTime[8];
-extern const uint8_t ucDefaultSerialNumber[20];
-extern const uint8_t ucDefaultDomainAddtion[32];
-extern const uint8_t ucDefaultServerIP[16];
-extern const uint8_t ucDefaultServerPort[6];
-extern const uint8_t ucDefaultKeepAlive[16];
+extern uint8_t ucDefaultConnectTime[8];
+extern uint8_t ucDefaultSerialNumber[20];
+extern uint8_t ucDefaultDomainAddtion[32];
+extern uint8_t ucDefaultServerIP[16];
+extern uint8_t ucDefaultServerPort[6];
+extern uint8_t ucDefaultKeepAlive[16];
 
 //============================I2C通讯传感器数据=============================================
 #define DAM_CMD_DELAY 4*60  //*250ms
@@ -258,7 +256,7 @@ extern uint8_t ReceiveLen;
 //===================================RTC数据============================================
 extern uint8_t CurrentTime[8];
 
-//============================================触摸屏数据=================================================
+//==================================触摸屏数据==========================================
 #define FLASH_FRAME_VALUE 0xABAA
 #define PASSWORD_DELAY 4*2//2s
 #define PASSWORD_ERR_DELAY 4*10//5s
@@ -332,4 +330,16 @@ extern uint16_t PassWordERRDelayIndex;
 
 extern uint8_t ucDefaultPassWord[8];
 extern uint8_t ucDefaultReturnMainScreen[8];
+
+//=======================================OTA========================================
+
+typedef struct
+{
+	uint32_t JumpAddr;
+	uint32_t isJumpFlag;
+}RemoteUpdataTyp;
+
+extern RemoteUpdataTyp RemoteUpdataConfig;
+
+
 #endif /*__MASTER_VARIABIES_H__ */

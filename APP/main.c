@@ -15,6 +15,7 @@
 
 #include "gd32f30x.h"
 #include "systick.h"
+#include "ota.h"
 #include "master_io.h"
 #include "master_rtc.h"
 #include "coin.h"
@@ -31,8 +32,6 @@
 #include "stdio.h"
 #include "stdint.h"
 
-#define  FLASH_APP_ADDR  (0x08028000)
-
 void (*Execute[32])(void);
 
 typedef  void (*pFunction)(void);
@@ -40,22 +39,30 @@ pFunction Jump_To_Application;
 void Jump_to_APP(uint32_t app_addr)
 {
     uint32_t JumpAddress;
-	  printf("jump to app: %#x\r\n", FLASH_APP_ADDR);
-	
+#ifdef DEBUG_MAIN
+	  printf("jump to app: %#x\r\n", app_addr);
+#endif	
     /* Test if user code is programmed starting from address "APPLICATION_ADDRESS" */
-    if (((*(volatile uint32_t*)FLASH_APP_ADDR) & 0x2FFE0000 ) == 0x20000000)      // 检查栈顶指针是否合法
+    if (((*(volatile uint32_t*)app_addr) & 0x2FFE0000 ) == 0x20000000)      // 检查栈顶指针是否合法
     {
-        __set_PRIMASK(1);                                             //关总中断  0打开总中断
-        JumpAddress = *(volatile uint32_t*) (FLASH_APP_ADDR + 4);    
-        Jump_To_Application = (pFunction) JumpAddress;
+			//标志位更新
+			ota_updata_write(app_addr,TRUE);
+//			printf("JUMPADDR: %x\r\n", FMC_READ(OTA_JUMP_ADDR));
+//			printf("JUMPFLAG: %x\r\n", FMC_READ(OTA_JUMPFLAG_ADDR));
+//			RequestData(20000);
+			__set_PRIMASK(1);                                             //关总中断  0打开总中断
+			JumpAddress = *(volatile uint32_t*) (app_addr + 4);    
+			Jump_To_Application = (pFunction) JumpAddress;
 //        printf("jump %#x success \r\n",FLASH_APP_ADDR);
-        __set_MSP(*(volatile uint32_t*) FLASH_APP_ADDR);             //设置SP指针，复位指针
-        Jump_To_Application();                                       //开始跳转
+			__set_MSP(*(volatile uint32_t*) app_addr);             //设置SP指针，复位指针
+			Jump_To_Application();                                       //开始跳转
     }
     else
     {
-        printf( "erorr [0x%08x]\r\n",(*(volatile uint32_t*)FLASH_APP_ADDR) );
-    }  
+#ifdef DEBUG_MAIN
+        printf( "erorr [0x%08x]\r\n",(*(volatile uint32_t*)app_addr) );
+#endif	    
+		}  
 }
 
 void Init_Fwdgt()
@@ -115,16 +122,16 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 	{
 		runConfig.CardSum = 0;
 		runConfig.CoinSum = 0;
-		runConfig.ucIsDebugMode = FALSE;
+		runConfig.ucIsDebugMode = TRUE;
 		runConfig.DeviceType = PAYTEF;
 		runConfig.Module4GContinousConnection = FALSE;
 		runConfig.DAMQueryDelaySec = 1;
 		
-		MemoryCopy((uint8_t *)runConfig.SeralNumber,(uint8_t *)ucDefaultSerialNumber[0],sizeof(ucDefaultSerialNumber));
-		MemoryCopy((uint8_t *)runConfig.DomainAddtion,(uint8_t *)ucDefaultDomainAddtion[0],sizeof(ucDefaultDomainAddtion));
-		MemoryCopy((uint8_t *)runConfig.SeverIP,(uint8_t *)ucDefaultServerIP[0],sizeof(ucDefaultServerIP));
-		MemoryCopy((uint8_t *)runConfig.SeverPort,(uint8_t *)ucDefaultServerPort[0],sizeof(ucDefaultServerPort));
-		MemoryCopy((uint8_t *)runConfig.PassWord,(uint8_t *)ucDefaultPassWord[0],sizeof(ucDefaultPassWord));
+		MemoryCopy((uint8_t *)runConfig.SeralNumber,(uint8_t *)&ucDefaultSerialNumber[0],strlen(ucDefaultSerialNumber));
+		MemoryCopy((uint8_t *)runConfig.DomainAddtion,(uint8_t *)&ucDefaultDomainAddtion[0],strlen(ucDefaultDomainAddtion));
+		MemoryCopy((uint8_t *)runConfig.SeverIP,(uint8_t *)&ucDefaultServerIP[0],strlen(ucDefaultServerIP));
+		MemoryCopy((uint8_t *)runConfig.SeverPort,(uint8_t *)&ucDefaultServerPort[0],strlen(ucDefaultServerPort));
+		MemoryCopy((uint8_t *)runConfig.PassWord,ucDefaultPassWord,sizeof(ucDefaultPassWord));
 		SetConnectTime();
 		runConfig.ConnectCount = 1;
 	}
@@ -317,15 +324,33 @@ void InitSoftWare()
 	
 	//falsh
 	GenerateDefalutFlashAndRunConfig();
+	//OTA
+	RemoteUpdataConfig.isJumpFlag = 0;
+	RemoteUpdataConfig.JumpAddr = 0;
 }
 
 int main(void)
 {
 	uint8_t head,tail;
 	enum EventId eventID;	
-//	nvic_vector_table_set(NVIC_VECTTAB_FLASH,0x28000);
-//	__set_PRIMASK(0); 
-//	SystemInit();
+	
+	if((FMC_READ(OTA_JUMPFLAG_ADDR)) == OTA_JUMPFLAG_VALUE)
+	{
+		switch(FMC_READ(OTA_JUMP_ADDR))
+		{
+			case OTA_APP2_ADDR:
+				nvic_vector_table_set(NVIC_VECTTAB_FLASH,OTA_APPJUMP_OFFSET1);
+				__set_PRIMASK(0); 
+				break;
+			case OTA_APP3_ADDR:
+				nvic_vector_table_set(NVIC_VECTTAB_FLASH,OTA_APPJUMP_OFFSET2);
+				__set_PRIMASK(0); 
+				break;
+			default:
+				break;
+		}
+	}
+	
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
 	Init_Fwdgt();
 	Master_IO_Init();
@@ -338,28 +363,77 @@ int main(void)
 	touchscreen_uartx_init();
 	TIMx_Init();
 	InitSoftWare();
-	fwdgt_counter_reload();
-	
-//#ifdef DEBUG_MAIN
-//	printf("*****************bootloader running*********************\r\n");	
-//	Jump_to_APP(FLASH_APP_ADDR);
-//	printf("********************************************************\r\n");
-//#endif	
 
 	fwdgt_counter_reload();
+	
 #ifdef DEBUG_MAIN
-	printf("***********************StartUp****************************\r\n");
+	printf("*****************bootloader running*********************\r\n");	
+#endif
+	RemoteUpdataConfig.JumpAddr = FMC_READ(OTA_JUMP_ADDR);
+	RemoteUpdataConfig.isJumpFlag = FMC_READ(OTA_JUMPFLAG_ADDR);
+
+	switch(RemoteUpdataConfig.JumpAddr)
+	{
+		case OTA_APP2_ADDR:
+			if(RemoteUpdataConfig.isJumpFlag != OTA_JUMPFLAG_VALUE)
+			{
+#ifdef DEBUG_MAIN
+				printf("Preparing to Jump to App2\r\n");	
+#endif				
+				Jump_to_APP(OTA_APP2_ADDR);
+			}
+			else
+			{
+#ifdef DEBUG_MAIN
+				ota_updata_write(OTA_APP2_ADDR,FALSE);
+				printf("is App2,updata flash\r\n");	
+#endif			
+			}
+			break;
+		case OTA_APP3_ADDR:
+			if(RemoteUpdataConfig.isJumpFlag != OTA_JUMPFLAG_VALUE)
+			{
+#ifdef DEBUG_MAIN
+				printf("Preparing to Jump to App3\r\n");	
+#endif				
+				Jump_to_APP(OTA_APP3_ADDR);
+			}
+			else
+			{
+#ifdef DEBUG_MAIN
+				ota_updata_write(OTA_APP3_ADDR,FALSE);
+				printf("is App3,updata flash\r\n");	
+#endif			
+			}
+			break;
+		default:
+#ifdef DEBUG_MAIN
+				printf("No New Version\r\n");	
+#endif	
+			break;
+	}
+#ifdef DEBUG_MAIN
+	printf("********************************************************\r\n");
+#endif
+	fwdgt_counter_reload();
+	
+#ifdef DEBUG_MAIN
+	RequestData(10000);
+	printf("***********************StartUp1****************************\r\n");
 	printf("CoinSum:%d\tCardSum:%d\r\n",runConfig.CoinSum,runConfig.CardSum);
 	printf("ucIsDebugMode:%d\r\nDeviceType:%d\r\n",runConfig.ucIsDebugMode,runConfig.DeviceType);
 	printf("Module4GContinousConnection:%d\r\nDAMQueryDelaySec:%d\r\n",runConfig.Module4GContinousConnection,runConfig.DAMQueryDelaySec);
-
-//	printf("SeralNumber:%s\r\n",runConfig.SeralNumber);
-//	printf("SeverIP:%s\r\n",runConfig.SeverIP);
-//	printf("SeverPort:%s\r\n",runConfig.SeverPort);
-//	printf("DomainAddtion:%s\r\n",runConfig.DomainAddtion);
-//	printf("ConnectTime:%02d:%02d:00\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1]);
-//	printf("ConnectCount:%d\r\n",runConfig.ConnectCount);
-//	printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
+	
+	RequestData(10000);
+	fwdgt_counter_reload();
+	printf("SeralNumber:%s\r\n",runConfig.SeralNumber);
+	printf("SeverIP:%s\r\n",runConfig.SeverIP);
+	printf("SeverPort:%s\r\n",runConfig.SeverPort);
+	printf("DomainAddtion:%s\r\n",runConfig.DomainAddtion);
+	printf("ConnectTime:%02d:%02d:00\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1]);
+	printf("ConnectCount:%d\r\n",runConfig.ConnectCount);
+	printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
+	RequestData(10000);
 	printf("**********************************************************\r\n");
 #endif	
 	for(;;)
