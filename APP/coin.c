@@ -7,14 +7,11 @@
 */
 void coin_uartx_init(void)
 {
-	/* 初始化时钟和对应的io口 */	//给投币机供电需要打开PB5,并设置为高电平
+	/* 初始化时钟和对应的io口 */	
 	rcu_periph_clock_enable(COIN_USART_RCC);
 	//PC12:TX  PD2:RX
 	gpio_init(COIN_USART_TX_GPIO, GPIO_MODE_AF_PP, GPIO_OSPEED_50MHZ, COIN_USART_TX_PIN);
 	gpio_init(COIN_USART_RX_GPIO, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, COIN_USART_RX_PIN);
-	//供电管脚初始化并拉高
-	gpio_init(COIN_POWER_GPIO, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, COIN_POWER_PIN);
-	gpio_bit_set(COIN_POWER_GPIO, COIN_POWER_PIN);
 	
 	//配置COIN_USART的工作参数
 	usart_deinit(COIN_USART);
@@ -66,7 +63,6 @@ void UART4_IRQHandler(void){
 	{
 		usart_interrupt_flag_clear(UART4, USART_INT_FLAG_RBNE);
 		temp = usart_data_receive(UART4);		
-//		printf("%02x ",temp);
 		AddDataToQueue(temp,(typQueuePoint *)&CoinInBufferPoint,(uint8_t *)&CoinInBuffer);
 	}
 	if(ucCoinValidatorStatus==QUERY_COIN_VALIDATOR)

@@ -164,7 +164,7 @@ void ProcessChannelOut()
 }
 
 
-void TIM1_Init(void)
+void TIM1_Init(void)//1us
 {
     timer_parameter_struct tim_struct = {0};
     
@@ -363,6 +363,9 @@ void TIMER3_IRQHandler(void)//15.62ms
 		{
 			ProcessChannelOut();
 		}
+		
+		if(gpio_input_bit_get(GPIOC,GPIO_PIN_13) == RESET) BATT_LED_ON;
+		else BATT_LED_OFF;
 }
 void TIMER4_IRQHandler(void)//200ms
 {
@@ -431,6 +434,29 @@ void TIMER4_IRQHandler(void)//200ms
 		ucModule4GCommand = IDLE;
 		AddDataToQueue(SEND_4G_COMMAND,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 	}
+	
+	if(BattChargeIndex < BattChargeCount)//超级电容充放电
+	{
+		if(gpio_input_bit_get(GPIOA,GPIO_PIN_0) == RESET)
+		{
+			gpio_bit_set(GPIOA,GPIO_PIN_0);//电容持续充电
+		}
+		BattChargeIndex++;
+	}
+	else
+	{
+		BattChargeIndex = 0;
+		if(BattChargeFlag == 0)
+		{
+			BattChargeFlag = 1;
+			AddDataToQueue(CHECK_BATT,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+		}
+		else
+		{
+			AddDataToQueue(CHECK_BATT,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+		}
+	}
+	
 }
 void TIMER5_IRQHandler(void)//100ms
 {

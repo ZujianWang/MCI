@@ -6,6 +6,7 @@
 #include "variables.h"
 #include "libarary.h"
 #include "wk2124.h"
+#include "timer.h"
 
 //外部INTERNAL   DATA:PB8  POWER:PB9(拉高)
 #define INTERNAL_PORT					GPIOB

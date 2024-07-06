@@ -3,21 +3,17 @@
 void Wk2124_SpiInit()
 {
 	spi_parameter_struct spi_init_struct;
-	rcu_periph_clock_enable(RCU_GPIOA);
-	rcu_periph_clock_enable(RCU_GPIOB);
-	rcu_periph_clock_enable(RCU_GPIOC);
 	rcu_periph_clock_enable(RCU_SPI1);
-	rcu_periph_clock_enable(RCU_AF);
 	
 	//RST
-	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_13);
-	gpio_bit_set(GPIOC, GPIO_PIN_13);
+	gpio_init(WK2124_PORT, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, WK2124_RST_PIN);
+	gpio_bit_set(WK2124_PORT, WK2124_RST_PIN);
 	//IRQ
-	gpio_init(GPIOA, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
-	nvic_irq_enable(EXTI0_IRQn,2,2);
-	gpio_exti_source_select(GPIO_PORT_SOURCE_GPIOA,GPIO_PIN_SOURCE_0);
-	exti_init(EXTI_0, EXTI_INTERRUPT, EXTI_TRIG_FALLING);
-	exti_interrupt_flag_clear(EXTI_0);	
+	gpio_init(WK2124_PORT, GPIO_MODE_IPU, GPIO_OSPEED_50MHZ, WK2124_IRQ_PIN);
+	nvic_irq_enable(EXTI10_15_IRQn,2,2);
+	gpio_exti_source_select(GPIO_PORT_SOURCE_GPIOE,GPIO_PIN_SOURCE_11);
+	exti_init(EXTI_11, EXTI_INTERRUPT, EXTI_TRIG_FALLING);
+	exti_interrupt_flag_clear(EXTI_11);	
 
 	//SPI
 	gpio_init(GPIOB, GPIO_MODE_AF_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_13);//SCK
@@ -56,14 +52,6 @@ uint8_t SPI_ReadWriteByte(uint8_t TxData)
 	return spi_i2s_data_receive(SPI1); //返回通过SPIx最近接收的数据					    
 }
 
-void EXTI0_IRQHandler(void)
-{
-	if (RESET != exti_interrupt_flag_get(EXTI_0)) 
-	{
-		exti_interrupt_flag_clear(EXTI_0);
-	}
-	WkUartProcess();
-}
 
 void SPI_CS_L(void)
 {
@@ -333,7 +321,7 @@ void Wk2124Init()//初始化WK2124
 //函数功能:数据处理。本函数主要实现把接收的数据
 uint8_t WkUartProcess(void)
 { 
-	uint8_t i,temp,rxlen=0;
+	uint8_t i=0,temp,rxlen=0;
 	uint8_t gifr,rxbuf[260];
 	gifr=WkReadGReg(WK2XXX_GIFR);
 	do{

@@ -7,6 +7,9 @@
 #include "Internal_flash.h"
 #include "libarary.h"
 #include "variables.h"
+#include "string.h"
+#include "stdio.h"
+#include "stdint.h"
 
 /* 2KB FLASH ตฺ254าณ*/ 
 #define FMC_PAGE_SIZE           	((uint16_t)0x800U)			/* bank0 2kB each page */
@@ -28,19 +31,19 @@
 #define APP3	0xCB
 #define APP_SIZE	80
 
-
+#define OTA_HEADER1 0xFC
+#define OTA_HEADER2 0xFA
 
 void ota_updata_write(uint32_t addr,uint8_t isJump);
 
 void fmc_erase_otaapp_pages(uint8_t appValue);
 void ota_updata_package(uint8_t appvalue,uint16_t packageId,uint8_t *buffer,uint16_t size);
 
-
-
-
-
-
-
-
+uint8_t GenerateRemoteStartCommand();
+uint8_t GenerateRemotePackageCommand();
+uint8_t GenerateRemoteEndCommand();
+uint8_t processRemoteUpdataStart();
+uint8_t processRemoteUpdataData();
+uint8_t processRemoteUpdataEnd();
 #endif /*__OTA_H__ */
 

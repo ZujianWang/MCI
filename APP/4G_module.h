@@ -10,6 +10,7 @@
 #include "timer.h"
 #include "libarary.h"
 #include "wk2124.h"
+#include "ota.h"
 
 #define MODULE_4G_USART 					USART0
 #define MODULE_4G_USART_RCC 			RCU_USART0

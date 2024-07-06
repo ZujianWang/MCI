@@ -14,7 +14,7 @@ void SendDAMCommand()
 	DAMOutBuffer[6] = (uint8_t)(crcValue>>8);
 	DAMOutBuffer[7] = (uint8_t)crcValue;
 	Wk2xxxTxChars(DAM_PORT,8,DAMOutBuffer);
-#ifdef DEBUG_DAM
+#ifdef DEBUG_SENSOR
 	printf("Query DAM Data!\r\n");
 #endif	
 }
@@ -55,7 +55,7 @@ void ProcessDAMInBuffer()
 	uint16_t currentDataLength;	
 	uint16_t ui16CurrentBufferHeadIndex=0;
 	
-#ifdef DEBUG_DAM
+#ifdef DEBUG_SENSOR
 	printf("RX:");
 	for(i=0;i<ReceiveLen;i++)
 	{
@@ -74,23 +74,23 @@ void ProcessDAMInBuffer()
 		
 		SSensorData[0] = (float)(SensorData[0]-819)/(4095-819)*30-30;//-30~0 kpa
 		if(SSensorData[0] < (-30)) SSensorData[0] = -30;
-		SensorData[0] = (uint16_t)(SSensorData[0]*100);
+		SensorData[0] = (int16_t)(SSensorData[0]*100);
 		SSensorData[1] = (float)(SensorData[1]-819)/(4095-819)*10;//0~10 bar
 		if(SSensorData[1] < 0) SSensorData[1] = 0;
-		SensorData[1] = (uint16_t)(SSensorData[1]*100);
+		SensorData[1] = (int16_t)(SSensorData[1]*100);
 		SSensorData[2] = (float)(SensorData[2]-819)/(4095-819)*200;//0~200 bar
 		if(SSensorData[2] < 0) SSensorData[2] = 0;
-		SensorData[2] = (uint16_t)(SSensorData[2]*100);
+		SensorData[2] = (int16_t)(SSensorData[2]*100);
 		
-#ifdef DEBUG_DAM
-		printf("SensorData1:%.2f\r\n",SSensorData[0]);
-		printf("SensorData1:%.2f\r\n",SSensorData[1]);
-		printf("SensorData2:%.2f\r\n",SSensorData[2]);
+#ifdef DEBUG_SENSOR
+		printf("SensorData1:%.2f\t%d\r\n",SSensorData[0],SensorData[0]);
+		printf("SensorData1:%.2f\t%d\r\n",SSensorData[1],SensorData[1]);
+		printf("SensorData2:%.2f\t%d\r\n",SSensorData[2],SensorData[2]);
 #endif	
 	}
 	else
 	{
-#ifdef DEBUG_DAM
+#ifdef DEBUG_SENSOR
 		printf("Process DAM Data ERR!\r\n");
 #endif
 	}

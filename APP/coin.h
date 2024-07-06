@@ -52,10 +52,6 @@
 #define	COIN_USART_TX_PIN		GPIO_PIN_12
 #define	COIN_USART_RX_PIN		GPIO_PIN_2
 
-//power:PB5
-#define COIN_POWER_GPIO			GPIOB
-#define COIN_POWER_PIN			GPIO_PIN_5
-
 void coin_uartx_init(void);
 void coin_uart_send_data(const uint8_t *data,uint16_t datalen);
 

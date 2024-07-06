@@ -113,7 +113,7 @@ void SendPaytefCommand()
 			uint16_t bufferLength = 0;
 			if (command == TELEVEND_CMD_RESET)
 			{
-				gpio_bit_reset(GPIOC, GPIO_PIN_2);
+				TELEVEND_LED_ON;
 				if(ucCoinValidatorStatus == DISABLE_COIN_VALIDATOR)
 				{
 					ucCoinValidatorStatus=INITIALIZE_COIN_VALIDATOR;
@@ -126,7 +126,7 @@ void SendPaytefCommand()
 			}
 			else if(command== TELEVEND_CMD_INFO)
 			{
-				gpio_bit_set(GPIOC, GPIO_PIN_2);
+				TELEVEND_LED_OFF;
 				bufferLength=GenerateMCIInfoCommand(TELEVEND_CMD_INFO);
 				ucPaytefResponseBytesCount = sizeof(ucDefaultCommandBytes);
 #ifdef DEBUG_PAYTEF
@@ -391,7 +391,7 @@ void ProcessCardTransaction()
 		ucCoinOutEnable=TRUE;
 		ucPulseOutType=PULSE_OUT_CARD;
 	
-		gpio_bit_reset(GPIOC, GPIO_PIN_1);
+		ADBLUE_LED_ON;
 }
 uint8_t ProcessWaitPulses()
 {
@@ -400,7 +400,7 @@ uint8_t ProcessWaitPulses()
 	if (ui16StartToWaitPulse >= ui16AdBlueFlowDelayCount)
 	{
 		waitPulseStop = TRUE;
-		gpio_bit_set(GPIOC, GPIO_PIN_1);
+		ADBLUE_LED_OFF;
 #ifdef DEBUG
 		printf("Normal Mode Wait Pulse Overtime, Reset AdBlue Status and Wait Keep Alive! \r\n");
 #endif
@@ -408,7 +408,7 @@ uint8_t ProcessWaitPulses()
 	else if (ucBottonPluse == 0)
 	{
 		waitPulseStop = TRUE;
-		gpio_bit_set(GPIOC, GPIO_PIN_1);
+		ADBLUE_LED_OFF;
 #ifdef DEBUG
 		printf("Normal Mode Pulse Finish, Reset AdBlue Status and Wait Keep Alive! \r\n");
 #endif

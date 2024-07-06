@@ -6,14 +6,13 @@
 #define DEBUG_MAIN		
 
 #ifdef DEBUG_MAIN
-//#define DEBUG_COIN		
+//#define DEBUG_COIN
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
-//#define DEBUG_MODULE4G
+#define DEBUG_MODULE4G
+#define DEBUG_OTA
 //#define DEBUG_SCREEN
-//#define DEBUG_TEMPERTURE
-//#define DEBUG_DAM
-//#define DEBUG_IOINTERRUPUTER
+//#define DEBUG_SENSOR
 #endif
 
 #define MCI2_MasterMCU_Version  "10.01.01"
@@ -21,7 +20,7 @@
 #define FALSE 0
 #define TRUE 1
 
-#define IN_BUFFER_LENGTH 	1024		//接收缓存长度
+#define IN_BUFFER_LENGTH 	512		//接收缓存长度
 #define OUT_BUFFER_LENGTH 256			//发送缓存长度
 #define EVENT_QUEUE_LENGTH 32			//事件队列长度
 
@@ -49,6 +48,7 @@ enum EventId
 	SEND_TOUCHSREEN_DATA,
 	GET_TEMPERTURE_DATA,
 	CHECK_PARA_BUFFER,
+	CHECK_BATT,
 	EVENTID
 };
 enum CoinValidatorStatus
@@ -172,8 +172,8 @@ extern const uint8_t ucDefaultCommandBytes[14];
 
 //===========================4G模块===================================
 #define MODULE4G_COMMAND_DELAY		5*3		//*200ms    	3s
-#define MODULE4G_TCP_CONNECT_DELAY 5*10  //*200ms    10s
-#define MODULE4G_TCP_REVEIVE_DELAY 5*6  //*200ms    6s
+#define MODULE4G_TCP_CONNECT_DELAY 5*6  //*200ms    6s
+#define MODULE4G_TCP_REVEIVE_DELAY 5*5  //*200ms    5s
 
 #define MODULE4G_TCP_KEEPALIVE_DELAY 5*60*5  //*200ms    60s*5=5min
 
@@ -202,11 +202,14 @@ enum EventSever
 	Sever_SignIn,
 	Sever_UploadSensorData,
 	Sever_Alarm,
+	Server_Remote_Begin,
+	Server_Remote_Updata,
+	Server_Remote_End,
 };
 
 extern uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];				//4G接收缓存
 extern uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
-extern uint8_t Module4GCommandBuffer[EVENT_QUEUE_LENGTH];
+extern uint8_t Module4GCommandBuffer[IN_BUFFER_LENGTH];
 
 
 extern typQueuePoint Module4GInBufferPoint;
@@ -221,7 +224,7 @@ extern uint8_t ucModule4GOverTimeCount;
 extern uint8_t ucModule4GOverTimeIndex;
 extern uint8_t SIMOperator[10];
 extern uint8_t ucSIMOperatorLen;
-extern uint8_t Alarm[5];
+extern uint8_t Alarm[7];
 extern uint8_t IsConnectServer;
 extern uint8_t IsProcessReceive;
 extern uint8_t processNextSubCommand;
@@ -332,6 +335,7 @@ extern uint8_t ucDefaultPassWord[8];
 extern uint8_t ucDefaultReturnMainScreen[8];
 
 //=======================================OTA========================================
+#define OTA_BUFFER_LENGTH	1024
 
 typedef struct
 {
@@ -340,6 +344,24 @@ typedef struct
 }RemoteUpdataTyp;
 
 extern RemoteUpdataTyp RemoteUpdataConfig;
+
+extern uint8_t OTABuffer[OTA_BUFFER_LENGTH];
+
+extern uint8_t RemoteVersion[3];
+extern uint8_t PackageWriteApp;
+
+extern uint16_t PackageId;
+extern uint16_t PackageSize;
+extern uint16_t PackageSum;
+
+//============================================BATT=================================================
+#define BATT_CHARGE_TIME 	5*60*60 //30min
+
+extern uint8_t BattChargeFlag;
+extern uint16_t BattChargeIndex;
+extern uint16_t BattChargeCount;
+
+
 
 
 #endif /*__MASTER_VARIABIES_H__ */

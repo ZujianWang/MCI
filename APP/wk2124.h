@@ -4,6 +4,13 @@
 #include "gd32f30x.h"
 #include "stdio.h"
 #include "variables.h"
+#include "libarary.h"
+#include "timer.h"
+
+#define WK2124_PORT				GPIOE
+#define WK2124_RST_PIN		GPIO_PIN_12
+#define WK2124_IRQ_PIN		GPIO_PIN_11
+
 
 /****************************************************/
 /*External clock=11.0592Mhz*/

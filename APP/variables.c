@@ -65,7 +65,7 @@ const uint8_t ucDefaultCommandBytes[14] = {0xFA,0xFA,0x00,0x0A,0x00,0x00,0x00,0x
 //====================================4G 模块相关变量==================================================
 uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];		//4G模块接收缓存
 uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
-uint8_t Module4GCommandBuffer[EVENT_QUEUE_LENGTH];
+uint8_t Module4GCommandBuffer[IN_BUFFER_LENGTH];
 
 typQueuePoint Module4GInBufferPoint;
 typQueuePoint Module4GCommandBufferPoint;
@@ -79,7 +79,7 @@ uint8_t ucModule4GOverTimeCount;
 uint8_t ucModule4GOverTimeIndex;
 uint8_t SIMOperator[10];
 uint8_t ucSIMOperatorLen;
-uint8_t Alarm[5];
+uint8_t Alarm[7];
 uint8_t IsConnectServer;
 uint8_t IsProcessReceive;
 uint8_t processNextSubCommand;
@@ -91,7 +91,7 @@ uint16_t ucTCPReceiveIndex;
 uint16_t ucTCPReceiveCount;
 
 
-uint8_t ucDefaultConnectTime[8] = "20:00:00";
+uint8_t ucDefaultConnectTime[8] = "23:00:00";
 uint8_t ucDefaultSerialNumber[20] = "123456789abcdef";
 uint8_t ucDefaultDomainAddtion[32] = "www.airservservertest.cn";
 uint8_t ucDefaultServerIP[16] = "47.116.190.252";
@@ -137,7 +137,20 @@ uint8_t ucDefaultReturnMainScreen[8] = {0xA5,0x5A,0x04,0x80,0x03,0x00,0x00};
 
 
 //============================================OTA=================================================
+uint8_t OTABuffer[OTA_BUFFER_LENGTH];
+
+uint8_t RemoteVersion[3];
+uint8_t PackageWriteApp;
+
+uint16_t PackageId;
+uint16_t PackageSize;
+uint16_t PackageSum;
+
 RemoteUpdataTyp RemoteUpdataConfig;
 
+//============================================BATT=================================================
+uint8_t BattChargeFlag;
+uint16_t BattChargeIndex;
+uint16_t BattChargeCount;
 //==============================================END==================================================//
 

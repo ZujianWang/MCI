@@ -1,6 +1,6 @@
 #include "4G_module.h"
 
-const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,20,20,5,5,5,5,5,8,6,0};
+const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,20,20,5,5,5,5,5,8,15,0};
 
 void module_4g_uartx_init(void)
 {
@@ -242,6 +242,24 @@ uint8_t Generate4GModuleSendData()
 		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
 		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 	}
+	else if(ucModule4GSubCommand == Server_Remote_Begin)
+	{
+		dataIndex = GenerateRemoteStartCommand();
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
+	}
+	else if(ucModule4GSubCommand == Server_Remote_Updata)
+	{
+		dataIndex = GenerateRemotePackageCommand();
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
+	}
+	else if(ucModule4GSubCommand == Server_Remote_End)
+	{
+		dataIndex = GenerateRemoteEndCommand();
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
+	}	
 	else
 	{
 		dataIndex = Generate4GModuleKeepAliveCommand();
@@ -267,6 +285,7 @@ void Proccess4GModuleCommand()
 			if(Module4GCommandBufferPoint.QueueLen == 0)
 			{
 				ClearQueue((typQueuePoint *)&Module4GCommandBufferPoint);
+				MemorySet(Module4GCommandBuffer,0,sizeof(Module4GCommandBuffer));
 			}
 		}
 		else
@@ -839,6 +858,18 @@ uint8_t Proccess4GModuleData()
 				}					
 			}			
 		}
+		else if(ucModule4GSubCommand == Server_Remote_Begin)
+		{
+			return processRemoteUpdataStart();
+		}
+		else if(ucModule4GSubCommand == Server_Remote_Updata)
+		{
+			return processRemoteUpdataData();
+		}
+		else if(ucModule4GSubCommand == Server_Remote_End)
+		{
+			return processRemoteUpdataEnd();
+		}
 		else if(ucModule4GSubCommand == Sever_KeepAlive)
 		{
 			pEnd = (uint8_t*)strstr((uint8_t*)pStart, "@");
@@ -881,17 +912,35 @@ uint8_t Proccess4GModuleData()
 
 void Proccess4GModuleUARTInBuffer()
 {
-	uint8_t i,processStatus;
+	uint16_t i,processStatus;
 	processStatus=FALSE;
 	ucModule4GCommandIndex=0;
 
 	if(Module4GInBufferPoint.QueueLen>0)
 	{
 #ifdef DEBUG_MODULE4G
-		for(i=0;i<Module4GInBufferPoint.QueueLen;i++)
+		if((ucModule4GCommand == QISEND)&&(ucModule4GSubCommand == Server_Remote_Updata))
 		{
-			uint8_t dataValue=Module4GInBuffer[i];
-			printf("%c",dataValue);
+			printf("Remote Updata Data\r\n");
+//			printf("\r\n");
+//			for(i=0;i<Module4GInBufferPoint.QueueLen;i++)
+//			{
+//				uint8_t dataValue=Module4GInBuffer[i];
+//				if((i!=0)&&(i%32 == 0)) 
+//				{
+//					printf("\r\n");
+//					RequestData(200);
+//				}
+//				printf("%02x ",dataValue);
+//			}
+		}
+		else
+		{
+			for(i=0;i<Module4GInBufferPoint.QueueLen;i++)
+			{
+				uint8_t dataValue=Module4GInBuffer[i];
+				printf("%c",dataValue);
+			}
 		}
 		printf("\r\n");
 #endif
@@ -926,6 +975,7 @@ void Proccess4GModuleUARTInBuffer()
 		IsProcessReceive = FALSE;
 		ucModule4GOverTimeIndex=0;
 		ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
+		MemorySet(Module4GInBuffer,0,sizeof(Module4GInBuffer));
 	}
 	else
 	{
@@ -933,6 +983,7 @@ void Proccess4GModuleUARTInBuffer()
 		ucModule4GOverTimeIndex++;
 		IsProcessReceive = FALSE;
 		ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
+		MemorySet(Module4GInBuffer,0,sizeof(Module4GInBuffer));
 		if(ucModule4GOverTimeIndex >= ucModule4GOverTimeCount)
 		{		
 			ucModule4GCommand=QICLOSE;

@@ -208,10 +208,38 @@ void RTC_IRQHandler(void)
 				ucModule4GCommand = QPOW; 
 			}
 		}
-#ifdef DEBUG_IOINTERRUPUTER		
+#ifdef DEBUG_MAIN		
 		printf("%02d:%02d:%02d  Connecting Server SignIn\r\n",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 #endif
 	}
+//	if(CurrentTime[5] == 0 && CurrentTime[6] == 30 && CurrentTime[7] == 0)//每天00:30:00检查更新
+//	{
+//		AddDataToQueue(Server_Remote_Begin,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+//		if(runConfig.Module4GContinousConnection)
+//		{
+//			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+//		}
+//		else
+//		{
+//			if(ucModule4GCommand == IDLE)
+//			{
+//				ucModule4GCommand = QPOW; 
+//			}
+//			IsConnectServer = TRUE;
+//		}		
+//#ifdef DEBUG_MAIN				
+//		printf("%02d:%02d:%02d  Check Remote Version\r\n",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
+//#endif
+//	}	
+	
+	if((CurrentTime[6]%5 == 0)&&(CurrentTime[7] == 0))
+	{
+#ifdef DEBUG_MAIN	
+		printf("Time：%02d:%02d:%02d ",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
+		printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
+#endif	
+	}
+	
 //	if((CurrentTime[6]%30) == 0 && CurrentTime[7] == 0)//每30min则上传数据
 //	{
 //		AddDataToQueue(Sever_UploadSensorData,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
@@ -227,7 +255,7 @@ void RTC_IRQHandler(void)
 //			}
 //			IsConnectServer = TRUE;
 //		}		
-//#ifdef DEBUG_IOINTERRUPUTER				
+//#ifdef DEBUG_MAIN				
 //		printf("%02d:%02d:%02d  Connecting Server UploadSensorData\r\n",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 //#endif
 //	}

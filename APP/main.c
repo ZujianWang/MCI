@@ -167,7 +167,7 @@ void GenerateDefalutFlashAndRunConfig()
 		FlashConfig.ConnectTime[1] = runConfig.ConnectTime[1];
 		FlashConfig.ConnectTime[2] = runConfig.ConnectTime[2];
 		FlashConfig.ConnectCount = runConfig.ConnectCount;
-//		flash_updata_write_frame();
+		flash_updata_write_frame();
 		printf("first load\r\n");
 	}
 }
@@ -186,6 +186,7 @@ void InitSoftWare()
 	Execute[SEND_TOUCHSREEN_DATA-1]=SendTouchScreenData;
 	Execute[GET_TEMPERTURE_DATA-1]=GetTempertureData;
 	Execute[CHECK_PARA_BUFFER-1]=ProcessTouchScreenUARTInBuffer;
+	Execute[CHECK_BATT-1]=Detect_BATT;
 
 	//事件队列初始化
 	EventQueuePoint.Head=0;
@@ -257,7 +258,7 @@ void InitSoftWare()
 	Module4GCommandBufferPoint.Head=0;
 	Module4GCommandBufferPoint.Tail=0;
 	Module4GCommandBufferPoint.QueueLen=0;
-	Module4GCommandBufferPoint.Len=EVENT_QUEUE_LENGTH;
+	Module4GCommandBufferPoint.Len=IN_BUFFER_LENGTH;
 	
 	ucModule4GCommand=0;
 	ucModule4GSubCommand=0;
@@ -280,7 +281,6 @@ void InitSoftWare()
 	
 	ucDAMCommandWaitIndex = 0;
 	ucDAMCommandWaitCount = 3;
-//	ucQuerySlaveNoResponseCount = 0;
 	MemorySet((uint8_t *)&SensorData,0,6);
 	MemorySet((uint8_t *)&SSensorData,0,6);
 
@@ -327,13 +327,24 @@ void InitSoftWare()
 	//OTA
 	RemoteUpdataConfig.isJumpFlag = 0;
 	RemoteUpdataConfig.JumpAddr = 0;
+	
+	MemorySet((uint8_t *)OTABuffer,0,sizeof(OTABuffer));
+	PackageId = 140;
+	PackageSize = 0;
+	PackageSum = 0;
+	PackageWriteApp = 0;
+	
+	//充电相关参数
+	BattChargeFlag = 0;
+	BattChargeIndex = 0;
+	BattChargeCount = BATT_CHARGE_TIME;
 }
 
 int main(void)
 {
 	uint8_t head,tail;
-	enum EventId eventID;	
-	
+	enum EventId eventID;
+
 	if((FMC_READ(OTA_JUMPFLAG_ADDR)) == OTA_JUMPFLAG_VALUE)
 	{
 		switch(FMC_READ(OTA_JUMP_ADDR))
@@ -352,7 +363,7 @@ int main(void)
 	}
 	
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
-	Init_Fwdgt();
+//	Init_Fwdgt();
 	Master_IO_Init();
 	Wk2124Init();
 	coin_uartx_init();
@@ -436,9 +447,27 @@ int main(void)
 	RequestData(10000);
 	printf("**********************************************************\r\n");
 #endif	
+
+	//上电签到
+	AddDataToQueue(Sever_SignIn,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+	IsConnectServer = TRUE;
+	ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+	ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
+	if(runConfig.Module4GContinousConnection)
+	{
+		ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+	}
+	else
+	{
+		if(ucModule4GCommand == IDLE)
+		{
+			ucModule4GCommand = QPOW; 
+		}
+	}
+
+
 	for(;;)
 	{	
-//		printf("2\r\n");
 		head=EventQueuePoint.Head;
 		tail=EventQueuePoint.Tail;
 		if(head==tail)//若没有事件发生，则重新查询
@@ -457,12 +486,17 @@ int main(void)
 				if(Execute[eventID]!=0)
 				{
 					(Execute[eventID])();
-					gpio_bit_write(GPIOC, GPIO_PIN_0,(1-gpio_output_bit_get(GPIOC, GPIO_PIN_0)));
+					RUN_LED_TOGGLE;
 					//喂狗操作//
 					fwdgt_counter_reload();
 				}
 				if(head>=EventQueuePoint.Len)
 					head=0;		
+				if((!gpio_input_bit_get(GPIOC,GPIO_PIN_13))&&
+					(!gpio_output_bit_get(TOUCHSCREEN_POWER_GPIO,TOUCHSCREEN_POWER_PIN)))
+				{
+					gpio_bit_set(TOUCHSCREEN_POWER_GPIO, TOUCHSCREEN_POWER_PIN);
+				}
 			}while(head!=tail);
 			EventQueuePoint.Head=tail;
 			EventQueuePoint.QueueLen=0;
