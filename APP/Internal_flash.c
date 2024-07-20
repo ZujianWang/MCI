@@ -67,21 +67,21 @@ void flash_updata_write_frame()
 	temp = (uint32_t)runConfig.DAMQueryDelaySec;
 	fmc_program(temp,FLASH_DAMDELAY_ADDR);
 	//–Ú¡–∫≈
-	temp = ((uint32_t)runConfig.SeralNumber[0]<<24)+((uint32_t)runConfig.SeralNumber[1]<<16)+
-					((uint32_t)runConfig.SeralNumber[2]<<8)+runConfig.SeralNumber[3];
-	fmc_program(temp,FLASH_SERALNUMBER_ADDR1);
-	temp = ((uint32_t)runConfig.SeralNumber[4]<<24)+((uint32_t)runConfig.SeralNumber[5]<<16)+
-					((uint32_t)runConfig.SeralNumber[6]<<8)+runConfig.SeralNumber[7];
-	fmc_program(temp,FLASH_SERALNUMBER_ADDR2);
-	temp = ((uint32_t)runConfig.SeralNumber[8]<<24)+((uint32_t)runConfig.SeralNumber[9]<<16)+
-					((uint32_t)runConfig.SeralNumber[10]<<8)+runConfig.SeralNumber[11];
-	fmc_program(temp,FLASH_SERALNUMBER_ADDR3);
-	temp = ((uint32_t)runConfig.SeralNumber[12]<<24)+((uint32_t)runConfig.SeralNumber[13]<<16)+
-					((uint32_t)runConfig.SeralNumber[14]<<8)+runConfig.SeralNumber[15];
-	fmc_program(temp,FLASH_SERALNUMBER_ADDR4);
-	temp = ((uint32_t)runConfig.SeralNumber[16]<<24)+((uint32_t)runConfig.SeralNumber[17]<<16)+
-					((uint32_t)runConfig.SeralNumber[18]<<8)+runConfig.SeralNumber[19];
-	fmc_program(temp,FLASH_SERALNUMBER_ADDR5);
+	temp = ((uint32_t)runConfig.SerialNumber[0]<<24)+((uint32_t)runConfig.SerialNumber[1]<<16)+
+					((uint32_t)runConfig.SerialNumber[2]<<8)+runConfig.SerialNumber[3];
+	fmc_program(temp,FLASH_SerialNumber_ADDR1);
+	temp = ((uint32_t)runConfig.SerialNumber[4]<<24)+((uint32_t)runConfig.SerialNumber[5]<<16)+
+					((uint32_t)runConfig.SerialNumber[6]<<8)+runConfig.SerialNumber[7];
+	fmc_program(temp,FLASH_SerialNumber_ADDR2);
+	temp = ((uint32_t)runConfig.SerialNumber[8]<<24)+((uint32_t)runConfig.SerialNumber[9]<<16)+
+					((uint32_t)runConfig.SerialNumber[10]<<8)+runConfig.SerialNumber[11];
+	fmc_program(temp,FLASH_SerialNumber_ADDR3);
+	temp = ((uint32_t)runConfig.SerialNumber[12]<<24)+((uint32_t)runConfig.SerialNumber[13]<<16)+
+					((uint32_t)runConfig.SerialNumber[14]<<8)+runConfig.SerialNumber[15];
+	fmc_program(temp,FLASH_SerialNumber_ADDR4);
+	temp = ((uint32_t)runConfig.SerialNumber[16]<<24)+((uint32_t)runConfig.SerialNumber[17]<<16)+
+					((uint32_t)runConfig.SerialNumber[18]<<8)+runConfig.SerialNumber[19];
+	fmc_program(temp,FLASH_SerialNumber_ADDR5);
 	//ip
 	temp = ((uint32_t)runConfig.SeverIP[0]<<24)+((uint32_t)runConfig.SeverIP[1]<<16)+
 					((uint32_t)runConfig.SeverIP[2]<<8)+runConfig.SeverIP[3];
@@ -162,31 +162,31 @@ void flash_updata_read_frame()
 	temp = FMC_READ(FLASH_DAMDELAY_ADDR);
 	FlashConfig.DAMQueryDelaySec = (uint16_t)temp;
 	
-	temp = FMC_READ(FLASH_SERALNUMBER_ADDR1);
-	FlashConfig.SeralNumber[0] = (uint8_t)(temp>>24);
-	FlashConfig.SeralNumber[1] = (uint8_t)(temp>>16);
-	FlashConfig.SeralNumber[2] = (uint8_t)(temp>>8);
-	FlashConfig.SeralNumber[3] = (uint8_t)temp;
-	temp = FMC_READ(FLASH_SERALNUMBER_ADDR2);
-	FlashConfig.SeralNumber[4] = (uint8_t)(temp>>24);
-	FlashConfig.SeralNumber[5] = (uint8_t)(temp>>16);
-	FlashConfig.SeralNumber[6] = (uint8_t)(temp>>8);
-	FlashConfig.SeralNumber[7] = (uint8_t)temp;
-	temp = FMC_READ(FLASH_SERALNUMBER_ADDR3);
-	FlashConfig.SeralNumber[8] = (uint8_t)(temp>>24);
-	FlashConfig.SeralNumber[9] = (uint8_t)(temp>>16);
-	FlashConfig.SeralNumber[10] = (uint8_t)(temp>>8);
-	FlashConfig.SeralNumber[11] = (uint8_t)temp;
-	temp = FMC_READ(FLASH_SERALNUMBER_ADDR4);
-	FlashConfig.SeralNumber[12] = (uint8_t)(temp>>24);
-	FlashConfig.SeralNumber[13] = (uint8_t)(temp>>16);
-	FlashConfig.SeralNumber[14] = (uint8_t)(temp>>8);
-	FlashConfig.SeralNumber[15] = (uint8_t)temp;
-	temp = FMC_READ(FLASH_SERALNUMBER_ADDR5);
-	FlashConfig.SeralNumber[16] = (uint8_t)(temp>>24);
-	FlashConfig.SeralNumber[17] = (uint8_t)(temp>>16);
-	FlashConfig.SeralNumber[18] = (uint8_t)(temp>>8);
-	FlashConfig.SeralNumber[19] = (uint8_t)temp;
+	temp = FMC_READ(FLASH_SerialNumber_ADDR1);
+	FlashConfig.SerialNumber[0] = (uint8_t)(temp>>24);
+	FlashConfig.SerialNumber[1] = (uint8_t)(temp>>16);
+	FlashConfig.SerialNumber[2] = (uint8_t)(temp>>8);
+	FlashConfig.SerialNumber[3] = (uint8_t)temp;
+	temp = FMC_READ(FLASH_SerialNumber_ADDR2);
+	FlashConfig.SerialNumber[4] = (uint8_t)(temp>>24);
+	FlashConfig.SerialNumber[5] = (uint8_t)(temp>>16);
+	FlashConfig.SerialNumber[6] = (uint8_t)(temp>>8);
+	FlashConfig.SerialNumber[7] = (uint8_t)temp;
+	temp = FMC_READ(FLASH_SerialNumber_ADDR3);
+	FlashConfig.SerialNumber[8] = (uint8_t)(temp>>24);
+	FlashConfig.SerialNumber[9] = (uint8_t)(temp>>16);
+	FlashConfig.SerialNumber[10] = (uint8_t)(temp>>8);
+	FlashConfig.SerialNumber[11] = (uint8_t)temp;
+	temp = FMC_READ(FLASH_SerialNumber_ADDR4);
+	FlashConfig.SerialNumber[12] = (uint8_t)(temp>>24);
+	FlashConfig.SerialNumber[13] = (uint8_t)(temp>>16);
+	FlashConfig.SerialNumber[14] = (uint8_t)(temp>>8);
+	FlashConfig.SerialNumber[15] = (uint8_t)temp;
+	temp = FMC_READ(FLASH_SerialNumber_ADDR5);
+	FlashConfig.SerialNumber[16] = (uint8_t)(temp>>24);
+	FlashConfig.SerialNumber[17] = (uint8_t)(temp>>16);
+	FlashConfig.SerialNumber[18] = (uint8_t)(temp>>8);
+	FlashConfig.SerialNumber[19] = (uint8_t)temp;
 	
 	temp = FMC_READ(FLASH_IP_ADDR1);
 	FlashConfig.SeverIP[0] = (uint8_t)(temp>>24);

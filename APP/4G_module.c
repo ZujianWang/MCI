@@ -1,6 +1,6 @@
 #include "4G_module.h"
 
-const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,20,20,5,5,5,5,5,8,15,0};
+const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,20,20,5,5,5,5,5,8,7,0};
 
 void module_4g_uartx_init(void)
 {
@@ -112,8 +112,8 @@ uint8_t Generate4GModuleSignInCommand()
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '0';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
-	dataIndex += strlen(runConfig.SeralNumber);
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
+	dataIndex += strlen(runConfig.SerialNumber);
 	Module4GOutBuffer[dataIndex++] = ';';
 	//master Version
 	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[0]);
@@ -170,8 +170,8 @@ uint8_t Generate4GModuleUploadDataCommand()
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '1';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
-	dataIndex += strlen(runConfig.SeralNumber);
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
+	dataIndex += strlen(runConfig.SerialNumber);
 	Module4GOutBuffer[dataIndex++] = ';';
 	for(i=0;i<6;i++)
 	{
@@ -192,8 +192,8 @@ uint8_t Generate4GModuleAlarmCommand()
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '2';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
-	dataIndex += strlen(runConfig.SeralNumber);
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
+	dataIndex += strlen(runConfig.SerialNumber);
 	Module4GOutBuffer[dataIndex++] = ';';
 	for(i=0;i<sizeof(Alarm);i++)
 	{
@@ -212,8 +212,8 @@ uint8_t Generate4GModuleKeepAliveCommand()
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '3';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
-	dataIndex += strlen(runConfig.SeralNumber);
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
+	dataIndex += strlen(runConfig.SerialNumber);
 	Module4GOutBuffer[dataIndex++] = ';';
 	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"KEEP",strlen("KEEP"));
 	dataIndex += strlen("KEEP");
@@ -628,8 +628,8 @@ uint8_t Proccess4GModuleData()
 		pStart = pEnd+1;
 		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ":");
 		pStart = pEnd+2;
-		MemoryCopy(runConfig.SeralNumber,pStart,20);
-		printf("SeralNumber:%s\r\n",runConfig.SeralNumber);
+		MemoryCopy(runConfig.SerialNumber,pStart,20);
+		printf("SerialNumber:%s\r\n",runConfig.SerialNumber);
 		return TRUE;			
 	}	
 	else if(ucModule4GCommand == CGDCONT)//²éÑ¯APN²¢±£´æ

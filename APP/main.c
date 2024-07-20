@@ -107,7 +107,7 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		runConfig.Module4GContinousConnection = FlashConfig.Module4GContinousConnection;
 		runConfig.DAMQueryDelaySec = FlashConfig.DAMQueryDelaySec;
 		
-		MemoryCopy((uint8_t *)runConfig.SeralNumber,FlashConfig.SeralNumber,sizeof(FlashConfig.SeralNumber));
+		MemoryCopy((uint8_t *)runConfig.SerialNumber,FlashConfig.SerialNumber,sizeof(FlashConfig.SerialNumber));
 		MemoryCopy((uint8_t *)runConfig.DomainAddtion,FlashConfig.DomainAddtion,sizeof(FlashConfig.DomainAddtion));
 		MemoryCopy((uint8_t *)runConfig.SeverIP,FlashConfig.SeverIP,sizeof(FlashConfig.SeverIP));
 		MemoryCopy((uint8_t *)runConfig.SeverPort,FlashConfig.SeverPort,sizeof(FlashConfig.SeverPort));
@@ -127,7 +127,7 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		runConfig.Module4GContinousConnection = FALSE;
 		runConfig.DAMQueryDelaySec = 1;
 		
-		MemoryCopy((uint8_t *)runConfig.SeralNumber,(uint8_t *)&ucDefaultSerialNumber[0],strlen(ucDefaultSerialNumber));
+		MemoryCopy((uint8_t *)runConfig.SerialNumber,(uint8_t *)&ucDefaultSerialNumber[0],strlen(ucDefaultSerialNumber));
 		MemoryCopy((uint8_t *)runConfig.DomainAddtion,(uint8_t *)&ucDefaultDomainAddtion[0],strlen(ucDefaultDomainAddtion));
 		MemoryCopy((uint8_t *)runConfig.SeverIP,(uint8_t *)&ucDefaultServerIP[0],strlen(ucDefaultServerIP));
 		MemoryCopy((uint8_t *)runConfig.SeverPort,(uint8_t *)&ucDefaultServerPort[0],strlen(ucDefaultServerPort));
@@ -159,7 +159,7 @@ void GenerateDefalutFlashAndRunConfig()
 		FlashConfig.Module4GContinousConnection = runConfig.Module4GContinousConnection;
 		FlashConfig.DAMQueryDelaySec = runConfig.DAMQueryDelaySec;
 		
-		MemoryCopy((uint8_t *)FlashConfig.SeralNumber,runConfig.SeralNumber,sizeof(FlashConfig.SeralNumber));
+		MemoryCopy((uint8_t *)FlashConfig.SerialNumber,runConfig.SerialNumber,sizeof(FlashConfig.SerialNumber));
 		MemoryCopy((uint8_t *)FlashConfig.DomainAddtion,runConfig.DomainAddtion,sizeof(FlashConfig.DomainAddtion));
 		MemoryCopy((uint8_t *)FlashConfig.SeverIP,runConfig.SeverIP,sizeof(FlashConfig.SeverIP));
 		MemoryCopy((uint8_t *)FlashConfig.SeverPort,runConfig.SeverPort,sizeof(FlashConfig.SeverPort));
@@ -308,7 +308,7 @@ void InitSoftWare()
 	TouchScreenRunConfig.ConnectMinute = 0;
 	TouchScreenRunConfig.ConnectSec = 0;
 	TouchScreenRunConfig.ConnectCount = 0;
-	MemorySet((uint8_t *)TouchScreenRunConfig.SeralNumber,0,sizeof(TouchScreenRunConfig.SeralNumber));
+	MemorySet((uint8_t *)TouchScreenRunConfig.SerialNumber,0,sizeof(TouchScreenRunConfig.SerialNumber));
 	MemorySet((uint8_t *)TouchScreenRunConfig.Domainaddtion,0,sizeof(TouchScreenRunConfig.Domainaddtion));
 	MemorySet((uint8_t *)TouchScreenRunConfig.SeverIp,0,sizeof(TouchScreenRunConfig.SeverIp));
 	
@@ -329,7 +329,7 @@ void InitSoftWare()
 	RemoteUpdataConfig.JumpAddr = 0;
 	
 	MemorySet((uint8_t *)OTABuffer,0,sizeof(OTABuffer));
-	PackageId = 140;
+	PackageId = 0;
 	PackageSize = 0;
 	PackageSum = 0;
 	PackageWriteApp = 0;
@@ -430,14 +430,14 @@ int main(void)
 	
 #ifdef DEBUG_MAIN
 	RequestData(10000);
-	printf("***********************StartUp1****************************\r\n");
+	printf("***********************StartUp****************************\r\n");
 	printf("CoinSum:%d\tCardSum:%d\r\n",runConfig.CoinSum,runConfig.CardSum);
 	printf("ucIsDebugMode:%d\r\nDeviceType:%d\r\n",runConfig.ucIsDebugMode,runConfig.DeviceType);
 	printf("Module4GContinousConnection:%d\r\nDAMQueryDelaySec:%d\r\n",runConfig.Module4GContinousConnection,runConfig.DAMQueryDelaySec);
 	
 	RequestData(10000);
 	fwdgt_counter_reload();
-	printf("SeralNumber:%s\r\n",runConfig.SeralNumber);
+	printf("SerialNumber:%s\r\n",runConfig.SerialNumber);
 	printf("SeverIP:%s\r\n",runConfig.SeverIP);
 	printf("SeverPort:%s\r\n",runConfig.SeverPort);
 	printf("DomainAddtion:%s\r\n",runConfig.DomainAddtion);

@@ -9,13 +9,13 @@
 //#define DEBUG_COIN
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
-#define DEBUG_MODULE4G
-#define DEBUG_OTA
+//#define DEBUG_MODULE4G
+//#define DEBUG_OTA
 //#define DEBUG_SCREEN
 //#define DEBUG_SENSOR
 #endif
 
-#define MCI2_MasterMCU_Version  "10.01.01"
+#define MCI2_MasterMCU_Version  "10.01.01_APP2"
 
 #define FALSE 0
 #define TRUE 1
@@ -112,7 +112,7 @@ typedef struct
 	uint16_t DeviceType;
 	uint16_t Module4GContinousConnection;
 	
-	uint8_t SeralNumber[21];
+	uint8_t SerialNumber[21];
 	uint8_t SeverIP[16];								
 	uint8_t SeverPort[6];	
 	uint8_t DomainAddtion[32];	
@@ -278,7 +278,7 @@ typedef struct
 	uint16_t ConnectMinute;
 	uint16_t ConnectSec;
 	uint16_t ConnectCount;
-	uint8_t SeralNumber[20];
+	uint8_t SerialNumber[20];
 	uint8_t Domainaddtion[32];
 	uint8_t SeverIp[16];
 	
@@ -306,7 +306,7 @@ typedef struct
 	uint16_t DeviceType;
 	uint16_t Module4GContinousConnection;
 	
-	uint8_t SeralNumber[20];
+	uint8_t SerialNumber[20];
 	uint8_t SeverIP[16];								
 	uint8_t SeverPort[6];	
 	uint8_t DomainAddtion[32];	

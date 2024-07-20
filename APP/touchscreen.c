@@ -156,8 +156,8 @@ uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
 	buffer[i++] = TOUCHSCREEN_4GCFG1;
 	buffer[i++] = TOUCHSCREEN_4GCFG2;
 	
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeralNumber,sizeof(TouchScreenRunConfig.SeralNumber));
-	i+=sizeof(TouchScreenRunConfig.SeralNumber);
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SerialNumber,sizeof(TouchScreenRunConfig.SerialNumber));
+	i+=sizeof(TouchScreenRunConfig.SerialNumber);
 	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.DomainAddtion,sizeof(runConfig.DomainAddtion));
 	i+=sizeof(runConfig.DomainAddtion);
 	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeverIP,sizeof(runConfig.SeverIP));
@@ -266,8 +266,8 @@ uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	uint16_t i=0;
 	uint16_t temp=0;
 	
-	MemoryCopy((uint8_t *)&TouchScreenRunConfig.SeralNumber[0],(uint8_t *)&inBuffer[i],sizeof(TouchScreenRunConfig.SeralNumber));//16
-	i += sizeof(TouchScreenRunConfig.SeralNumber);
+	MemoryCopy((uint8_t *)&TouchScreenRunConfig.SerialNumber[0],(uint8_t *)&inBuffer[i],sizeof(TouchScreenRunConfig.SerialNumber));//16
+	i += sizeof(TouchScreenRunConfig.SerialNumber);
 	MemoryCopy((uint8_t *)&runConfig.DomainAddtion,(uint8_t *)&inBuffer[i],sizeof(runConfig.DomainAddtion));
 	i += sizeof(runConfig.DomainAddtion);
 	MemoryCopy((uint8_t *)&runConfig.SeverIP[0],(uint8_t *)&inBuffer[i],sizeof(runConfig.SeverIP));

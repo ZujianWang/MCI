@@ -215,9 +215,6 @@ void EXTI3_IRQHandler(void)
 	if (RESET != exti_interrupt_flag_get(EXTI_3)) 
 	{
 		exti_interrupt_flag_clear(EXTI_3);
-		
-//		gpio_bit_set(GPIOA,GPIO_PIN_0);
-//		DAM_LED_ON;
 	}
 	AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 	Alarm[3] |= 1;		
@@ -298,9 +295,9 @@ void EXTI5_9_IRQHandler(void)
 	if (RESET != exti_interrupt_flag_get(EXTI_6)) 
 	{
 		exti_interrupt_flag_clear(EXTI_6);
-		AddDataToQueue(Server_Remote_Begin,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+//		AddDataToQueue(Server_Remote_Begin,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 
-//		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[0] |= 1;
 		IsConnectServer = TRUE;
 		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
@@ -318,8 +315,8 @@ void EXTI5_9_IRQHandler(void)
 		}
 #ifdef DEBUG_MAIN		
 		printf("%02d:%02d:%02d ",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
-//		printf("Connecting Server Alarm0\r\n");	
-		printf("Remote updata\r\n");		
+		printf("Connecting Server Alarm0\r\n");	
+//		printf("Remote updata\r\n");		
 #endif
 	}
 	if (RESET != exti_interrupt_flag_get(EXTI_7)) 

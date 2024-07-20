@@ -85,7 +85,7 @@ void ota_updata_package(uint8_t appvalue,uint16_t packageId,uint8_t *buffer,uint
 	for(i=0;i<size;i=i+4)
 	{
 		temp = ((uint32_t)buffer[i+3]<<24)|((uint32_t)buffer[i+2]<<16)|((uint32_t)buffer[i+1]<<8)|buffer[i];
-		fmc_program(temp,Base_addr+packageId*8*0x04+0x04*(i/4));//256bytes
+		fmc_program(temp,Base_addr+packageId*256+0x04*(i/4));//256bytes
 	}
 }
 
@@ -93,12 +93,36 @@ uint8_t GenerateRemoteStartCommand()
 {
 	uint8_t i,dataIndex=0;
 	
+	if(FMC_READ(OTA_JUMP_ADDR) == OTA_APP2_ADDR)
+	{
+		PackageWriteApp = APP3;
+	}
+	else if(FMC_READ(OTA_JUMP_ADDR) == OTA_APP3_ADDR)
+	{
+		PackageWriteApp = APP2;
+	}
+	else
+	{
+		PackageWriteApp = APP2;
+	}
+	
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '5';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
-	dataIndex += strlen(runConfig.SeralNumber);
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
+	dataIndex += strlen(runConfig.SerialNumber);
+	Module4GOutBuffer[dataIndex++] = ';';
+	if(PackageWriteApp == APP2)
+	{
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"APP2",strlen("APP2"));
+		dataIndex += strlen("APP2");
+	}
+	else
+	{
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"APP3",strlen("APP3"));
+		dataIndex += strlen("APP3");
+	}
 	Module4GOutBuffer[dataIndex++] = ';';
 	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[0]);
 	dataIndex += 2;
@@ -122,8 +146,19 @@ uint8_t GenerateRemotePackageCommand()
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '6';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
-	dataIndex += strlen(runConfig.SeralNumber);
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
+	dataIndex += strlen(runConfig.SerialNumber);
+	Module4GOutBuffer[dataIndex++] = ';';
+	if(PackageWriteApp == APP2)
+	{
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"APP2",strlen("APP2"));
+		dataIndex += strlen("APP2");
+	}
+	else
+	{
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"APP3",strlen("APP3"));
+		dataIndex += strlen("APP3");
+	}
 	Module4GOutBuffer[dataIndex++] = ';';
 	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%03d",PackageId);
 	dataIndex += 3;
@@ -143,8 +178,19 @@ uint8_t GenerateRemoteEndCommand()
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '7';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeralNumber,strlen(runConfig.SeralNumber));
-	dataIndex += strlen(runConfig.SeralNumber);
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
+	dataIndex += strlen(runConfig.SerialNumber);
+	Module4GOutBuffer[dataIndex++] = ';';
+	if(PackageWriteApp == APP2)
+	{
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"APP2",strlen("APP2"));
+		dataIndex += strlen("APP2");
+	}
+	else
+	{
+		MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"APP3",strlen("APP3"));
+		dataIndex += strlen("APP3");
+	}
 	Module4GOutBuffer[dataIndex++] = ';';
 	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",RemoteVersion[0]);
 	dataIndex += 2;
@@ -218,17 +264,15 @@ uint8_t processRemoteUpdataStart()
 #ifdef DEBUG_MAIN			
 			printf("RemoteVersion:%02d.%02d.%02d,PackageSum:%d\r\n",RemoteVersion[0],RemoteVersion[1],RemoteVersion[2],PackageSum);
 #endif		
-			if(FMC_READ(OTA_JUMP_ADDR) == OTA_APP2_ADDR)
+			if(PackageWriteApp == APP3)
 			{
-				PackageWriteApp = APP3;
 				fmc_erase_otaapp_pages(APP3);
 #ifdef DEBUG_OTA			
 			printf("Erase APP3\r\n");
 #endif					
 			}
-			else if(FMC_READ(OTA_JUMP_ADDR) == OTA_APP3_ADDR)
+			else if(PackageWriteApp == APP2)
 			{
-				PackageWriteApp = APP2;
 				fmc_erase_otaapp_pages(APP2);
 #ifdef DEBUG_OTA			
 			printf("Erase APP2\r\n");
@@ -236,10 +280,8 @@ uint8_t processRemoteUpdataStart()
 			}
 			else
 			{
-				PackageWriteApp = APP2;
-				fmc_erase_otaapp_pages(APP2);
 #ifdef DEBUG_OTA			
-			printf("Erase APP2\r\n");
+			printf("Erase APP ERR\r\n");
 #endif					
 			}
 			
@@ -353,13 +395,13 @@ uint8_t processRemoteUpdataData()
 					if(PackageId == PackageSum-1)
 					{
 						AddDataToQueue(Server_Remote_End,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
-#ifdef DEBUG_OTA
+#ifdef DEBUG_MAIN
 						printf("Package:%d/%d Success,Remote Updata Data Success\r\n",PackageId+1,PackageSum);
 #endif					
 					}
 					else
 					{
-#ifdef DEBUG_OTA
+#ifdef DEBUG_MAIN
 						printf("Package:%d/%d Success,Wait Next Package\r\n",PackageId+1,PackageSum);
 #endif							
 						PackageId++;
@@ -544,7 +586,6 @@ uint8_t processRemoteUpdataEnd()
 			PackageId = 0;
 			PackageSize = 0;
 			PackageSum = 0;
-
 			return TRUE;
 		}	
 	}
