@@ -132,6 +132,23 @@ void flash_updata_write_frame()
 	//连接次数
 	temp = (uint32_t)runConfig.ConnectCount;
 	fmc_program(temp,FLASH_CONNECTCOUNT_ADDR);
+	
+	//M-7.23 APN
+	temp = ((uint32_t)runConfig.APN[0]<<24)+((uint32_t)runConfig.APN[1]<<16)+
+					((uint32_t)runConfig.APN[2]<<8)+runConfig.APN[3];
+	fmc_program(temp,FLASH_APN_ADDR1);
+	temp = ((uint32_t)runConfig.APN[4]<<24)+((uint32_t)runConfig.APN[5]<<16)+
+					((uint32_t)runConfig.APN[6]<<8)+runConfig.APN[7];
+	fmc_program(temp,FLASH_APN_ADDR2);
+	temp = ((uint32_t)runConfig.APN[8]<<24)+((uint32_t)runConfig.APN[9]<<16)+
+					((uint32_t)runConfig.APN[10]<<8)+runConfig.APN[11];
+	fmc_program(temp,FLASH_APN_ADDR3);
+	temp = ((uint32_t)runConfig.APN[12]<<24)+((uint32_t)runConfig.APN[13]<<16)+
+					((uint32_t)runConfig.APN[14]<<8)+runConfig.APN[15];
+	fmc_program(temp,FLASH_APN_ADDR4);
+	temp = ((uint32_t)runConfig.APN[16]<<24)+((uint32_t)runConfig.APN[17]<<16)+
+					((uint32_t)runConfig.APN[18]<<8)+runConfig.APN[19];
+	fmc_program(temp,FLASH_APN_ADDR5);
 }
 
 void flash_updata_read_frame()
@@ -265,5 +282,32 @@ void flash_updata_read_frame()
 	FlashConfig.ConnectTime[2] = (uint8_t)temp;
 	temp = FMC_READ(FLASH_CONNECTCOUNT_ADDR);
 	FlashConfig.ConnectCount = (uint8_t)temp;
+	
+	//M-7.23 APN
+	temp = FMC_READ(FLASH_APN_ADDR1);
+	FlashConfig.APN[0] = (uint8_t)(temp>>24);
+	FlashConfig.APN[1] = (uint8_t)(temp>>16);
+	FlashConfig.APN[2] = (uint8_t)(temp>>8);
+	FlashConfig.APN[3] = (uint8_t)temp;
+	temp = FMC_READ(FLASH_APN_ADDR2);
+	FlashConfig.APN[4] = (uint8_t)(temp>>24);
+	FlashConfig.APN[5] = (uint8_t)(temp>>16);
+	FlashConfig.APN[6] = (uint8_t)(temp>>8);
+	FlashConfig.APN[7] = (uint8_t)temp;
+	temp = FMC_READ(FLASH_APN_ADDR3);
+	FlashConfig.APN[8] = (uint8_t)(temp>>24);
+	FlashConfig.APN[9] = (uint8_t)(temp>>16);
+	FlashConfig.APN[10] = (uint8_t)(temp>>8);
+	FlashConfig.APN[11] = (uint8_t)temp;
+	temp = FMC_READ(FLASH_APN_ADDR4);
+	FlashConfig.APN[12] = (uint8_t)(temp>>24);
+	FlashConfig.APN[13] = (uint8_t)(temp>>16);
+	FlashConfig.APN[14] = (uint8_t)(temp>>8);
+	FlashConfig.APN[15] = (uint8_t)temp;
+	temp = FMC_READ(FLASH_APN_ADDR5);
+	FlashConfig.APN[16] = (uint8_t)(temp>>24);
+	FlashConfig.APN[17] = (uint8_t)(temp>>16);
+	FlashConfig.APN[18] = (uint8_t)(temp>>8);
+	FlashConfig.APN[19] = (uint8_t)temp;
 }
 

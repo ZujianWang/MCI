@@ -92,7 +92,7 @@ void ota_updata_package(uint8_t appvalue,uint16_t packageId,uint8_t *buffer,uint
 uint8_t GenerateRemoteStartCommand()
 {
 	uint8_t i,dataIndex=0;
-	
+	uint8_t serialnumberlen;
 	if(FMC_READ(OTA_JUMP_ADDR) == OTA_APP2_ADDR)
 	{
 		PackageWriteApp = APP3;
@@ -110,8 +110,12 @@ uint8_t GenerateRemoteStartCommand()
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '5';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
-	dataIndex += strlen(runConfig.SerialNumber);
+	for(serialnumberlen=0;serialnumberlen<20;serialnumberlen++)
+	{
+		if(runConfig.SerialNumber[serialnumberlen]<33||126<runConfig.SerialNumber[serialnumberlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SerialNumber[0],serialnumberlen);
+	dataIndex += serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = ';';
 	if(PackageWriteApp == APP2)
 	{
@@ -141,13 +145,18 @@ uint8_t GenerateRemoteStartCommand()
 uint8_t GenerateRemotePackageCommand()
 {
 	uint8_t i,dataIndex=0;
+	uint8_t serialnumberlen;
 	
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '6';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
-	dataIndex += strlen(runConfig.SerialNumber);
+	for(serialnumberlen=0;serialnumberlen<20;serialnumberlen++)
+	{
+		if(runConfig.SerialNumber[serialnumberlen]<33||126<runConfig.SerialNumber[serialnumberlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SerialNumber[0],serialnumberlen);
+	dataIndex += serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = ';';
 	if(PackageWriteApp == APP2)
 	{
@@ -173,13 +182,17 @@ uint8_t GenerateRemotePackageCommand()
 uint8_t GenerateRemoteEndCommand()
 {
 	uint8_t i,dataIndex=0;
-	
+	uint8_t serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '7';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
-	dataIndex += strlen(runConfig.SerialNumber);
+	for(serialnumberlen=0;serialnumberlen<20;serialnumberlen++)
+	{
+		if(runConfig.SerialNumber[serialnumberlen]<33||126<runConfig.SerialNumber[serialnumberlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SerialNumber[0],serialnumberlen);
+	dataIndex += serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = ';';
 	if(PackageWriteApp == APP2)
 	{
@@ -395,6 +408,7 @@ uint8_t processRemoteUpdataData()
 					if(PackageId == PackageSum-1)
 					{
 						AddDataToQueue(Server_Remote_End,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+						RemoteUpdataFlag = TRUE;
 #ifdef DEBUG_MAIN
 						printf("Package:%d/%d Success,Remote Updata Data Success\r\n",PackageId+1,PackageSum);
 #endif					

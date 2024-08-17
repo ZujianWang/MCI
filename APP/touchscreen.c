@@ -84,6 +84,11 @@ void SendTouchScreenData()
 	TouchScreenOutBuffer[i++] = (uint8_t)(SensorData[5]>>8);
 	TouchScreenOutBuffer[i++] = (uint8_t)SensorData[5];
 
+	//M-7.25
+	//4G_Signal_Strength
+	TouchScreenOutBuffer[i++] = 0x00;
+	TouchScreenOutBuffer[i++] = Signal_Strength;
+	
 	length = i;
 	TouchScreenOutBuffer[2] = length-3;
 	touchscreen_uart_send_data(TouchScreenOutBuffer,length);
@@ -175,6 +180,10 @@ uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
 	buffer[i++]=(uint8_t)(runConfig.ConnectTime[2]);
 	buffer[i++]=0;
 	buffer[i++]=runConfig.ConnectCount;
+	
+	//M-7.23
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.APN,sizeof(runConfig.APN));
+	i+=sizeof(runConfig.APN);
 	
 	buffer[2] = i-3;
 	return i;
@@ -290,15 +299,23 @@ uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	temp = (uint16_t)(inBuffer[i++]<<8);
 	temp += (uint16_t)inBuffer[i++];
 	runConfig.ConnectCount = temp;
+	
+	//M-7.23
+	MemorySet((uint8_t *)&runConfig.APN[0],0,sizeof(runConfig.APN));
+	MemoryCopy((uint8_t *)&runConfig.APN[0],(uint8_t *)&inBuffer[i],sizeof(runConfig.APN));
+	i += 20;
 		
 #ifdef DEBUG_MAIN
+	RequestData(5000);
 	printf("DomainAddtion:%s\r\n",runConfig.DomainAddtion);
 	printf("SeverIP:%s\r\n",runConfig.SeverIP);
 	printf("SeverPort:%s\r\n",runConfig.SeverPort);
 	printf("ConnectTime:%d:%d:%d\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1],runConfig.ConnectTime[2]);
 	printf("ConnectCount:%d\r\n",runConfig.ConnectCount);
+	//M-7.23
+	printf("APN:%s\r\n",runConfig.APN);
 #endif
-	
+	isUpdataConfig = TRUE;
 	flash_updata_write_frame();
 	return 1;
 }
@@ -411,7 +428,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				}
 				else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x2B)
 				{
-					length = GenerateReadDataPackage((uint8_t *)&TouchScreenOutBuffer[0],TOUCHSCREEN_4GCFG1,TOUCHSCREEN_4GCFG2,39);
+					length = GenerateReadDataPackage((uint8_t *)&TouchScreenOutBuffer[0],TOUCHSCREEN_4GCFG1,TOUCHSCREEN_4GCFG2,49);
 				}
 				else
 				{

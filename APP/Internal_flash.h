@@ -55,6 +55,14 @@
 #define FLASH_CONNECTTIME_ADDR 		((uint32_t)(FMC_WRITE_START_ADDR + 0x070U))
 #define FLASH_CONNECTCOUNT_ADDR 		((uint32_t)(FMC_WRITE_START_ADDR + 0x074U))
 
+//M-7.23
+#define FLASH_APN_ADDR1 		((uint32_t)(FMC_WRITE_START_ADDR + 0x078U))
+#define FLASH_APN_ADDR2 		((uint32_t)(FMC_WRITE_START_ADDR + 0x07CU))
+#define FLASH_APN_ADDR3 		((uint32_t)(FMC_WRITE_START_ADDR + 0x080U))
+#define FLASH_APN_ADDR4 		((uint32_t)(FMC_WRITE_START_ADDR + 0x084U))
+#define FLASH_APN_ADDR5 		((uint32_t)(FMC_WRITE_START_ADDR + 0x088U))
+
+
 void fmc_erase_pages(void);
 void fmc_program(uint32_t data,uint32_t addressx);
 void flash_updata_write_frame();

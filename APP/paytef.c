@@ -100,6 +100,18 @@ uint16_t GenerateMCIEventCommand(uint8_t commandCode,uint8_t eventCode)
 	PaytefOutBuffer[TELEVEND_DATA_INDEX+2]= uiPaytefCommunicationID;
 	return sizeof(ucDefaultCommandBytes);
 }
+
+uint16_t GenerateSendCoinCommand(uint8_t commandCode)
+{
+	uint8_t coinValue=0;
+	coinValue = SendCoinDataBuffer[SendCoinDataBufferPoint.Head];
+	
+	MemoryCopy((uint8_t*)&PaytefOutBuffer[0], (uint8_t*)&ucDefaultCommandBytes[0], sizeof(ucDefaultCommandBytes));
+	PaytefOutBuffer[TELEVEND_COMMAND_INDEX]= commandCode;
+	PaytefOutBuffer[TELEVEND_DATA_INDEX]= coinValue;
+	return sizeof(ucDefaultCommandBytes);
+}
+
 void SendPaytefCommand()
 {
 	uint16_t crcData;
@@ -163,6 +175,14 @@ void SendPaytefCommand()
 				ucPaytefResponseBytesCount = sizeof(ucDefaultCommandBytes);
 #ifdef DEBUG_PAYTEF
 		printf("Send End Session, wait ACK\r\n");
+#endif
+			}
+			else if (command == TELEVEND_CMD_SEND_COIN_DATA)
+			{			
+				bufferLength = GenerateSendCoinCommand(TELEVEND_CMD_SEND_COIN_DATA);
+				ucPaytefResponseBytesCount = sizeof(ucDefaultCommandBytes);
+#ifdef DEBUG_PAYTEF
+		printf("Send Coin Data, wait ACK\r\n");
 #endif
 			}
 			if(bufferLength>0)
@@ -437,6 +457,10 @@ uint8_t ProcessKeepAliveStatus()
 	{
 		ucCommand = ProcessWaitPulses();
 	}
+	else if(SendCoinDataBufferPoint.QueueLen > 0)
+	{
+		ucCommand = TELEVEND_CMD_SEND_COIN_DATA;
+	}
 	else
 	{
 		ucCommand = TELEVEND_CMD_KEEP_ALIVE;		
@@ -614,6 +638,20 @@ void ProccessPaytefUARTInBuffer()
 #ifdef DEBUG_PAYTEF
 			printf("Find End Session ACK\r\n");
 #endif
+		}
+		else if(ucPaytefWaitLabel == TELEVEND_CMD_SEND_COIN_DATA)
+		{
+			ucCommand=TELEVEND_CMD_KEEP_ALIVE;
+			ucPaytefWaitLabel = TELEVEND_CMD_IDLE;
+			ucPaytefCommandWaitIndex = TELEVEND_CMD_DELAY;
+			SendCoinDataBufferPoint.Head++;
+			SendCoinDataBufferPoint.QueueLen--;
+			if(SendCoinDataBufferPoint.Head == SendCoinDataBufferPoint.Tail)
+			{
+				SendCoinDataBufferPoint.Head = 0;
+				SendCoinDataBufferPoint.Tail = 0;
+				SendCoinDataBufferPoint.QueueLen = 0;
+			}
 		}
 		if(ucCommand!= TELEVEND_CMD_IDLE)
 		{

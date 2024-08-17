@@ -242,6 +242,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 #ifdef DEBUG_MAIN
 		printf("Coin in channel pulse on \r\n");
 #endif		
+				AddDataToQueue(ucCoinOutChannel,(typQueuePoint *)&SendCoinDataBufferPoint,(uint8_t *)&SendCoinDataBuffer);
 				runConfig.CoinSum += ucCoinTypeValues[6-ucCoinOutChannel];
 				flash_updata_write_frame();
 				ucCoinOutEnable=TRUE;

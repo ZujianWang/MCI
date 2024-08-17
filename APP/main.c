@@ -5,8 +5,8 @@
 
 //20240601 初版完成
 //20240620 更改slave wk2124芯片
-
-
+//20240731 触摸屏、4G部分：APN设置从自动查询改为手动设置
+//20240803 更改4G模块TCP连接流程，修改参数后重新进行TCP连接
 
 
 
@@ -111,6 +111,7 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		MemoryCopy((uint8_t *)runConfig.DomainAddtion,FlashConfig.DomainAddtion,sizeof(FlashConfig.DomainAddtion));
 		MemoryCopy((uint8_t *)runConfig.SeverIP,FlashConfig.SeverIP,sizeof(FlashConfig.SeverIP));
 		MemoryCopy((uint8_t *)runConfig.SeverPort,FlashConfig.SeverPort,sizeof(FlashConfig.SeverPort));
+		MemoryCopy((uint8_t *)runConfig.APN,FlashConfig.APN,sizeof(FlashConfig.APN));
 		runConfig.ConnectTime[0] = FlashConfig.ConnectTime[0];
 		runConfig.ConnectTime[1] = FlashConfig.ConnectTime[1];
 		runConfig.ConnectTime[2] = FlashConfig.ConnectTime[2];
@@ -127,13 +128,15 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		runConfig.Module4GContinousConnection = FALSE;
 		runConfig.DAMQueryDelaySec = 1;
 		
-		MemoryCopy((uint8_t *)runConfig.SerialNumber,(uint8_t *)&ucDefaultSerialNumber[0],strlen(ucDefaultSerialNumber));
-		MemoryCopy((uint8_t *)runConfig.DomainAddtion,(uint8_t *)&ucDefaultDomainAddtion[0],strlen(ucDefaultDomainAddtion));
-		MemoryCopy((uint8_t *)runConfig.SeverIP,(uint8_t *)&ucDefaultServerIP[0],strlen(ucDefaultServerIP));
-		MemoryCopy((uint8_t *)runConfig.SeverPort,(uint8_t *)&ucDefaultServerPort[0],strlen(ucDefaultServerPort));
+		MemoryCopy((uint8_t *)runConfig.SerialNumber,(uint8_t *)&ucDefaultSerialNumber[0],sizeof(ucDefaultSerialNumber));
+		MemoryCopy((uint8_t *)runConfig.DomainAddtion,(uint8_t *)&ucDefaultDomainAddtion[0],sizeof(ucDefaultDomainAddtion));
+		MemoryCopy((uint8_t *)runConfig.SeverIP,(uint8_t *)&ucDefaultServerIP[0],sizeof(ucDefaultServerIP));
+		MemoryCopy((uint8_t *)runConfig.SeverPort,(uint8_t *)&ucDefaultServerPort[0],sizeof(ucDefaultServerPort));
 		MemoryCopy((uint8_t *)runConfig.PassWord,ucDefaultPassWord,sizeof(ucDefaultPassWord));
 		SetConnectTime();
 		runConfig.ConnectCount = 1;
+		MemoryCopy((uint8_t *)runConfig.APN,ucDefaultAPN,sizeof(ucDefaultAPN));
+//		MemorySet((uint8_t *)runConfig.APN,0x0,sizeof(runConfig.APN));
 	}
 }
 void GenerateDefalutFlashAndRunConfig()
@@ -167,6 +170,7 @@ void GenerateDefalutFlashAndRunConfig()
 		FlashConfig.ConnectTime[1] = runConfig.ConnectTime[1];
 		FlashConfig.ConnectTime[2] = runConfig.ConnectTime[2];
 		FlashConfig.ConnectCount = runConfig.ConnectCount;
+		MemoryCopy((uint8_t *)FlashConfig.APN,runConfig.APN,sizeof(FlashConfig.APN));
 		flash_updata_write_frame();
 		printf("first load\r\n");
 	}
@@ -202,13 +206,14 @@ void InitSoftWare()
 	CoinInBufferPoint.QueueLen=0;
 	CoinInBufferPoint.Len=IN_BUFFER_LENGTH;
 	//初始化投币机数据队列
-	ucCoinDataBufferPoint.Head=0;
-	ucCoinDataBufferPoint.Tail=0;
-	ucCoinDataBufferPoint.QueueLen=0;
-	ucCoinDataBufferPoint.Len=sizeof(ucCoinDataBuffer);	
+	SendCoinDataBufferPoint.Head=0;
+	SendCoinDataBufferPoint.Tail=0;
+	SendCoinDataBufferPoint.QueueLen=0;
+	SendCoinDataBufferPoint.Len=sizeof(SendCoinDataBuffer);	
 
 	MemorySet((uint8_t *)&CoinInBuffer,0,IN_BUFFER_LENGTH);
 	MemorySet((uint8_t *)&ucCoinDataBuffer,0,sizeof(ucCoinDataBuffer));
+	MemorySet((uint8_t *)&SendCoinDataBuffer,0,sizeof(SendCoinDataBuffer));
 	MemorySet((uint8_t *)&COIN_CHANNEL,0,sizeof(COIN_CHANNEL));
 	
 	ucCoinValidatorStatus=INITIALIZE_COIN_VALIDATOR;
@@ -321,6 +326,7 @@ void InitSoftWare()
 	EnterPassWordDelayIndex = 0;
 	isPassWordERR = FALSE;
 	PassWordERRDelayIndex = 0;
+	isUpdataConfig = FALSE;
 	
 	//falsh
 	GenerateDefalutFlashAndRunConfig();
@@ -333,6 +339,7 @@ void InitSoftWare()
 	PackageSize = 0;
 	PackageSum = 0;
 	PackageWriteApp = 0;
+	RemoteUpdataFlag = FALSE;
 	
 	//充电相关参数
 	BattChargeFlag = 0;
@@ -363,7 +370,7 @@ int main(void)
 	}
 	
 	nvic_priority_group_set(NVIC_PRIGROUP_PRE2_SUB2);
-//	Init_Fwdgt();
+	Init_Fwdgt();
 	Master_IO_Init();
 	Wk2124Init();
 	coin_uartx_init();
@@ -438,6 +445,7 @@ int main(void)
 	RequestData(10000);
 	fwdgt_counter_reload();
 	printf("SerialNumber:%s\r\n",runConfig.SerialNumber);
+	printf("APN:%s\r\n",runConfig.APN);
 	printf("SeverIP:%s\r\n",runConfig.SeverIP);
 	printf("SeverPort:%s\r\n",runConfig.SeverPort);
 	printf("DomainAddtion:%s\r\n",runConfig.DomainAddtion);
@@ -489,6 +497,14 @@ int main(void)
 					RUN_LED_TOGGLE;
 					//喂狗操作//
 					fwdgt_counter_reload();
+					if((CurrentTime[5] == 1 && CurrentTime[6] == 0 && CurrentTime[7] == 0)&&(RemoteUpdataFlag == TRUE))//每天02:00:00检查更新
+					{
+#ifdef DEBUG_OTA
+						printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
+						printf("Jump to new version!!\nPlease Wait!!\n");
+#endif	
+						for(;;);
+					}
 				}
 				if(head>=EventQueuePoint.Len)
 					head=0;		

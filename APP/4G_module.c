@@ -1,6 +1,6 @@
 #include "4G_module.h"
 
-const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,20,20,5,5,5,5,5,8,7,0};
+const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,5,5,4,4,5,5,10,10,5,5,0};
 
 void module_4g_uartx_init(void)
 {
@@ -65,12 +65,26 @@ uint8_t Generate4GModuleAPNCommand()
 {
 	//AT+QICSGP=1,1,'UNINET','','',1\r\n
 	uint8_t dataLen=0,dataIndex=0;
+	uint8_t apnlen=0;
 	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"AT+QICSGP=1,1,",strlen("AT+QICSGP=1,1,"));
 	dataIndex += strlen("AT+QICSGP=1,1,");
 	Module4GOutBuffer[dataIndex++] = '"';
 //	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"UNINET",sizeof("UNINET"));
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],SIMOperator,ucSIMOperatorLen);
-	dataIndex += ucSIMOperatorLen;
+	
+//	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],SIMOperator,ucSIMOperatorLen);
+//	dataIndex += ucSIMOperatorLen;
+	
+	//M-7.23
+	for(apnlen=0;apnlen<20;apnlen++)
+	{
+		if(runConfig.APN[apnlen]<33||126<runConfig.APN[apnlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.APN[0],apnlen);
+	dataIndex += apnlen;
+#ifdef DEBUG_MODULE4G			
+	printf("APN:%s\r\n",runConfig.APN);
+#endif	
+	
 	Module4GOutBuffer[dataIndex++] = '"';
 	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],",'','',1\r\n",strlen(",'','',1\r\n"));
 	dataIndex += strlen(",'','',1\r\n");
@@ -80,6 +94,7 @@ uint8_t Generate4GModuleAPNCommand()
 uint8_t Generate4GModuleOpenSocketCommand()
 {
 	uint8_t dataLen=0,dataIndex=0;
+	uint8_t domainlen, portlen; 
 	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"AT+QIOPEN=1",strlen("AT+QIOPEN=1"));
 	dataIndex += strlen("AT+QIOPEN=1");
 	Module4GOutBuffer[dataIndex++] = ',';
@@ -91,12 +106,20 @@ uint8_t Generate4GModuleOpenSocketCommand()
 	Module4GOutBuffer[dataIndex++] = '"';
 	Module4GOutBuffer[dataIndex++] = ',';
 	Module4GOutBuffer[dataIndex++] = '"';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.DomainAddtion,strlen(runConfig.DomainAddtion));
-	dataIndex += strlen(runConfig.DomainAddtion);
+	for(domainlen=0;domainlen<32;domainlen++)
+	{
+		if(runConfig.DomainAddtion[domainlen]<33||126<runConfig.DomainAddtion[domainlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.DomainAddtion[0],domainlen);
+	dataIndex += domainlen;
 	Module4GOutBuffer[dataIndex++] = '"';
 	Module4GOutBuffer[dataIndex++] = ',';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeverPort,strlen(runConfig.SeverPort));
-	dataIndex += strlen(runConfig.SeverPort);
+	for(portlen=0;portlen<7;portlen++)
+	{
+		if(runConfig.SeverPort[portlen]<33||126<runConfig.SeverPort[portlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SeverPort[0],portlen);
+	dataIndex += portlen;
 	Module4GOutBuffer[dataIndex++] = ',';
 	Module4GOutBuffer[dataIndex++] = '0';
 	Module4GOutBuffer[dataIndex++] = ',';
@@ -108,12 +131,17 @@ uint8_t Generate4GModuleOpenSocketCommand()
 uint8_t Generate4GModuleSignInCommand()
 {
 	uint8_t dataIndex=0;
+	uint8_t serialnumberlen,iplen,portlen;
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '0';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
-	dataIndex += strlen(runConfig.SerialNumber);
+	for(serialnumberlen=0;serialnumberlen<20;serialnumberlen++)
+	{
+		if(runConfig.SerialNumber[serialnumberlen]<33||126<runConfig.SerialNumber[serialnumberlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SerialNumber[0],serialnumberlen);
+	dataIndex += serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = ';';
 	//master Version
 	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",ucVersionValue[0]);
@@ -152,11 +180,19 @@ uint8_t Generate4GModuleSignInCommand()
 	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%05d",runConfig.CardSum);
 	dataIndex += 5;
 	Module4GOutBuffer[dataIndex++] = ';';		
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeverIP,strlen(runConfig.SeverIP));//Server IP
-	dataIndex += strlen(runConfig.SeverIP);
-	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SeverPort,strlen(runConfig.SeverPort));//Server PORT
-	dataIndex += strlen(runConfig.SeverPort);
+//	for(iplen=0;iplen<16;iplen++)
+//	{
+//		if(runConfig.SeverIP[iplen]<33||126<runConfig.SeverIP[iplen])break;
+//	}
+//	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SeverIP[0],iplen);//Server IP
+//	dataIndex += iplen;
+//	Module4GOutBuffer[dataIndex++] = ';';
+	for(portlen=0;portlen<6;portlen++)
+	{
+		if(runConfig.SeverPort[portlen]<33||126<runConfig.SeverPort[portlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SeverPort[0],portlen);//Server PORT
+	dataIndex += portlen;
 	Module4GOutBuffer[dataIndex++] = '#';
 	Module4GOutBuffer[dataIndex++] = '#';
 	
@@ -165,13 +201,17 @@ uint8_t Generate4GModuleSignInCommand()
 uint8_t Generate4GModuleUploadDataCommand()
 {
 	uint8_t i,dataIndex=0;
-	
+	uint8_t serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '1';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
-	dataIndex += strlen(runConfig.SerialNumber);
+	for(serialnumberlen=0;serialnumberlen<20;serialnumberlen++)
+	{
+		if(runConfig.SerialNumber[serialnumberlen]<33||126<runConfig.SerialNumber[serialnumberlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SerialNumber[0],serialnumberlen);
+	dataIndex += serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = ';';
 	for(i=0;i<6;i++)
 	{
@@ -187,13 +227,17 @@ uint8_t Generate4GModuleUploadDataCommand()
 uint8_t Generate4GModuleAlarmCommand()
 {
 	uint8_t i,dataIndex=0;
-	
+	uint8_t serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '2';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
-	dataIndex += strlen(runConfig.SerialNumber);
+	for(serialnumberlen=0;serialnumberlen<20;serialnumberlen++)
+	{
+		if(runConfig.SerialNumber[serialnumberlen]<33||126<runConfig.SerialNumber[serialnumberlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SerialNumber[0],serialnumberlen);
+	dataIndex += serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = ';';
 	for(i=0;i<sizeof(Alarm);i++)
 	{
@@ -208,12 +252,17 @@ uint8_t Generate4GModuleAlarmCommand()
 uint8_t Generate4GModuleKeepAliveCommand()
 {
 	uint8_t dataIndex=0;
+	uint8_t serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '3';
 	Module4GOutBuffer[dataIndex++] = ';';
-	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],runConfig.SerialNumber,strlen(runConfig.SerialNumber));
-	dataIndex += strlen(runConfig.SerialNumber);
+	for(serialnumberlen=0;serialnumberlen<20;serialnumberlen++)
+	{
+		if(runConfig.SerialNumber[serialnumberlen]<33||126<runConfig.SerialNumber[serialnumberlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SerialNumber[0],serialnumberlen);
+	dataIndex += serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = ';';
 	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"KEEP",strlen("KEEP"));
 	dataIndex += strlen("KEEP");
@@ -357,14 +406,23 @@ void Proccess4GModuleCommand()
 		printf("TX:AT+QCCID\r\n");
 #endif	
 		module_4g_data_transmit("AT+QCCID\r\n");
-	}		
-	else if(ucModule4GCommand == CGDCONT)//查询APN
+	}	
+	else if(ucModule4GCommand == CSQ)//查询CSQ网络信号强度
 	{
-#ifdef DEBUG_MODULE4G		
-		printf("TX:AT+CGDCONT?\r\n");		
+#ifdef DEBUG_MODULE4G			
+		printf("TX:AT+CSQ\r\n");
 #endif	
-		module_4g_data_transmit("AT+CGDCONT?\r\n");	
+		module_4g_data_transmit("AT+CSQ\r\n");
 	}
+//=========================M-7.25=======================
+//	else if(ucModule4GCommand == CGDCONT)//查询APN
+//	{
+//#ifdef DEBUG_MODULE4G		
+//		printf("TX:AT+CGDCONT?\r\n");		
+//#endif	
+//		module_4g_data_transmit("AT+CGDCONT?\r\n");	
+//	}
+//=========================   =======================
 	else if(ucModule4GCommand == QICSGP)//配置APN
 	{
 		dataLen = Generate4GModuleAPNCommand();
@@ -387,6 +445,13 @@ void Proccess4GModuleCommand()
 #endif	
 		module_4g_data_transmit("AT+QIACT?\r\n");		
 	}
+	else if(ucModule4GCommand == QIDEACT)//去激活场景
+	{
+#ifdef DEBUG_MODULE4G	
+		printf("TX:AT+QIDEACT=1\r\n");
+#endif	
+		module_4g_data_transmit("AT+QIDEACT=1\r\n");		
+	}	
 	else if(ucModule4GCommand == QIOPEN)//打开Socket
 	{
 		dataLen = Generate4GModuleOpenSocketCommand();
@@ -443,6 +508,7 @@ uint8_t Proccess4GModuleData()
 {
 	uint8_t *pStart = (uint8_t *)&Module4GInBuffer[0];
 	uint8_t *pEnd;
+	uint8_t strtemp[3]={0};
 	if(ucModule4GCommand == AT)//检查模块是否初始化成功
 	{
 		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "AT");
@@ -615,7 +681,7 @@ uint8_t Proccess4GModuleData()
 			return TRUE;		
 		}
 	}	
-		else if(ucModule4GCommand == QCCID)//查询SIM卡卡号ICCID
+	else if(ucModule4GCommand == QCCID)//查询SIM卡卡号ICCID
 	{
 		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "QCCID");
 		if(pEnd == NULL)
@@ -632,40 +698,61 @@ uint8_t Proccess4GModuleData()
 		printf("SerialNumber:%s\r\n",runConfig.SerialNumber);
 		return TRUE;			
 	}	
-	else if(ucModule4GCommand == CGDCONT)//查询APN并保存
+	else if(ucModule4GCommand == CSQ)//查询网络信号强度
 	{
-		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "CGDCONT");
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "CSQ");
 		if(pEnd == NULL)
 		{
 #ifdef DEBUG_MODULE4G
-			printf("Wrong CGDCONT response 1\r\n");
+			printf("Wrong CSQ response\r\n");
 #endif	
 				return FALSE;
 		}
-		pStart = pEnd+2;
-		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
 		pStart = pEnd+1;
-		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ":");
 		pStart = pEnd+2;
-		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
-		if(pEnd == NULL)
-		{
-#ifdef DEBUG_MODULE4G
-			printf("Wrong CGDCONT response 2\r\n");
-#endif	
-			return FALSE;	
-		}	
-		else
-		{
-			ucSIMOperatorLen = pEnd-pStart-1;
-			MemoryCopy(SIMOperator,pStart,ucSIMOperatorLen);
-#ifdef DEBUG_MODULE4G
-			printf("\r\n%s\r\n",SIMOperator);
-			printf("process CGDCONT OK\r\n");
-#endif
-			return TRUE;		
-		}
-	}	
+		MemoryCopy(strtemp,pStart,2);
+		Signal_Strength=atoi(strtemp);
+		printf("strtemp:%s\r\n",strtemp);
+		printf("SignalStrength:%d\r\n",Signal_Strength);
+		return TRUE;			
+	}
+//========================M-7.25(国外APN手动设置)============================
+//	else if(ucModule4GCommand == CGDCONT)//查询APN并保存
+//	{
+//		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "CGDCONT");
+//		if(pEnd == NULL)
+//		{
+//#ifdef DEBUG_MODULE4G
+//			printf("Wrong CGDCONT response 1\r\n");
+//#endif	
+//				return FALSE;
+//		}
+//		pStart = pEnd+2;
+//		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
+//		pStart = pEnd+1;
+//		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
+//		pStart = pEnd+2;
+//		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
+//		if(pEnd == NULL)
+//		{
+//#ifdef DEBUG_MODULE4G
+//			printf("Wrong CGDCONT response 2\r\n");
+//#endif	
+//			return FALSE;	
+//		}	
+//		else
+//		{
+//			ucSIMOperatorLen = pEnd-pStart-1;
+//			MemoryCopy(SIMOperator,pStart,ucSIMOperatorLen);
+//#ifdef DEBUG_MODULE4G
+//			printf("\r\n%s\r\n",SIMOperator);
+//			printf("process CGDCONT OK\r\n");
+//#endif
+//			return TRUE;		
+//		}
+//	}	
+//=============================================================
 	else if(ucModule4GCommand == QICSGP)//查询APN是否配置成功
 	{
 		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "OK");
@@ -729,7 +816,36 @@ uint8_t Proccess4GModuleData()
 #endif
 			return TRUE;		
 		}
-	}		
+	}	
+	else if(ucModule4GCommand == QIDEACT)//去激活场景
+	{
+		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "OK");
+		if(pEnd == NULL)
+		{
+			pEnd = (uint8_t*)strstr((uint8_t*)pStart, "ERROR");
+			if(pEnd == NULL)
+			{
+#ifdef DEBUG_MODULE4G
+				printf("Wrong QIDEACT response\r\n");
+#endif	
+				return FALSE;
+			}
+			else
+			{
+#ifdef DEBUG_MODULE4G
+				printf("process QIDEACT ERROR\r\n");
+#endif
+				return TRUE;		
+			}
+		}
+		else
+		{
+#ifdef DEBUG_MODULE4G
+			printf("process QIDEACT OK\r\n");
+#endif
+			return TRUE;		
+		}
+	}
 	else if(ucModule4GCommand == QIOPEN)//检查Socket是否打开成功
 	{
 		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "CONNECT");
@@ -985,7 +1101,7 @@ void Proccess4GModuleUARTInBuffer()
 		ClearQueue((typQueuePoint *)&Module4GInBufferPoint);
 		MemorySet(Module4GInBuffer,0,sizeof(Module4GInBuffer));
 		if(ucModule4GOverTimeIndex >= ucModule4GOverTimeCount)
-		{		
+		{		                      
 			ucModule4GCommand=QICLOSE;
 			ucModule4GOverTimeIndex=0;
 #ifdef DEBUG_MODULE4G
@@ -994,5 +1110,15 @@ void Proccess4GModuleUARTInBuffer()
 #endif
 		}
 	}
+	
+	if(isUpdataConfig == TRUE)
+	{
+		isUpdataConfig = FALSE;
+		ucModule4GCommand=QICLOSE;
+#ifdef DEBUG_MODULE4G
+			printf("4G Config has been updated,reset 4G module!\r\n");
+#endif
+	}
+	
 }
 

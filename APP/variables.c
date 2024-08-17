@@ -7,7 +7,7 @@ typQueuePoint EventQueuePoint;//事件队列
 uint8_t CoinInBuffer[IN_BUFFER_LENGTH];				//投币机接收缓存
 
 typQueuePoint CoinInBufferPoint;//投币机队列
-typQueuePoint ucCoinDataBufferPoint;
+typQueuePoint SendCoinDataBufferPoint;
 
 enum CoinValidatorStatus ucCoinValidatorStatus;//投币机状态
 enum PulseOutType ucPulseOutType;
@@ -21,6 +21,7 @@ const uint8_t ucDefaultCoinChannelReply[5] = {0x01,0x00,0x02,0x00,0xFD};//投币机
 uint8_t ucSendCoinCommandIndex;
 uint8_t ucQueryCoinNoResponseCount;
 uint8_t ucCoinDataBuffer[16];
+uint8_t SendCoinDataBuffer[32];
 uint8_t ucCurrentCoinIndex;
 uint8_t ucCoinOutChannel;
 uint8_t ucCoinOutEnable;
@@ -90,10 +91,13 @@ uint16_t ucTCPConnectDelayCount;
 uint16_t ucTCPReceiveIndex;
 uint16_t ucTCPReceiveCount;
 
+//M-7.25
+uint8_t Signal_Strength;
 
 uint8_t ucDefaultConnectTime[8] = "23:00:00";
 uint8_t ucDefaultSerialNumber[20] = "123456789abcdef";
 uint8_t ucDefaultDomainAddtion[32] = "www.airservservertest.cn";
+uint8_t ucDefaultAPN[20] = "UNINET";
 uint8_t ucDefaultServerIP[16] = "47.116.190.252";
 uint8_t ucDefaultServerPort[6] = "7000";
 uint8_t ucDefaultKeepAlive[16] = "@@WaitData##\r\n";
@@ -130,6 +134,8 @@ uint16_t EnterPassWordDelayIndex;
 uint8_t isPassWordERR;
 uint16_t PassWordERRDelayIndex;
 
+uint8_t isUpdataConfig;
+
 uint8_t ucDefaultPassWord[8] = "airserv1";
 uint8_t ucDefaultReturnMainScreen[8] = {0xA5,0x5A,0x04,0x80,0x03,0x00,0x00};
 
@@ -141,6 +147,7 @@ uint8_t OTABuffer[OTA_BUFFER_LENGTH];
 
 uint8_t RemoteVersion[3];
 uint8_t PackageWriteApp;
+uint8_t RemoteUpdataFlag;
 
 uint16_t PackageId;
 uint16_t PackageSize;

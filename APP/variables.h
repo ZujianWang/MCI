@@ -9,13 +9,14 @@
 //#define DEBUG_COIN
 //#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
-//#define DEBUG_MODULE4G
-//#define DEBUG_OTA
+#define DEBUG_MODULE4G
+#define DEBUG_OTA
 //#define DEBUG_SCREEN
 //#define DEBUG_SENSOR
 #endif
 
-#define MCI2_MasterMCU_Version  "10.01.01_APP2"
+#define MCI2_MasterMCU_Version  "10.02.00_APP2"
+//#define MCI2_MasterMCU_Version  "10.02.00_APP3"
 
 #define FALSE 0
 #define TRUE 1
@@ -70,9 +71,10 @@ extern typQueuePoint EventQueuePoint;//事件队列
 
 extern uint8_t CoinInBuffer[IN_BUFFER_LENGTH];				//投币机接收缓存
 extern uint8_t ucCoinDataBuffer[16];
+extern uint8_t SendCoinDataBuffer[32];
 
 extern typQueuePoint CoinInBufferPoint;//投币机队列
-extern typQueuePoint ucCoinDataBufferPoint;
+extern typQueuePoint SendCoinDataBufferPoint;
 
 extern enum CoinValidatorStatus ucCoinValidatorStatus;//投币机状态
 extern enum PulseOutType ucPulseOutType;//脉冲类型
@@ -118,6 +120,8 @@ typedef struct
 	uint8_t DomainAddtion[32];	
 	uint8_t ConnectTime[3];
 	uint8_t ConnectCount;
+	
+	uint8_t APN[20];//M-7.23
 }typRunConfig;
 enum PaytefStatus
 {
@@ -127,7 +131,8 @@ enum PaytefStatus
 	TELEVEND_CMD_TIME		=0x03,
 	TELEVEND_CMD_ENABLE	=0x04,
 	TELEVEND_CMD_KEEP_ALIVE=0x05,
-	TELEVEND_CMD_END_SESSION
+	TELEVEND_CMD_END_SESSION,
+	TELEVEND_CMD_SEND_COIN_DATA
 };
 enum PaytedEvent
 {
@@ -171,9 +176,9 @@ extern const uint8_t ucDefaultCommandBytes[14];
 
 
 //===========================4G模块===================================
-#define MODULE4G_COMMAND_DELAY		5*3		//*200ms    	3s
-#define MODULE4G_TCP_CONNECT_DELAY 5*6  //*200ms    6s
-#define MODULE4G_TCP_REVEIVE_DELAY 5*5  //*200ms    5s
+#define MODULE4G_COMMAND_DELAY		8		//*200ms    	1.6s
+#define MODULE4G_TCP_CONNECT_DELAY 5*4  //*200ms    4s
+#define MODULE4G_TCP_REVEIVE_DELAY 5*3  //*200ms    3s
 
 #define MODULE4G_TCP_KEEPALIVE_DELAY 5*60*5  //*200ms    60s*5=5min
 
@@ -185,16 +190,18 @@ enum Event4GModule
 	AT,
 	ATE0,
 	CPIN,
-	CREG,
-	CGREG,
+	CSQ,
 	QCCID,
-	CGDCONT,
+	QIDEACT,
 	QICSGP,
 	QIACT,
 	QIACT2,
+	CREG,
+	CGREG,
 	QIOPEN,
 	QISEND,
 	QICLOSE,
+//	CGDCONT,
 };
 enum EventSever
 {
@@ -229,6 +236,7 @@ extern uint8_t IsConnectServer;
 extern uint8_t IsProcessReceive;
 extern uint8_t processNextSubCommand;
 
+extern uint8_t Signal_Strength;//M-7.25
 
 extern uint16_t ucTCPConnectDelayIndex;
 extern uint16_t ucTCPConnectDelayCount;
@@ -238,6 +246,7 @@ extern uint16_t ucTCPReceiveCount;
 extern uint8_t ucDefaultConnectTime[8];
 extern uint8_t ucDefaultSerialNumber[20];
 extern uint8_t ucDefaultDomainAddtion[32];
+extern uint8_t ucDefaultAPN[20];
 extern uint8_t ucDefaultServerIP[16];
 extern uint8_t ucDefaultServerPort[6];
 extern uint8_t ucDefaultKeepAlive[16];
@@ -312,6 +321,9 @@ typedef struct
 	uint8_t DomainAddtion[32];	
 	uint8_t ConnectTime[3];
 	uint8_t ConnectCount;
+	
+	//M-7.23
+	uint8_t APN[20];
 }FlashConfigTyp;
 
 extern uint8_t TouchScreenOutBuffer[OUT_BUFFER_LENGTH];
@@ -331,6 +343,9 @@ extern uint16_t EnterPassWordDelayIndex;
 extern uint8_t isPassWordERR;
 extern uint16_t PassWordERRDelayIndex;
 
+extern uint8_t isUpdataConfig;
+
+
 extern uint8_t ucDefaultPassWord[8];
 extern uint8_t ucDefaultReturnMainScreen[8];
 
@@ -349,6 +364,8 @@ extern uint8_t OTABuffer[OTA_BUFFER_LENGTH];
 
 extern uint8_t RemoteVersion[3];
 extern uint8_t PackageWriteApp;
+extern uint8_t RemoteUpdataFlag;
+
 
 extern uint16_t PackageId;
 extern uint16_t PackageSize;
