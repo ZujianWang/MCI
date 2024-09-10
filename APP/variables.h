@@ -7,10 +7,10 @@
 
 #ifdef DEBUG_MAIN
 //#define DEBUG_COIN
-//#define DEBUG_PAYTEF
+#define DEBUG_PAYTEF
 //#define DEBUG_PLUSE
-#define DEBUG_MODULE4G
-#define DEBUG_OTA
+//#define DEBUG_MODULE4G
+//#define DEBUG_OTA
 //#define DEBUG_SCREEN
 //#define DEBUG_SENSOR
 #endif
@@ -66,18 +66,27 @@ enum PulseOutType
 	PULSE_OUT_COIN,
 	PULSE_OUT_CARD
 };
+enum CoinType
+{
+	Type_NA,
+	TOKEN,
+	EU,
+	GB,
+};
 extern uint8_t EventQueue[EVENT_QUEUE_LENGTH];				//事件队列
 extern typQueuePoint EventQueuePoint;//事件队列
 
 extern uint8_t CoinInBuffer[IN_BUFFER_LENGTH];				//投币机接收缓存
 extern uint8_t ucCoinDataBuffer[16];
 extern uint8_t SendCoinDataBuffer[32];
+extern uint8_t SendCoinTypeBuffer[32];
 
 extern typQueuePoint CoinInBufferPoint;//投币机队列
 extern typQueuePoint SendCoinDataBufferPoint;
 
 extern enum CoinValidatorStatus ucCoinValidatorStatus;//投币机状态
 extern enum PulseOutType ucPulseOutType;//脉冲类型
+extern enum CoinType ucCoinType;
 
 extern const uint8_t ucEnableCoinChannel[7];//mci使能投币机
 extern const uint8_t ucDisableCoinChannel[7];//mci失能投币机
@@ -132,7 +141,7 @@ enum PaytefStatus
 	TELEVEND_CMD_ENABLE	=0x04,
 	TELEVEND_CMD_KEEP_ALIVE=0x05,
 	TELEVEND_CMD_END_SESSION,
-	TELEVEND_CMD_SEND_COIN_DATA
+	TELEVEND_CMD_SEND_COIN_DATA,
 };
 enum PaytedEvent
 {

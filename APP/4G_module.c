@@ -1,6 +1,6 @@
 #include "4G_module.h"
 
-const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,20,10,5,5,5,4,4,5,5,10,10,5,5,0};
+const uint16_t ui16DefaultModule4GOverTimeCount[] = {0,0,10,8,5,5,5,4,4,5,5,10,10,3,3,0};
 
 void module_4g_uartx_init(void)
 {

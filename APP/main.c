@@ -218,6 +218,7 @@ void InitSoftWare()
 	
 	ucCoinValidatorStatus=INITIALIZE_COIN_VALIDATOR;
 	ucPulseOutType=PULSE_OUT_NA;
+	ucCoinType=Type_NA;
 	ucSendCoinCommandIndex=0;
 	ucQueryCoinNoResponseCount=0;
 	ucCurrentCoinIndex=0;

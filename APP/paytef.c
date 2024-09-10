@@ -1,7 +1,7 @@
 #include "paytef.h"
 
 //uint8_t ucVersionString[]={ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]};
-const uint16_t ui16DefaultNayaxOverTimeCount[] = {5,6,40,40,5,5,5,};
+const uint16_t ui16DefaultNayaxOverTimeCount[] = {5,6,10,10,5,5,5,5,};
 
 /**
 *@brief: ¶Á¿¨Æ÷´®¿Ú³õÊ¼»¯
@@ -108,7 +108,8 @@ uint16_t GenerateSendCoinCommand(uint8_t commandCode)
 	
 	MemoryCopy((uint8_t*)&PaytefOutBuffer[0], (uint8_t*)&ucDefaultCommandBytes[0], sizeof(ucDefaultCommandBytes));
 	PaytefOutBuffer[TELEVEND_COMMAND_INDEX]= commandCode;
-	PaytefOutBuffer[TELEVEND_DATA_INDEX]= coinValue;
+	PaytefOutBuffer[TELEVEND_DATA_INDEX]= (uint8_t)(coinValue&0xF0);//type
+	PaytefOutBuffer[TELEVEND_DATA_INDEX+1]= (uint8_t)(coinValue&0x0F);//value
 	return sizeof(ucDefaultCommandBytes);
 }
 

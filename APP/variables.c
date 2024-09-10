@@ -11,6 +11,7 @@ typQueuePoint SendCoinDataBufferPoint;
 
 enum CoinValidatorStatus ucCoinValidatorStatus;//投币机状态
 enum PulseOutType ucPulseOutType;
+enum CoinType ucCoinType;
 
 const uint8_t ucEnableCoinChannel[7] = {0x02,0x02,0x01,0xe7,0xff,0xff,0x16};//mci使能投币机
 const uint8_t ucDisableCoinChannel[7] = {0x02,0x02,0x01,0xe7,0x00,0x00,0x14};//mci失能投币机
