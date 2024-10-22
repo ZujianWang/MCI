@@ -65,7 +65,7 @@
 
 void fmc_erase_pages(void);
 void fmc_program(uint32_t data,uint32_t addressx);
-void flash_updata_write_frame();
-void flash_updata_read_frame();
+void flash_updata_write_frame(void);
+void flash_updata_read_frame(void);
 #endif /*__INTERNAL_FLASH_H__ */
 

@@ -55,7 +55,7 @@
 void coin_uartx_init(void);
 void coin_uart_send_data(const uint8_t *data,uint16_t datalen);
 
-void ProccessCoinUARTInBuffer();
-void ProccessCoinCommand();
+void ProccessCoinUARTInBuffer(void);
+void ProccessCoinCommand(void);
 
 #endif /*__MCI2_COIN_H__ */

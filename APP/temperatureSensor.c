@@ -262,7 +262,7 @@ void GetTempertureData()
 	}	
 	SensorData[3] = (int16_t)(SSensorData[3]*100);
 #ifdef DEBUG_SENSOR
-	printf("Internal temperture:%.2f  %d\r\n",SSensorData[3],SensorData[3]);
+	printf("\r\nInternal temperture:%.2f  %d\r\n",SSensorData[3],SensorData[3]);
 #endif
 	
 	init_external_ds80();   

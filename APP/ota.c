@@ -91,7 +91,7 @@ void ota_updata_package(uint8_t appvalue,uint16_t packageId,uint8_t *buffer,uint
 
 uint8_t GenerateRemoteStartCommand()
 {
-	uint8_t i,dataIndex=0;
+	uint8_t dataIndex=0;
 	uint8_t serialnumberlen;
 	if(FMC_READ(OTA_JUMP_ADDR) == OTA_APP2_ADDR)
 	{
@@ -144,7 +144,7 @@ uint8_t GenerateRemoteStartCommand()
 
 uint8_t GenerateRemotePackageCommand()
 {
-	uint8_t i,dataIndex=0;
+	uint8_t dataIndex=0;
 	uint8_t serialnumberlen;
 	
 	Module4GOutBuffer[dataIndex++] = '@';
@@ -181,7 +181,7 @@ uint8_t GenerateRemotePackageCommand()
 }
 uint8_t GenerateRemoteEndCommand()
 {
-	uint8_t i,dataIndex=0;
+	uint8_t dataIndex=0;
 	uint8_t serialnumberlen;
 	Module4GOutBuffer[dataIndex++] = '@';
 	Module4GOutBuffer[dataIndex++] = '@';
@@ -350,12 +350,7 @@ uint16_t FindOtaDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t buffe
 
 			ui16CRCValue = ((uint16_t)dataBuffer[crcValueIndex]) << 8;
 			ui16CRCValue += dataBuffer[crcValueIndex+1];
-//			printf("currentDataLength:%04x\r\n",currentDataLength);
-//			printf("ui16CRCValue:%04x\r\n",ui16CRCValue);
-//			ui16CRCValue = CalculateCRCforCCITT(&dataBuffer[startIndex+4],0,currentDataLength,SEED_CCITT);
-//			printf("ui16CRCValue:%04x\r\n",ui16CRCValue);
-//			
-			
+
 			if(CheckCRCforCCITT(ui16CRCValue,&dataBuffer[startIndex+4],0,currentDataLength))
 			{
 				*ui16CurrentBufferHeadIndex=startIndex;
@@ -383,7 +378,7 @@ uint16_t FindOtaDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t buffe
 
 uint8_t processRemoteUpdataData()
 {
-	uint8_t proccessStatus=FALSE;
+//	uint8_t proccessStatus=FALSE;
 	uint16_t currentDataLength,ui16CurrentBufferHeadIndex=0;
 	uint16_t temp_PackageId,temp_PackageSum;
 	uint16_t CrcValue=0;

@@ -7,7 +7,7 @@
 //20240620 更改slave wk2124芯片
 //20240731 触摸屏、4G部分：APN设置从自动查询改为手动设置
 //20240803 更改4G模块TCP连接流程，修改参数后重新进行TCP连接
-
+//20241016 修改DAM传感器命令及传感器接口
 
 
 
@@ -19,6 +19,7 @@
 #include "master_io.h"
 #include "master_rtc.h"
 #include "coin.h"
+#include "televend.h"
 #include "paytef.h"
 #include "4G_module.h"
 #include "touchscreen.h"
@@ -30,6 +31,7 @@
 #include "libarary.h"
 #include "variables.h"
 #include "stdio.h"
+#include "stdlib.h"
 #include "stdint.h"
 
 void (*Execute[32])(void);
@@ -47,9 +49,6 @@ void Jump_to_APP(uint32_t app_addr)
     {
 			//标志位更新
 			ota_updata_write(app_addr,TRUE);
-//			printf("JUMPADDR: %x\r\n", FMC_READ(OTA_JUMP_ADDR));
-//			printf("JUMPFLAG: %x\r\n", FMC_READ(OTA_JUMPFLAG_ADDR));
-//			RequestData(20000);
 			__set_PRIMASK(1);                                             //关总中断  0打开总中断
 			JumpAddress = *(volatile uint32_t*) (app_addr + 4);    
 			Jump_To_Application = (pFunction) JumpAddress;
@@ -74,15 +73,6 @@ void Init_Fwdgt()
 	fwdgt_enable();
 }
 
-void SetConnectTime()
-{
-	uint8_t *pStart = (uint8_t *)&ucDefaultConnectTime[0];
-	uint8_t *pEnd;
-	runConfig.ConnectTime[0] = atoi(pStart);
-	pEnd = (uint8_t*)strstr((uint8_t*)pStart, ":");
-	pStart = pEnd+1;
-	runConfig.ConnectTime[1] = atoi(pStart);
-}
 void GetVersionValue()
 {
 	uint8_t *pStart = (uint8_t *)&MCI2_MasterMCU_Version;
@@ -94,6 +84,16 @@ void GetVersionValue()
 	pEnd = (uint8_t*)strstr((uint8_t*)pStart, ".");
 	pStart = pEnd+1;
 	ucVersionValue[2] = atoi(pStart);
+}
+
+void SetConnectTime()
+{
+	uint8_t *pStart = (uint8_t *)&ucDefaultConnectTime[0];
+	uint8_t *pEnd;
+	runConfig.ConnectTime[0] = atoi(pStart);
+	pEnd = (uint8_t*)strstr((uint8_t*)pStart, ":");
+	pStart = pEnd+1;
+	runConfig.ConnectTime[1] = atoi(pStart);
 }
 
 void GenerateDefalutRunConfig(_Bool isReadFromFlash)
@@ -123,9 +123,9 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 	{
 		runConfig.CardSum = 0;
 		runConfig.CoinSum = 0;
-		runConfig.ucIsDebugMode = TRUE;
+		runConfig.ucIsDebugMode = FALSE;
 		runConfig.DeviceType = PAYTEF;
-		runConfig.Module4GContinousConnection = FALSE;
+		runConfig.Module4GContinousConnection = TRUE;
 		runConfig.DAMQueryDelaySec = 1;
 		
 		MemoryCopy((uint8_t *)runConfig.SerialNumber,(uint8_t *)&ucDefaultSerialNumber[0],sizeof(ucDefaultSerialNumber));
@@ -136,7 +136,6 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		SetConnectTime();
 		runConfig.ConnectCount = 1;
 		MemoryCopy((uint8_t *)runConfig.APN,ucDefaultAPN,sizeof(ucDefaultAPN));
-//		MemorySet((uint8_t *)runConfig.APN,0x0,sizeof(runConfig.APN));
 	}
 }
 void GenerateDefalutFlashAndRunConfig()
@@ -228,21 +227,24 @@ void InitSoftWare()
 	ui16PulseOutTimerCount=PULSE_OUT_TIMER_COUNT;
 	ucRelayOutputStatus=FALSE;
 
-	//============================读卡器=========================================
+	//============================TELEVEND=========================================
+	MemorySet((uint8_t *)&TelevendInBuffer,0,IN_BUFFER_LENGTH);
+	MemorySet((uint8_t *)&TelevendOutBuffer,0,OUT_BUFFER_LENGTH);	
+	MemorySet((uint8_t *)&TelevendCommandBuffer,0,EVENT_QUEUE_LENGTH);	
+	
 	//初始化读卡器接收队列
-	PaytefInBufferPoint.Head=0;
-	PaytefInBufferPoint.Tail=0;
-	PaytefInBufferPoint.QueueLen=0;
-	PaytefInBufferPoint.Len=IN_BUFFER_LENGTH;
+	TelevendInBufferPoint.Head=0;
+	TelevendInBufferPoint.Tail=0;
+	TelevendInBufferPoint.QueueLen=0;
+	TelevendInBufferPoint.Len=IN_BUFFER_LENGTH;
 	//初始化读卡器命令队列
-	PaytefCommandBufferPoint.Head=0;
-	PaytefCommandBufferPoint.Tail=0;
-	PaytefCommandBufferPoint.QueueLen=0;
-	PaytefCommandBufferPoint.Len=EVENT_QUEUE_LENGTH;
-	
-	MemorySet((uint8_t *)&PaytefInBuffer,0,IN_BUFFER_LENGTH);
-	MemorySet((uint8_t *)&PaytefOutBuffer,0,OUT_BUFFER_LENGTH);	
-	
+	TelevendCommandBufferPoint.Head=0;
+	TelevendCommandBufferPoint.Tail=0;
+	TelevendCommandBufferPoint.QueueLen=0;
+	TelevendCommandBufferPoint.Len=EVENT_QUEUE_LENGTH;
+
+
+	//============================PAYTEF=========================================
 	uiPaytefCommunicationID=0;
 	ucMultiPulseDelay=0;
 	ucMultiPulseIndex=0;
@@ -286,7 +288,6 @@ void InitSoftWare()
 	MemorySet((uint8_t *)&DAMInBuffer,0,sizeof(DAMInBuffer));
 	
 	ucDAMCommandWaitIndex = 0;
-	ucDAMCommandWaitCount = 3;
 	MemorySet((uint8_t *)&SensorData,0,6);
 	MemorySet((uint8_t *)&SSensorData,0,6);
 
@@ -319,19 +320,11 @@ void InitSoftWare()
 	MemorySet((uint8_t *)TouchScreenRunConfig.SeverIp,0,sizeof(TouchScreenRunConfig.SeverIp));
 	
 	SendSensorDataIndex = 0;
-	
-	isPassWordMode = FALSE;
-	PassWordCount = 0;
-	PassWordDelayIndex = 0;
-	isEnterPassWordScreen = FALSE;
-	EnterPassWordDelayIndex = 0;
-	isPassWordERR = FALSE;
-	PassWordERRDelayIndex = 0;
 	isUpdataConfig = FALSE;
 	
-	//falsh
+	//=======================================falsh==========================================
 	GenerateDefalutFlashAndRunConfig();
-	//OTA
+	//=====================================OTA=============================================
 	RemoteUpdataConfig.isJumpFlag = 0;
 	RemoteUpdataConfig.JumpAddr = 0;
 	
@@ -342,7 +335,7 @@ void InitSoftWare()
 	PackageWriteApp = 0;
 	RemoteUpdataFlag = FALSE;
 	
-	//充电相关参数
+	//==================================充电相关参数=======================================
 	BattChargeFlag = 0;
 	BattChargeIndex = 0;
 	BattChargeCount = BATT_CHARGE_TIME;
@@ -376,7 +369,7 @@ int main(void)
 	Wk2124Init();
 	coin_uartx_init();
 	Master_Rtc_Init();
-	paytef_uartx_init();
+	televend_uartx_init();
 	module_4g_uartx_init();
 	Temperture_IO_Init();
 	touchscreen_uartx_init();
@@ -386,7 +379,7 @@ int main(void)
 	fwdgt_counter_reload();
 	
 #ifdef DEBUG_MAIN
-	printf("*****************bootloader running*********************\r\n");	
+	printf("\r\n*****************bootloader running*********************\r\n");	
 #endif
 	RemoteUpdataConfig.JumpAddr = FMC_READ(OTA_JUMP_ADDR);
 	RemoteUpdataConfig.isJumpFlag = FMC_READ(OTA_JUMPFLAG_ADDR);
@@ -438,7 +431,7 @@ int main(void)
 	
 #ifdef DEBUG_MAIN
 	RequestData(10000);
-	printf("***********************StartUp****************************\r\n");
+	printf("\r\n***********************StartUp****************************\r\n");
 	printf("CoinSum:%d\tCardSum:%d\r\n",runConfig.CoinSum,runConfig.CardSum);
 	printf("ucIsDebugMode:%d\r\nDeviceType:%d\r\n",runConfig.ucIsDebugMode,runConfig.DeviceType);
 	printf("Module4GContinousConnection:%d\r\nDAMQueryDelaySec:%d\r\n",runConfig.Module4GContinousConnection,runConfig.DAMQueryDelaySec);
@@ -498,7 +491,7 @@ int main(void)
 					RUN_LED_TOGGLE;
 					//喂狗操作//
 					fwdgt_counter_reload();
-					if((CurrentTime[5] == 1 && CurrentTime[6] == 0 && CurrentTime[7] == 0)&&(RemoteUpdataFlag == TRUE))//每天02:00:00检查更新
+					if((CurrentTime[5] == 2 && CurrentTime[6] == 0 && CurrentTime[7] == 0)&&(RemoteUpdataFlag == TRUE))//每天02:00:00检查更新
 					{
 #ifdef DEBUG_OTA
 						printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);

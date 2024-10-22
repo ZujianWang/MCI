@@ -6,35 +6,22 @@
 */
 #include "gd32f30x.h"
 #include <stdint.h>
-#include "master_rtc.h"
-#include "variables.h"
+#include "televend.h"
 #include "wk2124.h"
-#include "libarary.h"
 #include "master_io.h"
 #include "Internal_flash.h"
-
-#define PAYTEF_USART 					USART1
-#define PAYTEF_USART_RCC 			RCU_USART1
-#define	PAYTEF_USART_RX_RCC		RCU_GPIOA//PA2:TX
-#define	PAYTEF_USART_TX_RCC		RCU_GPIOA//PA3:RX
-#define	PAYTEF_USART_RX_GPIO	GPIOA
-#define	PAYTEF_USART_TX_GPIO	GPIOA
-#define	PAYTEF_USART_RX_PIN		GPIO_PIN_3
-#define	PAYTEF_USART_TX_PIN		GPIO_PIN_2
-
-//#define TELEVEND_MIN_ACK_LENGTH		8
-#define TELEVEND_COMMAND_INDEX		4
-#define TELEVEND_DATA_INDEX				6
+#include "variables.h"
+#include "libarary.h"
 
 #define TELEVEND_HEADER								0xFA
 
+#define TELEVEND_COMMAND_INDEX		4
+#define TELEVEND_DATA_INDEX				6
+
 extern const uint16_t ui16DefaultNayaxOverTimeCount[];
 
-void paytef_uartx_init(void);
-void paytef_uart_send_data(const uint8_t *data,uint16_t datalen);
-
-void SendPaytefCommand();
-void ResetNayaxUnit();
-void ProccessPaytefUARTInBuffer();
+void SendPaytefCommand(void);
+void ResetNayaxUnit(void);
+void ProccessPaytefUARTInBuffer(void);
 
 #endif /*__MCI2_COIN_H__ */

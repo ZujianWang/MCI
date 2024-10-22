@@ -12,8 +12,8 @@
 #define DAM_FRAME2 0x04
 
 
-void SendDAMCommand();
-void ProcessDAMInBuffer();
+void SendDAMCommand(void);
+void ProcessDAMInBuffer(void);
 
 #endif /*__MASTER_DAM_H__ */
 

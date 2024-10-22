@@ -6,17 +6,20 @@
 #define DEBUG_MAIN		
 
 #ifdef DEBUG_MAIN
-//#define DEBUG_COIN
+#define DEBUG_COIN
 #define DEBUG_PAYTEF
-//#define DEBUG_PLUSE
-//#define DEBUG_MODULE4G
-//#define DEBUG_OTA
-//#define DEBUG_SCREEN
-//#define DEBUG_SENSOR
+#define DEBUG_PLUSE
+#define DEBUG_MODULE4G
+#define DEBUG_OTA
+#define DEBUG_SCREEN
+#define DEBUG_SENSOR
 #endif
 
-#define MCI2_MasterMCU_Version  "10.02.00_APP2"
-//#define MCI2_MasterMCU_Version  "10.02.00_APP3"
+
+//#define MCI2_MasterMCU_Version  "10.02.01_APP1"
+//#define MCI2_MasterMCU_Version  "10.02.01_APP2"
+//#define MCI2_MasterMCU_Version  "10.02.01_APP3"
+#define MCI2_MasterMCU_Version  "10.02.01_APP1"
 
 #define FALSE 0
 #define TRUE 1
@@ -103,7 +106,18 @@ extern uint8_t ucRelayOutputStatus;
 extern uint16_t ui16PulseOutTimerCount;
 extern uint16_t ui16PulseOutTimerIndex;
 
-//=============================读卡器==================================
+	//============================TELEVEND=========================================
+extern uint8_t TelevendInBuffer[IN_BUFFER_LENGTH];			//读卡器接收缓存
+extern uint8_t TelevendOutBuffer[OUT_BUFFER_LENGTH];		//读卡器发送缓存
+extern uint8_t TelevendCommandBuffer[EVENT_QUEUE_LENGTH];
+
+extern typQueuePoint TelevendInBufferPoint;
+extern typQueuePoint TelevendCommandBufferPoint;
+
+
+
+
+	//============================PAYTEF=========================================
 //发送命令延时时间5*100ms
 #define TELEVEND_CMD_DELAY						5
 //脉冲发送间隔3s
@@ -149,12 +163,6 @@ enum PaytedEvent
 	Event_Botton	=0x01
 };
 
-extern uint8_t PaytefInBuffer[IN_BUFFER_LENGTH];			//读卡器接收缓存
-extern uint8_t PaytefOutBuffer[OUT_BUFFER_LENGTH];		//读卡器发送缓存
-extern uint8_t PaytefCommandBuffer[EVENT_QUEUE_LENGTH];
-
-extern typQueuePoint PaytefInBufferPoint;
-extern typQueuePoint PaytefCommandBufferPoint;
 extern typRunConfig runConfig;
 
 extern enum PaytefStatus ucPaytefWaitLabel;
@@ -261,13 +269,12 @@ extern uint8_t ucDefaultServerPort[6];
 extern uint8_t ucDefaultKeepAlive[16];
 
 //============================I2C通讯传感器数据=============================================
-#define DAM_CMD_DELAY 4*60  //*250ms
+#define DAM_CMD_DELAY 3  //*250ms
 
 extern uint8_t DAMInBuffer[IN_BUFFER_LENGTH];		//SPI通讯接收传感器数据接收缓存
 extern uint8_t DAMOutBuffer[OUT_BUFFER_LENGTH];
 
 extern uint16_t ucDAMCommandWaitIndex;
-extern uint16_t ucDAMCommandWaitCount;
 //extern uint8_t ucQuerySlaveNoResponseCount;
 
 extern int16_t SensorData[6];
@@ -344,14 +351,6 @@ extern TouchScreenTyp TouchScreenRunConfig;
 extern FlashConfigTyp FlashConfig;
 
 extern uint16_t SendSensorDataIndex;
-extern uint8_t isPassWordMode;
-extern uint8_t PassWordCount;
-extern uint16_t PassWordDelayIndex;
-extern uint8_t isEnterPassWordScreen;
-extern uint16_t EnterPassWordDelayIndex;
-extern uint8_t isPassWordERR;
-extern uint16_t PassWordERRDelayIndex;
-
 extern uint8_t isUpdataConfig;
 
 
@@ -375,7 +374,6 @@ extern uint8_t RemoteVersion[3];
 extern uint8_t PackageWriteApp;
 extern uint8_t RemoteUpdataFlag;
 
-
 extern uint16_t PackageId;
 extern uint16_t PackageSize;
 extern uint16_t PackageSum;
@@ -386,7 +384,6 @@ extern uint16_t PackageSum;
 extern uint8_t BattChargeFlag;
 extern uint16_t BattChargeIndex;
 extern uint16_t BattChargeCount;
-
 
 
 

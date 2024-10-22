@@ -11,7 +11,7 @@
 extern void Jump_to_APP(uint32_t app_addr);
 
 
-void Master_Rtc_Init();
+void Master_Rtc_Init(void);
 uint8_t RTC_Get(void);
 uint8_t RTC_Set(uint8_t *time);
 

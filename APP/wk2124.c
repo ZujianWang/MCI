@@ -222,7 +222,9 @@ void WkUartInit(uint8_t port)
 	WkWriteSReg(port,WK2XXX_SPAGE,1);//切换到page1
 	if(port == DAM_PORT)
 	{
-		WkWriteSReg(port,WK2XXX_RFTL,0X0B);//设置接收触点为11个字节
+		//20241016 修改DAM传感器命令及传感器接口
+//		WkWriteSReg(port,WK2XXX_RFTL,0X0B);//设置接收触点为11个字节
+		WkWriteSReg(port,WK2XXX_RFTL,0X0D);//设置接收触点为13个字节
 	}
 	else
 	{

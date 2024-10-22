@@ -2,6 +2,7 @@
 #define __OTA_H__
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "gd32f30x.h"
 #include "Internal_flash.h"
@@ -39,11 +40,11 @@ void ota_updata_write(uint32_t addr,uint8_t isJump);
 void fmc_erase_otaapp_pages(uint8_t appValue);
 void ota_updata_package(uint8_t appvalue,uint16_t packageId,uint8_t *buffer,uint16_t size);
 
-uint8_t GenerateRemoteStartCommand();
-uint8_t GenerateRemotePackageCommand();
-uint8_t GenerateRemoteEndCommand();
-uint8_t processRemoteUpdataStart();
-uint8_t processRemoteUpdataData();
-uint8_t processRemoteUpdataEnd();
+uint8_t GenerateRemoteStartCommand(void);
+uint8_t GenerateRemotePackageCommand(void);
+uint8_t GenerateRemoteEndCommand(void);
+uint8_t processRemoteUpdataStart(void);
+uint8_t processRemoteUpdataData(void);
+uint8_t processRemoteUpdataEnd(void);
 #endif /*__OTA_H__ */
 

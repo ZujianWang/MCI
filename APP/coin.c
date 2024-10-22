@@ -272,12 +272,11 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 
 void ProccessCoinUARTInBuffer()
 {
-	uint8_t i;
-	uint8_t proccessStatus=FALSE;
+	uint8_t i,proccessStatus=FALSE;
 	if (CoinInBufferPoint.QueueLen>=COIN_MIN_FRAME_LEN)
 	{
 #ifdef DEBUG_COIN
-		printf("RX:%d\r\n",CoinInBufferPoint.QueueLen);
+		printf("\r\nRX:%d\r\n",CoinInBufferPoint.QueueLen);
 		for(i=0;i<CoinInBufferPoint.QueueLen;i++)
 		{
 			uint8_t dataValue=CoinInBuffer[i];
@@ -311,21 +310,21 @@ void ProccessCoinCommand()
 	if (ucCoinValidatorStatus==INITIALIZE_COIN_VALIDATOR &&ucQueryCoinNoResponseCount<1)
 	{
 #ifdef DEBUG_COIN
-				printf("EnableCoinChannel\r\n");
+				printf("\r\nEnableCoinChannel\r\n");
 #endif
 			coin_uart_send_data(ucEnableCoinChannel,sizeof(ucEnableCoinChannel));
 	}
 	else if(ucCoinValidatorStatus==QUERY_COIN_VALIDATOR)
 	{
 #ifdef DEBUG_COIN
-				printf("PollingCredit\r\n");
+				printf("\r\nPollingCredit\r\n");
 #endif
 			coin_uart_send_data(ucPollingCredit,sizeof(ucPollingCredit));
 	}
 	else if(ucCoinValidatorStatus==DISABLE_COIN_VALIDATOR)
 	{
 #ifdef DEBUG_COIN
-				printf("DisableCoinChannel\r\n");
+				printf("\r\nDisableCoinChannel\r\n");
 #endif	
 		coin_uart_send_data(ucDisableCoinChannel,sizeof(ucDisableCoinChannel));//发送失能协议
 	}

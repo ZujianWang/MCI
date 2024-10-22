@@ -146,7 +146,7 @@
 #define DEBUG_PORT 			3
 #define RESERV_PORT 		4
 
-void Wk2124_SpiInit();
+void Wk2124_SpiInit(void);
 uint8_t SPI_ReadWriteByte(uint8_t TxData);
 
 void SPI_CS_L(void);
@@ -165,7 +165,7 @@ int fputc(int ch, FILE *f);
 void Wk2xxxDeInit(uint8_t port);
 void WkUartInit(uint8_t port);
 uint8_t WkUartSetBaud(uint8_t port,uint32_t baudrate);
-void Wk2124Init();
+void Wk2124Init(void);
 uint8_t WkUartProcess(void);
 
 #endif

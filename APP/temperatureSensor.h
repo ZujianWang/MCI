@@ -34,7 +34,7 @@
 
 
 
-void Temperture_IO_Init();
-void GetTempertureData();
+void Temperture_IO_Init(void);
+void GetTempertureData(void);
 
 #endif /*__MCI2_TEMPERATURESENSOR_H__ */

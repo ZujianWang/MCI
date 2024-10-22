@@ -51,7 +51,7 @@
 void touchscreen_uartx_init(void);
 void touchscreen_uart_send_data(const uint8_t *data,uint16_t datalen);
 
-void SendTouchScreenData();
-void ProcessTouchScreenUARTInBuffer();
+void SendTouchScreenData(void);
+void ProcessTouchScreenUARTInBuffer(void);
 
 #endif /*__MCI2_TOUCHSCREEN_H__ */

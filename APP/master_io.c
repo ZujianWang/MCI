@@ -146,14 +146,14 @@ void Detect_BATT()
 			}
 		}
 #ifdef DEBUG_MAIN		
-		printf("%02d:%02d:%02d ",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
+		printf("\r\n%02d:%02d:%02d ",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 		printf("BATT OFF\r\n");
 #endif		
 	}
 	else//µÁ»›¡º∫√
 	{
 #ifdef DEBUG_MAIN		
-		printf("%02d:%02d:%02d ",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
+		printf("\r\n%02d:%02d:%02d ",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 		printf("BATT ON\r\n");
 #endif		
 	}

@@ -5,7 +5,6 @@ static __IO uint32_t timer1_val = 0;
 
 void ProcessChannelOut()
 {
-	uint8_t temp;
 	uint8_t i=0;
 	if (ui16PulseOutTimerIndex==0xFFFF)
 	{
@@ -305,7 +304,7 @@ void TIMER2_IRQHandler(void)//100ms
 	{
 		if (ucPaytefCommandWaitIndex >= TELEVEND_CMD_DELAY)
 		{	
-			AddDataToQueue(TELEVEND_CMD_RESET, (typQueuePoint*)&PaytefCommandBufferPoint, (uint8_t*)&PaytefCommandBuffer);
+			AddDataToQueue(TELEVEND_CMD_RESET, (typQueuePoint*)&TelevendCommandBufferPoint, (uint8_t*)&TelevendCommandBuffer);
 			AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
 			ucPaytefCommandWaitIndex = 0;
 		}
@@ -317,7 +316,7 @@ void TIMER2_IRQHandler(void)//100ms
 	else
 	{
 		//发送paytef命令
-		if (ucPaytefCommandWaitIndex >= TELEVEND_CMD_DELAY && PaytefCommandBufferPoint.QueueLen > 0)
+		if (ucPaytefCommandWaitIndex >= TELEVEND_CMD_DELAY && TelevendCommandBufferPoint.QueueLen > 0)
 		{
 			//在其他通信中，直接修改ucNayaxCommandWaitIndex的值
 			AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
@@ -467,62 +466,14 @@ void TIMER5_IRQHandler(void)//100ms
 	AddDataToQueue(CHECK_PARA_BUFFER,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 	timer_disable(TIMER5);
 }
+
 void TIMER6_IRQHandler(void)//250ms
 {
 	if(SET == timer_interrupt_flag_get(TIMER6, TIMER_INT_FLAG_UP))
 	{
 		 timer_interrupt_flag_clear(TIMER6, TIMER_INT_FLAG_UP);	
 	}
-	if(isPassWordMode)
-	{
-		if(PassWordDelayIndex < PASSWORD_DELAY)
-		{
-			PassWordDelayIndex++;
-		}
-		else
-		{
-			PassWordDelayIndex = 0;
-			isPassWordMode = FALSE;
-			PassWordCount = 0;
-#ifdef DEBUG_SCREEN
-			printf("Enter PassWord Screen OverTime\r\n");
-#endif		
-		}
-	}
-	if(isEnterPassWordScreen)
-	{
-		if(EnterPassWordDelayIndex < PASSWORD_OVERTIMR)
-		{
-			EnterPassWordDelayIndex++;
-		}
-		else
-		{
-			EnterPassWordDelayIndex = 0;
-			isEnterPassWordScreen = FALSE;
-			touchscreen_uart_send_data(ucDefaultReturnMainScreen,sizeof(ucDefaultReturnMainScreen));
-#ifdef DEBUG_SCREEN
-			printf("Enter PassWord OverTime\r\n");
-#endif		
-		}
-	}
-	if(isPassWordERR)
-	{
-		if(PassWordERRDelayIndex < PASSWORD_ERR_DELAY)
-		{
-			PassWordERRDelayIndex++;
-		}
-		else
-		{
-			PassWordERRDelayIndex = 0;
-			isPassWordERR = FALSE;
-			touchscreen_uart_send_data(ucDefaultReturnMainScreen,sizeof(ucDefaultReturnMainScreen));
-#ifdef DEBUG_SCREEN
-			printf("PassWordERR OverTime\r\n");
-#endif		
-		}
-	}
-	
-	if (ucDAMCommandWaitIndex > ucDAMCommandWaitCount)
+	if (ucDAMCommandWaitIndex > DAM_CMD_DELAY)
 	{	
 		AddDataToQueue(GET_TEMPERTURE_DATA, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
 		AddDataToQueue(SEND_DAM_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);

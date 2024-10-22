@@ -61,8 +61,8 @@
 
 extern uint8_t COIN_CHANNEL[6];
 
-void Master_IO_Init();
+void Master_IO_Init(void);
 void coin_channel(uint8_t *dataBuffer);
-void Detect_BATT();
+void Detect_BATT(void);
 
 #endif /*__MCI2_MASTER_IO_H__ */

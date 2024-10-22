@@ -1,6 +1,10 @@
 #include "dam.h"
 
-uint8_t ucDefauleDAMCommand[8] = {0x01,0x04,0x00,0x00,0x00,0x03,0xB0,0x0B};
+//uint8_t ucDefauleDAMCommand[8] = {0x01,0x04,0x00,0x00,0x00,0x03,0xB0,0x0B};
+//20241016 修改DAM传感器命令及传感器接口
+uint8_t ucDefauleDAMCommand[8] = {0x01,0x04,0x00,0x00,0x00,0x04,0xF1,0xC9};
+
+
 //uint8_t Send_DAM_Setting[] = {0x01, 0x10, 0x00, 0x84, 0x00, 0x03, 0x06, 0x00, 0x01, 0x00, 0x03, 0x00, 0x00, 0x6D, 0x7D};
 //uint8_t Send_DAM_Data[8] = {0x01, 0x04, 0x00, 0x00, 0x00, 0x03, 0xB0, 0x0B};
 //uint8_t Send_DAM_Bot[8] = {0x01, 0x06, 0x00, 0x85, 0x00, 0x00, 0x34, 0x6F};
@@ -15,7 +19,7 @@ void SendDAMCommand()
 	DAMOutBuffer[7] = (uint8_t)crcValue;
 	Wk2xxxTxChars(DAM_PORT,8,DAMOutBuffer);
 #ifdef DEBUG_SENSOR
-	printf("Query DAM Data!\r\n");
+	printf("\r\nQuery DAM Data!\r\n");
 #endif	
 }
 
@@ -50,13 +54,11 @@ uint8_t FindDAMDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t buffer
 
 void ProcessDAMInBuffer()
 {
-	uint8_t i,temp;
-	float tempFloat;
-	uint16_t currentDataLength;	
+	uint16_t i,temp=0,currentDataLength;	
 	uint16_t ui16CurrentBufferHeadIndex=0;
 	
 #ifdef DEBUG_SENSOR
-	printf("RX:");
+	printf("\r\nRX:");
 	for(i=0;i<ReceiveLen;i++)
 	{
 		temp = DAMInBuffer[i];
@@ -70,7 +72,9 @@ void ProcessDAMInBuffer()
 	{
 		SensorData[0] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex+3]<<8)+DAMInBuffer[ui16CurrentBufferHeadIndex+4];
 		SensorData[1] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex+5]<<8)+DAMInBuffer[ui16CurrentBufferHeadIndex+6];
-		SensorData[2] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex+7]<<8)+DAMInBuffer[ui16CurrentBufferHeadIndex+8];
+		//20241016 修改DAM传感器命令及传感器接口
+//		SensorData[2] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex+7]<<8)+DAMInBuffer[ui16CurrentBufferHeadIndex+8];
+		SensorData[2] = (uint16_t)(DAMInBuffer[ui16CurrentBufferHeadIndex+9]<<8)+DAMInBuffer[ui16CurrentBufferHeadIndex+10];
 		
 		SSensorData[0] = (float)(SensorData[0]-819)/(4095-819)*30-30;//-30~0 kpa
 		if(SSensorData[0] < (-30)) SSensorData[0] = -30;

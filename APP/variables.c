@@ -30,13 +30,21 @@ uint8_t ucRelayOutputStatus;
 uint16_t ui16PulseOutTimerCount;
 uint16_t ui16PulseOutTimerIndex;
 
-//====================================¶Á¿¨Æ÷Ïà¹Ø±äÁ¿===================================================
-uint8_t PaytefInBuffer[IN_BUFFER_LENGTH];			//¶Á¿¨Æ÷½ÓÊÕ»º´æ
-uint8_t PaytefOutBuffer[OUT_BUFFER_LENGTH];		//¶Á¿¨Æ÷·¢ËÍ»º´æ
-uint8_t PaytefCommandBuffer[EVENT_QUEUE_LENGTH];//¶Á¿¨Æ÷ÃüÁî»º³å
 
-typQueuePoint PaytefInBufferPoint;
-typQueuePoint PaytefCommandBufferPoint;
+	//============================TELEVEND=========================================
+uint8_t TelevendInBuffer[IN_BUFFER_LENGTH];			//¶Á¿¨Æ÷½ÓÊÕ»º´æ
+uint8_t TelevendOutBuffer[OUT_BUFFER_LENGTH];		//¶Á¿¨Æ÷·¢ËÍ»º´æ
+uint8_t TelevendCommandBuffer[EVENT_QUEUE_LENGTH];//¶Á¿¨Æ÷ÃüÁî»º³å
+
+typQueuePoint TelevendInBufferPoint;
+typQueuePoint TelevendCommandBufferPoint;
+
+uint16_t ui16TCROverTimeCount;
+uint16_t ui16TCROverTimeIndex;
+
+
+	//============================PAYTEF=========================================
+
 typRunConfig runConfig;
 
 enum PaytefStatus ucPaytefWaitLabel;
@@ -51,11 +59,8 @@ uint8_t ucMultiPulseDelay;
 uint8_t ucMultiChannelPulses[10][5];
 uint8_t ucMultiPulseIndex;
 uint8_t ucMultipulseCoinIndex;
-//uint8_t ucMultipluseCount;
 uint8_t ucVersionValue[3];
 
-uint16_t ui16TCROverTimeCount;
-uint16_t ui16TCROverTimeIndex;
 uint16_t ui16BottonPrice;
 uint16_t ui16StartToWaitPulse;
 uint16_t ui16AdBlueFlowDelayCount;
@@ -108,8 +113,6 @@ uint8_t DAMInBuffer[IN_BUFFER_LENGTH];		//I2CÍ¨Ñ¶½ÓÊÕ´«¸ÐÆ÷Êý¾Ý½ÓÊÕ»º´æ
 uint8_t DAMOutBuffer[OUT_BUFFER_LENGTH];
 
 uint16_t ucDAMCommandWaitIndex;
-uint16_t ucDAMCommandWaitCount;
-//uint8_t ucQuerySlaveNoResponseCount;
 
 int16_t SensorData[6];
 float SSensorData[6];
@@ -127,14 +130,6 @@ TouchScreenTyp TouchScreenRunConfig;
 FlashConfigTyp FlashConfig;
 
 uint16_t SendSensorDataIndex;
-uint8_t isPassWordMode;
-uint8_t PassWordCount;
-uint16_t PassWordDelayIndex;
-uint8_t isEnterPassWordScreen;
-uint16_t EnterPassWordDelayIndex;
-uint8_t isPassWordERR;
-uint16_t PassWordERRDelayIndex;
-
 uint8_t isUpdataConfig;
 
 uint8_t ucDefaultPassWord[8] = "airserv1";

@@ -28,6 +28,6 @@ void module_4g_uartx_init(void);
 void module_4g_data_transmit(char *cmd);
 void module_4g_send_data(const uint8_t *data,uint16_t datalen);
 
-void Proccess4GModuleCommand();
-void Proccess4GModuleUARTInBuffer();
+void Proccess4GModuleCommand(void);
+void Proccess4GModuleUARTInBuffer(void);
 #endif
