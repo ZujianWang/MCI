@@ -152,7 +152,7 @@ int Wk2xxxTxChars(uint8_t port,int len,uint8_t *sendbuf)
 
 int fputc(int ch, FILE *f)
 {
-	if(runConfig.ucIsDebugMode)
+	if(runConfig.IsDebugMode)
 	{
 		WkWriteSReg(DEBUG_PORT,WK2XXX_FDAT,(uint8_t)ch);
 		return ch;

@@ -18,7 +18,7 @@ void SendDAMCommand()
 	DAMOutBuffer[6] = (uint8_t)(crcValue>>8);
 	DAMOutBuffer[7] = (uint8_t)crcValue;
 	Wk2xxxTxChars(DAM_PORT,8,DAMOutBuffer);
-#ifdef DEBUG_SENSOR
+#ifdef DEBUG_SCREEN
 	printf("\r\nQuery DAM Data!\r\n");
 #endif	
 }
@@ -57,7 +57,7 @@ void ProcessDAMInBuffer()
 	uint16_t i,temp=0,currentDataLength;	
 	uint16_t ui16CurrentBufferHeadIndex=0;
 	
-#ifdef DEBUG_SENSOR
+#ifdef DEBUG_SCREEN
 	printf("\r\nRX:");
 	for(i=0;i<ReceiveLen;i++)
 	{
@@ -86,7 +86,7 @@ void ProcessDAMInBuffer()
 		if(SSensorData[2] < 0) SSensorData[2] = 0;
 		SensorData[2] = (int16_t)(SSensorData[2]*100);
 		
-#ifdef DEBUG_SENSOR
+#ifdef DEBUG_SCREEN
 		printf("SensorData1:%.2f\t%d\r\n",SSensorData[0],SensorData[0]);
 		printf("SensorData1:%.2f\t%d\r\n",SSensorData[1],SensorData[1]);
 		printf("SensorData2:%.2f\t%d\r\n",SSensorData[2],SensorData[2]);
@@ -94,7 +94,7 @@ void ProcessDAMInBuffer()
 	}
 	else
 	{
-#ifdef DEBUG_SENSOR
+#ifdef DEBUG_SCREEN
 		printf("Process DAM Data ERR!\r\n");
 #endif
 	}

@@ -35,10 +35,10 @@
 #define OTA_HEADER1 0xFC
 #define OTA_HEADER2 0xFA
 
-void ota_updata_write(uint32_t addr,uint8_t isJump);
+void update_ota_page(uint32_t addr,uint8_t isJump);
 
 void fmc_erase_otaapp_pages(uint8_t appValue);
-void ota_updata_package(uint8_t appvalue,uint16_t packageId,uint8_t *buffer,uint16_t size);
+void ota_write_package(uint8_t appvalue,uint16_t packageId,uint8_t *buffer,uint16_t size);
 
 uint8_t GenerateRemoteStartCommand(void);
 uint8_t GenerateRemotePackageCommand(void);

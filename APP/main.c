@@ -8,7 +8,8 @@
 //20240731 触摸屏、4G部分：APN设置从自动查询改为手动设置
 //20240803 更改4G模块TCP连接流程，修改参数后重新进行TCP连接
 //20241016 修改DAM传感器命令及传感器接口
-
+//20241022 释放V10.02.01
+//20241024 添加nayax文件，未完成参数保存进flash
 
 
 
@@ -21,6 +22,7 @@
 #include "coin.h"
 #include "televend.h"
 #include "paytef.h"
+#include "nayax.h"
 #include "4G_module.h"
 #include "touchscreen.h"
 #include "temperatureSensor.h"
@@ -48,7 +50,7 @@ void Jump_to_APP(uint32_t app_addr)
     if (((*(volatile uint32_t*)app_addr) & 0x2FFE0000 ) == 0x20000000)      // 检查栈顶指针是否合法
     {
 			//标志位更新
-			ota_updata_write(app_addr,TRUE);
+			update_ota_page(app_addr,TRUE);
 			__set_PRIMASK(1);                                             //关总中断  0打开总中断
 			JumpAddress = *(volatile uint32_t*) (app_addr + 4);    
 			Jump_To_Application = (pFunction) JumpAddress;
@@ -100,9 +102,10 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 {
 	if(isReadFromFlash)
 	{
+		runConfig.FlashFrame = FlashConfig.FlashFrame;
 		runConfig.CardSum = FlashConfig.CardSum;
 		runConfig.CoinSum = FlashConfig.CoinSum;
-		runConfig.ucIsDebugMode = FlashConfig.ucIsDebugMode;
+		runConfig.IsDebugMode = FlashConfig.IsDebugMode;
 		runConfig.DeviceType = FlashConfig.DeviceType;
 		runConfig.Module4GContinousConnection = FlashConfig.Module4GContinousConnection;
 		runConfig.DAMQueryDelaySec = FlashConfig.DAMQueryDelaySec;
@@ -116,15 +119,14 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		runConfig.ConnectTime[1] = FlashConfig.ConnectTime[1];
 		runConfig.ConnectTime[2] = FlashConfig.ConnectTime[2];
 		runConfig.ConnectCount = FlashConfig.ConnectCount;
-		
-		MemoryCopy((uint8_t *)runConfig.PassWord,FlashConfig.PassWord,sizeof(FlashConfig.PassWord));
 	}
 	else
 	{
+		runConfig.FlashFrame = FLASH_FRAME_VALUE;
 		runConfig.CardSum = 0;
 		runConfig.CoinSum = 0;
-		runConfig.ucIsDebugMode = FALSE;
-		runConfig.DeviceType = PAYTEF;
+		runConfig.IsDebugMode = TRUE;
+		runConfig.DeviceType = NAYAX;
 		runConfig.Module4GContinousConnection = TRUE;
 		runConfig.DAMQueryDelaySec = 1;
 		
@@ -132,10 +134,9 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		MemoryCopy((uint8_t *)runConfig.DomainAddtion,(uint8_t *)&ucDefaultDomainAddtion[0],sizeof(ucDefaultDomainAddtion));
 		MemoryCopy((uint8_t *)runConfig.SeverIP,(uint8_t *)&ucDefaultServerIP[0],sizeof(ucDefaultServerIP));
 		MemoryCopy((uint8_t *)runConfig.SeverPort,(uint8_t *)&ucDefaultServerPort[0],sizeof(ucDefaultServerPort));
-		MemoryCopy((uint8_t *)runConfig.PassWord,ucDefaultPassWord,sizeof(ucDefaultPassWord));
+		MemoryCopy((uint8_t *)runConfig.APN,(uint8_t *)&ucDefaultAPN,sizeof(ucDefaultAPN));
 		SetConnectTime();
 		runConfig.ConnectCount = 1;
-		MemoryCopy((uint8_t *)runConfig.APN,ucDefaultAPN,sizeof(ucDefaultAPN));
 	}
 }
 void GenerateDefalutFlashAndRunConfig()
@@ -144,7 +145,7 @@ void GenerateDefalutFlashAndRunConfig()
 	temp = FMC_READ(FLASH_FRAME_ADDR);
 	if(temp == FLASH_FRAME_VALUE)
 	{
-		flash_updata_read_frame();
+		flash_read_runconfig();
 		GenerateDefalutRunConfig(TRUE);
 		printf("load from flash\r\n");
 	}
@@ -153,10 +154,9 @@ void GenerateDefalutFlashAndRunConfig()
 		GenerateDefalutRunConfig(FALSE);
 		
 		FlashConfig.FlashFrame = FLASH_FRAME_VALUE;
-		MemoryCopy((uint8_t *)FlashConfig.PassWord,runConfig.PassWord,sizeof(FlashConfig.PassWord));
 		FlashConfig.CardSum = runConfig.CardSum;
 		FlashConfig.CoinSum = runConfig.CoinSum;
-		FlashConfig.ucIsDebugMode = runConfig.ucIsDebugMode;
+		FlashConfig.IsDebugMode = runConfig.IsDebugMode;
 		FlashConfig.DeviceType = runConfig.DeviceType;
 		FlashConfig.Module4GContinousConnection = runConfig.Module4GContinousConnection;
 		FlashConfig.DAMQueryDelaySec = runConfig.DAMQueryDelaySec;
@@ -165,12 +165,12 @@ void GenerateDefalutFlashAndRunConfig()
 		MemoryCopy((uint8_t *)FlashConfig.DomainAddtion,runConfig.DomainAddtion,sizeof(FlashConfig.DomainAddtion));
 		MemoryCopy((uint8_t *)FlashConfig.SeverIP,runConfig.SeverIP,sizeof(FlashConfig.SeverIP));
 		MemoryCopy((uint8_t *)FlashConfig.SeverPort,runConfig.SeverPort,sizeof(FlashConfig.SeverPort));
+		MemoryCopy((uint8_t *)FlashConfig.APN,runConfig.APN,sizeof(FlashConfig.APN));
 		FlashConfig.ConnectTime[0] = runConfig.ConnectTime[0];
 		FlashConfig.ConnectTime[1] = runConfig.ConnectTime[1];
 		FlashConfig.ConnectTime[2] = runConfig.ConnectTime[2];
 		FlashConfig.ConnectCount = runConfig.ConnectCount;
-		MemoryCopy((uint8_t *)FlashConfig.APN,runConfig.APN,sizeof(FlashConfig.APN));
-		flash_updata_write_frame();
+		flash_update_runconfig();
 		printf("first load\r\n");
 	}
 }
@@ -182,6 +182,8 @@ void InitSoftWare()
 	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
 	Execute[SEND_PAYTEF_COMMAND-1]=SendPaytefCommand;
 	Execute[CHECK_PAYTEF_UART_BUFFER-1]=ProccessPaytefUARTInBuffer;
+	Execute[SEND_NAYAX_COMMAND-1]=SendNayaxCommand;
+	Execute[CHECK_NAYAX_UART_BUFFER-1]=ProccessNayaxUARTInBuffer;
 	Execute[SEND_4G_COMMAND-1]=Proccess4GModuleCommand;
 	Execute[CHECK_4G_UART_BUFFER-1]=Proccess4GModuleUARTInBuffer;
 	Execute[SEND_DAM_COMMAND-1]=SendDAMCommand;
@@ -190,6 +192,7 @@ void InitSoftWare()
 	Execute[GET_TEMPERTURE_DATA-1]=GetTempertureData;
 	Execute[CHECK_PARA_BUFFER-1]=ProcessTouchScreenUARTInBuffer;
 	Execute[CHECK_BATT-1]=Detect_BATT;
+	Execute[CHECK_LED-1]=ProcessLEDStatus;
 
 	//事件队列初始化
 	EventQueuePoint.Head=0;
@@ -208,24 +211,24 @@ void InitSoftWare()
 	SendCoinDataBufferPoint.Head=0;
 	SendCoinDataBufferPoint.Tail=0;
 	SendCoinDataBufferPoint.QueueLen=0;
-	SendCoinDataBufferPoint.Len=sizeof(SendCoinDataBuffer);	
+	SendCoinDataBufferPoint.Len=SEND_COIN_BUFFER_LENGTH;	
 
 	MemorySet((uint8_t *)&CoinInBuffer,0,IN_BUFFER_LENGTH);
+	MemorySet((uint8_t *)&SendCoinDataBuffer,0,SEND_COIN_BUFFER_LENGTH);
 	MemorySet((uint8_t *)&ucCoinDataBuffer,0,sizeof(ucCoinDataBuffer));
-	MemorySet((uint8_t *)&SendCoinDataBuffer,0,sizeof(SendCoinDataBuffer));
 	MemorySet((uint8_t *)&COIN_CHANNEL,0,sizeof(COIN_CHANNEL));
 	
 	ucCoinValidatorStatus=INITIALIZE_COIN_VALIDATOR;
 	ucPulseOutType=PULSE_OUT_NA;
 	ucCoinType=Type_NA;
+	
 	ucSendCoinCommandIndex=0;
 	ucQueryCoinNoResponseCount=0;
 	ucCurrentCoinIndex=0;
 	ucCoinOutChannel=0;
 	ucCoinOutEnable=FALSE;
-	ui16PulseOutTimerIndex=0xFFFF;
-	ui16PulseOutTimerCount=PULSE_OUT_TIMER_COUNT;
 	ucRelayOutputStatus=FALSE;
+	ui16PulseOutTimerIndex=0xFFFF;
 
 	//============================TELEVEND=========================================
 	MemorySet((uint8_t *)&TelevendInBuffer,0,IN_BUFFER_LENGTH);
@@ -243,15 +246,30 @@ void InitSoftWare()
 	TelevendCommandBufferPoint.QueueLen=0;
 	TelevendCommandBufferPoint.Len=EVENT_QUEUE_LENGTH;
 
-
-	//============================PAYTEF=========================================
-	uiPaytefCommunicationID=0;
+	MemorySet((uint8_t *)&ucMultiChannelPulses,0,5*10);
 	ucMultiPulseDelay=0;
 	ucMultiPulseIndex=0;
 	ucMultipulseCoinIndex=0;
+	
 	ui16AdBlueFlowDelayCount=DEFAULT_FLOW_DELAY_COUNT;
+
+	//=======================================falsh==========================================
+	GenerateDefalutFlashAndRunConfig();
+
+	//============================PAYTEF=========================================
+	ucPaytefCommunicationID=0;
 	GetVersionValue();
+	ResetPaytefUnit();
+	
+	//==============================NAYAX=================================
 	ResetNayaxUnit();
+	ReadNayaxConfig();//nayaxConfig初始化
+	
+	ucIsToResetParameter=RESET_PARAMETER;
+	ucIsChangingLayout=FALSE;
+	ui16TouchlessCardValue=DEFAULT_TOUCHLESS_CARD_VALUE;
+	ui16CurrentAdBluePulses=0;
+	ucCurrentAdBlueLtrIndex=0;
 	
 	//============================4G模块=======================================
 	MemorySet((uint8_t *)&Module4GInBuffer,0,sizeof(Module4GInBuffer));
@@ -266,34 +284,38 @@ void InitSoftWare()
 	Module4GCommandBufferPoint.Head=0;
 	Module4GCommandBufferPoint.Tail=0;
 	Module4GCommandBufferPoint.QueueLen=0;
-	Module4GCommandBufferPoint.Len=IN_BUFFER_LENGTH;
+	Module4GCommandBufferPoint.Len=EVENT_QUEUE_LENGTH;
 	
 	ucModule4GCommand=0;
 	ucModule4GSubCommand=0;
 	ucModule4GCommandIndex=0;
 	ucModule4GCommandCount=MODULE4G_COMMAND_DELAY;
-	ucModule4GOverTimeCount=0;
+	ucModule4GOverTimeCount=5;
 	ucModule4GOverTimeIndex=0;
 	ucTCPConnectDelayIndex = 0;
 	ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
 	MemorySet((uint8_t *)&Alarm,0,sizeof(Alarm));
-	
 	IsProcessReceive = FALSE;
 	IsConnectServer = FALSE;
 	processNextSubCommand = TRUE;
+	Signal_Strength = 0;
+	
+	ucTCPConnectDelayIndex = 0;
+	ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
 	ucTCPReceiveIndex = 0;
 	ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 
 	//==========================I2C通讯传感器数据=============================================
 	MemorySet((uint8_t *)&DAMInBuffer,0,sizeof(DAMInBuffer));
+	MemorySet((uint8_t *)&DAMOutBuffer,0,sizeof(DAMOutBuffer));
 	
-	ucDAMCommandWaitIndex = 0;
+	ReceiveLen = 0; 
 	MemorySet((uint8_t *)&SensorData,0,6);
 	MemorySet((uint8_t *)&SSensorData,0,6);
+	ucDAMCommandWaitIndex = 0;
 
 	//============================RTC数据===============================================
 	MemorySet((uint8_t *)&CurrentTime,0,sizeof(CurrentTime));
-		
 	
 	//============================触摸屏参数===============================================
 	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
@@ -319,21 +341,21 @@ void InitSoftWare()
 	MemorySet((uint8_t *)TouchScreenRunConfig.Domainaddtion,0,sizeof(TouchScreenRunConfig.Domainaddtion));
 	MemorySet((uint8_t *)TouchScreenRunConfig.SeverIp,0,sizeof(TouchScreenRunConfig.SeverIp));
 	
-	SendSensorDataIndex = 0;
 	isUpdataConfig = FALSE;
-	
-	//=======================================falsh==========================================
-	GenerateDefalutFlashAndRunConfig();
+	SendSensorDataIndex = 0;
+
 	//=====================================OTA=============================================
 	RemoteUpdataConfig.isJumpFlag = 0;
 	RemoteUpdataConfig.JumpAddr = 0;
 	
 	MemorySet((uint8_t *)OTABuffer,0,sizeof(OTABuffer));
+	MemorySet((uint8_t *)RemoteVersion,0,sizeof(RemoteVersion));
+	PackageWriteApp = 0;
+	RemoteUpdataFlag = FALSE;
+	
 	PackageId = 0;
 	PackageSize = 0;
 	PackageSum = 0;
-	PackageWriteApp = 0;
-	RemoteUpdataFlag = FALSE;
 	
 	//==================================充电相关参数=======================================
 	BattChargeFlag = 0;
@@ -377,7 +399,7 @@ int main(void)
 	InitSoftWare();
 
 	fwdgt_counter_reload();
-	
+	RequestData(15000);
 #ifdef DEBUG_MAIN
 	printf("\r\n*****************bootloader running*********************\r\n");	
 #endif
@@ -397,7 +419,7 @@ int main(void)
 			else
 			{
 #ifdef DEBUG_MAIN
-				ota_updata_write(OTA_APP2_ADDR,FALSE);
+				update_ota_page(OTA_APP2_ADDR,FALSE);
 				printf("is App2,updata flash\r\n");	
 #endif			
 			}
@@ -413,7 +435,7 @@ int main(void)
 			else
 			{
 #ifdef DEBUG_MAIN
-				ota_updata_write(OTA_APP3_ADDR,FALSE);
+				update_ota_page(OTA_APP3_ADDR,FALSE);
 				printf("is App3,updata flash\r\n");	
 #endif			
 			}
@@ -430,13 +452,13 @@ int main(void)
 	fwdgt_counter_reload();
 	
 #ifdef DEBUG_MAIN
-	RequestData(10000);
+	RequestData(15000);
 	printf("\r\n***********************StartUp****************************\r\n");
 	printf("CoinSum:%d\tCardSum:%d\r\n",runConfig.CoinSum,runConfig.CardSum);
-	printf("ucIsDebugMode:%d\r\nDeviceType:%d\r\n",runConfig.ucIsDebugMode,runConfig.DeviceType);
+	printf("IsDebugMode:%d\r\nDeviceType:%d\r\n",runConfig.IsDebugMode,runConfig.DeviceType);
 	printf("Module4GContinousConnection:%d\r\nDAMQueryDelaySec:%d\r\n",runConfig.Module4GContinousConnection,runConfig.DAMQueryDelaySec);
 	
-	RequestData(10000);
+	RequestData(15000);
 	fwdgt_counter_reload();
 	printf("SerialNumber:%s\r\n",runConfig.SerialNumber);
 	printf("APN:%s\r\n",runConfig.APN);
@@ -446,7 +468,7 @@ int main(void)
 	printf("ConnectTime:%02d:%02d:00\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1]);
 	printf("ConnectCount:%d\r\n",runConfig.ConnectCount);
 	printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
-	RequestData(10000);
+	RequestData(15000);
 	printf("**********************************************************\r\n");
 #endif	
 
@@ -488,25 +510,11 @@ int main(void)
 				if(Execute[eventID]!=0)
 				{
 					(Execute[eventID])();
-					RUN_LED_TOGGLE;
 					//喂狗操作//
 					fwdgt_counter_reload();
-					if((CurrentTime[5] == 2 && CurrentTime[6] == 0 && CurrentTime[7] == 0)&&(RemoteUpdataFlag == TRUE))//每天02:00:00检查更新
-					{
-#ifdef DEBUG_OTA
-						printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
-						printf("Jump to new version!!\nPlease Wait!!\n");
-#endif	
-						for(;;);
-					}
 				}
 				if(head>=EventQueuePoint.Len)
 					head=0;		
-				if((!gpio_input_bit_get(GPIOC,GPIO_PIN_13))&&
-					(!gpio_output_bit_get(TOUCHSCREEN_POWER_GPIO,TOUCHSCREEN_POWER_PIN)))
-				{
-					gpio_bit_set(TOUCHSCREEN_POWER_GPIO, TOUCHSCREEN_POWER_PIN);
-				}
 			}while(head!=tail);
 			EventQueuePoint.Head=tail;
 			EventQueuePoint.QueueLen=0;

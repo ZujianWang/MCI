@@ -1,7 +1,6 @@
 #include "master_io.h"
 
-uint8_t COIN_CHANNEL[6];
-	
+
 void Master_IO_Init()
 {
 	uint8_t i;
@@ -119,6 +118,30 @@ void coin_channel(uint8_t *dataBuffer)
 	gpio_bit_write(GPIOB,GPIO_PIN_1,dataBuffer[i+2]);	//CENT20_CH3
 	gpio_bit_write(GPIOE,GPIO_PIN_8,dataBuffer[i+1]);	//CENT10_CH2
 	gpio_bit_write(GPIOE,GPIO_PIN_9,dataBuffer[i]);		//TOKEN_CH1
+}
+
+void ProcessLEDStatus()
+{
+	static uint8_t i=0;
+	if(i>=5) 
+	{
+		i=0;
+		RUN_LED_TOGGLE;
+	}
+	else i++;
+		
+	if(gpio_input_bit_get(GPIOC,GPIO_PIN_13) == RESET) BATT_LED_ON;
+	else BATT_LED_OFF;
+
+	if((CurrentTime[5] == 2 && CurrentTime[6] == 0 && CurrentTime[7] == 0)&&(RemoteUpdataFlag == TRUE))//每天02:00:00检查更新
+	{
+#ifdef DEBUG_OTA
+		printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
+		printf("Jump to new version!!\nPlease Wait!!\n");
+#endif	
+		for(;;);
+	}
+	
 }
 
 //超级电容检测

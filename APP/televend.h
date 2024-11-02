@@ -23,6 +23,6 @@
 void televend_uartx_init(void);
 void televend_uart_send_data(const uint8_t *data,uint16_t datalen);
 void GenerateMultiPulseArray(uint16_t adBlueValue);
-void SetMciTime(uint8_t* televendTime);
+void ProcessCardTransaction(uint16_t price);
 
 #endif /*__MCI2_TELEVEND_H__ */

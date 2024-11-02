@@ -4,6 +4,7 @@
 #include "gd32f30x.h"
 #include "master_io.h"
 #include "touchscreen.h"
+#include "nayax.h"
 #include "wk2124.h"
 #include "libarary.h"
 #include "variables.h"

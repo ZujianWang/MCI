@@ -261,7 +261,7 @@ void GetTempertureData()
 		SSensorData[3] = (~SensorData[3]+1)*0.0625;
 	}	
 	SensorData[3] = (int16_t)(SSensorData[3]*100);
-#ifdef DEBUG_SENSOR
+#ifdef DEBUG_SCREEN
 	printf("\r\nInternal temperture:%.2f  %d\r\n",SSensorData[3],SensorData[3]);
 #endif
 	
@@ -286,14 +286,14 @@ void GetTempertureData()
 		SSensorData[4] = (~SensorData[4]+1)*0.0625;
 	}	
 	SensorData[4] = (int16_t)(SSensorData[4]*100);
-#ifdef DEBUG_SENSOR	
+#ifdef DEBUG_SCREEN	
 	printf("External temperture:%.2f  %d\r\n",SSensorData[4],SensorData[4]);
 #endif
 	
 	fwdgt_counter_reload();
 	SSensorData[5] = mci_temperture_read();
 	SensorData[5] = (int16_t)(SSensorData[5]*100);
-#ifdef DEBUG_SENSOR	
+#ifdef DEBUG_SCREEN	
 	printf("MCI temperture:%.2f  %d\r\n",SSensorData[5],SensorData[5]);
 #endif
 }

@@ -18,10 +18,12 @@
 #define TELEVEND_COMMAND_INDEX		4
 #define TELEVEND_DATA_INDEX				6
 
-extern const uint16_t ui16DefaultNayaxOverTimeCount[];
+static const uint8_t ucDefaultCommandBytes[14] = {0xFA,0xFA,0x00,0x0A,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
+
+extern const uint16_t ui16DefaultPaytefOverTimeCount[];
 
 void SendPaytefCommand(void);
-void ResetNayaxUnit(void);
+void ResetPaytefUnit(void);
 void ProccessPaytefUARTInBuffer(void);
 
 #endif /*__MCI2_COIN_H__ */

@@ -1,11 +1,10 @@
 #include "ota.h"
 
-/* calculate the number of page to be programmed/erased */
-uint32_t PageNum2 = (FMC_OTADATA_END_ADDR - FMC_OTADATA_START_ADDR + 1) / FMC_PAGE_SIZE;
-
 void fmc_erase_ota_pages(void)
 {
 	uint32_t EraseCounter;
+	/* calculate the number of page to be programmed/erased */
+	uint32_t PageNum = (FMC_OTADATA_END_ADDR - FMC_OTADATA_START_ADDR + 1) / FMC_PAGE_SIZE;
 
 	/* unlock the flash program/erase controller */
 	fmc_unlock();
@@ -16,7 +15,7 @@ void fmc_erase_ota_pages(void)
 	fmc_flag_clear(FMC_FLAG_BANK0_PGERR);
 	
 	/* erase the flash pages */
-	for(EraseCounter = 0; EraseCounter < PageNum2; EraseCounter++)
+	for(EraseCounter = 0; EraseCounter < PageNum; EraseCounter++)
 	{
 		fmc_page_erase(FMC_OTADATA_START_ADDR + (FMC_PAGE_SIZE * EraseCounter));
 		fmc_flag_clear(FMC_FLAG_BANK0_END | FMC_FLAG_BANK0_WPERR | FMC_FLAG_BANK0_PGERR);
@@ -26,7 +25,7 @@ void fmc_erase_ota_pages(void)
 	fmc_lock();
 }
 
-void ota_updata_write(uint32_t addr,uint8_t isJumpToNewApp)
+void update_ota_page(uint32_t addr,uint8_t isJumpToNewApp)
 {
 	fmc_erase_ota_pages();
 	if(addr == OTA_APP2_ADDR)
@@ -73,7 +72,7 @@ void fmc_erase_otaapp_pages(uint8_t appValue)
 	fmc_lock();
 }
 
-void ota_updata_package(uint8_t appvalue,uint16_t packageId,uint8_t *buffer,uint16_t size)
+void ota_write_package(uint8_t appvalue,uint16_t packageId,uint8_t *buffer,uint16_t size)
 {
 	uint16_t i;
 	uint32_t temp,Base_addr = 0;
@@ -399,7 +398,7 @@ uint8_t processRemoteUpdataData()
 				CrcValue = (uint16_t)(Module4GInBuffer[ui16CurrentBufferHeadIndex+PackageSize+10]<<8) + Module4GInBuffer[ui16CurrentBufferHeadIndex+PackageSize+11];
 				if(CheckCRCforCCITT(CrcValue,OTABuffer,0,PackageSize))
 				{
-					ota_updata_package(PackageWriteApp,PackageId,OTABuffer,PackageSize);
+					ota_write_package(PackageWriteApp,PackageId,OTABuffer,PackageSize);
 					if(PackageId == PackageSum-1)
 					{
 						AddDataToQueue(Server_Remote_End,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
@@ -451,103 +450,6 @@ uint8_t processRemoteUpdataData()
 		return FALSE;		
 	}
 }
-uint8_t Old()
-{
-	uint16_t crcValue;
-	uint8_t *pStart = (uint8_t *)&Module4GInBuffer[0];
-	uint8_t *pEnd;
-	pEnd = (uint8_t*)strstr((uint8_t*)pStart, "@");
-	if(pEnd == NULL)
-	{
-#ifdef DEBUG_OTA
-		printf("Wrong Remote Updata Data Response 1\r\n");
-#endif	
-		return FALSE;
-	}	
-	pStart = pEnd+1;
-	if( *pStart == '@' && *(pStart+1) == '6')
-	{
-		pStart = pStart+2;
-		if( *pStart == PackageId && *(pStart+2) == PackageSum)
-		{
-			pStart = pStart+4;
-			pEnd = (uint8_t*)strstr((uint8_t*)pStart, ";");
-			if(pEnd == NULL)
-			{
-#ifdef DEBUG_OTA
-				printf("Wrong Remote Updata Data Response 3\r\n");
-#endif	
-				return FALSE;
-			}	
-			PackageSize = pEnd - pStart-1;
-			if(((PackageSize == 256)&&(PackageId != PackageSum))||(PackageId == PackageSum))
-			{
-				uint16_t i=0;
-				MemorySet(OTABuffer,0,sizeof(OTABuffer));
-				MemoryCopy(OTABuffer,pStart,PackageSize);
-				RequestData(5000);
-				printf("PackageData:");
-				for(i=0;i<PackageSize;i++)
-				{
-					if(i%15 == 0)
-						printf("\r\n");
-					printf("%02x ",OTABuffer[i]);
-				}
-				printf("\r\n");
-				pStart = pEnd;
-				crcValue = (uint16_t)(*(pStart+1)<<8)|(*(pStart+2));
-				if(CheckCRCforCCITT(crcValue,OTABuffer,0,PackageSize))
-				{
-					ota_updata_package(PackageWriteApp,PackageId,OTABuffer,PackageSize);
-					if(PackageId == PackageSum)
-					{
-						AddDataToQueue(Server_Remote_End,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
-#ifdef DEBUG_OTA
-						printf("Package:%d Success,Remote Updata Data Success\r\n",PackageId);
-#endif					
-					}
-					else
-					{
-						PackageId++;
-						AddDataToQueue(Server_Remote_Updata,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
-#ifdef DEBUG_OTA
-						printf("Package:%d Success,Wait Next Package\r\n",PackageId);
-#endif				
-					}
-					return TRUE;
-				}
-				else
-				{
-#ifdef DEBUG_OTA
-					printf("Package:%d Check CRC Err\r\n",PackageId);
-#endif	
-					return FALSE;						
-				}
-			}
-			else
-			{
-#ifdef DEBUG_OTA
-				printf("Package:%d Len ERR\r\n",PackageId);
-#endif	
-				return FALSE;					
-			}
-		}
-		else
-		{
-#ifdef DEBUG_OTA
-			printf("PackageId ERR\r\n");
-#endif	
-			return FALSE;	
-		}
-	}
-	else
-	{
-#ifdef DEBUG_OTA
-		printf("Wrong Remote Updata Data Response 2\r\n");
-#endif	
-		return FALSE;		
-	}	
-}
 
 uint8_t processRemoteUpdataEnd()
 {
@@ -579,11 +481,11 @@ uint8_t processRemoteUpdataEnd()
 #endif
 			if(PackageWriteApp == APP2)
 			{
-				ota_updata_write(OTA_APP2_ADDR,FALSE);
+				update_ota_page(OTA_APP2_ADDR,FALSE);
 			}
 			else if(PackageWriteApp == APP3)
 			{
-				ota_updata_write(OTA_APP3_ADDR,FALSE);
+				update_ota_page(OTA_APP3_ADDR,FALSE);
 			}
 			else
 			{

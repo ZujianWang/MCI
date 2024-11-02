@@ -121,7 +121,7 @@ void ProcessChannelOut()
 	}
 	else
 	{
-		if (ui16PulseOutTimerIndex<ui16PulseOutTimerCount)
+		if (ui16PulseOutTimerIndex<PULSE_OUT_TIMER_COUNT)
 		{
 			ui16PulseOutTimerIndex++;
 		}
@@ -300,41 +300,69 @@ void TIMER2_IRQHandler(void)//100ms
 	{
 		timer_interrupt_flag_clear(TIMER2, TIMER_INT_FLAG_UP);
 	}
-	if (ucPaytefWaitLabel == TELEVEND_CMD_RESET)
+	if(runConfig.DeviceType == PAYTEF)
 	{
-		if (ucPaytefCommandWaitIndex >= TELEVEND_CMD_DELAY)
-		{	
-			AddDataToQueue(TELEVEND_CMD_RESET, (typQueuePoint*)&TelevendCommandBufferPoint, (uint8_t*)&TelevendCommandBuffer);
-			AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
-			ucPaytefCommandWaitIndex = 0;
+		if (ucPaytefWaitLabel == TELEVEND_CMD_RESET)
+		{
+			if (ucTelevendCommandWaitIndex >= TELEVEND_CMD_DELAY)
+			{	
+				AddDataToQueue(TELEVEND_CMD_RESET, (typQueuePoint*)&TelevendCommandBufferPoint, (uint8_t*)&TelevendCommandBuffer);
+				AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+				ucTelevendCommandWaitIndex = 0;
+			}
+			else
+			{
+				ucTelevendCommandWaitIndex++;
+			}					
 		}
 		else
 		{
-			ucPaytefCommandWaitIndex++;
-		}					
+			//发送paytef命令
+			if (ucTelevendCommandWaitIndex >= TELEVEND_CMD_DELAY && TelevendCommandBufferPoint.QueueLen > 0)
+			{
+				//在其他通信中，直接修改ucTelevendCommandWaitIndex的值
+				AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+			}
+			else
+			{
+				ucTelevendCommandWaitIndex++;
+			}
+		}
+		if (ui16StartToWaitPulse>0)
+		{
+			ui16StartToWaitPulse++;
+		}
+		if(ucPaytefWaitLabel>0)
+		{
+			AddDataToQueue(CHECK_PAYTEF_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+		}	
 	}
 	else
 	{
-		//发送paytef命令
-		if (ucPaytefCommandWaitIndex >= TELEVEND_CMD_DELAY && TelevendCommandBufferPoint.QueueLen > 0)
+			//发送Nayax命令
+		if(ucTelevendCommandWaitIndex>=NAYAX_ALIVE_DELAY && TelevendCommandBufferPoint.QueueLen>0)
 		{
-			//在其他通信中，直接修改ucNayaxCommandWaitIndex的值
-			AddDataToQueue(SEND_PAYTEF_COMMAND, (typQueuePoint*)&EventQueuePoint, (uint8_t*)&EventQueue);
+			AddDataToQueue(SEND_NAYAX_COMMAND, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);	
+			if (ucNayaxWaitLabel==NAYAX_WAIT_FLOW_PULSE)
+			{
+				ucTelevendCommandWaitIndex=0;
+			}
 		}
 		else
 		{
-			ucPaytefCommandWaitIndex++;
+			ucTelevendCommandWaitIndex++;
+			if (TelevendCommandBufferPoint.QueueLen==0 && ucNayaxWaitLabel==NAYAX_WAIT_FLOW_PULSE && ucTelevendCommandWaitIndex>=NAYAX_ALIVE_DELAY)
+			{
+				AddDataToQueue(NAYAX_SEND_ALIVE, (typQueuePoint *)&TelevendCommandBufferPoint,(uint8_t *)&TelevendCommandBuffer);
+			}
+		}
+		
+		if(ucNayaxWaitLabel>0)
+		{
+			AddDataToQueue(CHECK_NAYAX_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
 		}
 	}
-	if (ui16StartToWaitPulse>0)
-	{
-		ui16StartToWaitPulse++;
-	}
-	if(ucPaytefWaitLabel>0)
-	{
-		AddDataToQueue(CHECK_PAYTEF_UART_BUFFER, (typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-	}		
-	
+
 	//投币机
 	if (ucSendCoinCommandIndex>2)
 	{
@@ -349,22 +377,25 @@ void TIMER2_IRQHandler(void)//100ms
 }
 void TIMER3_IRQHandler(void)//15.62ms
 {
-    if(SET == timer_interrupt_flag_get(TIMER3, TIMER_INT_FLAG_UP))
-		{
-       timer_interrupt_flag_clear(TIMER3, TIMER_INT_FLAG_UP);				
-    }
-		if (ucPulseOutType==PULSE_OUT_CARD)
-		{
-			ucCoinOutEnable=TRUE;
-		}
+	if(SET == timer_interrupt_flag_get(TIMER3, TIMER_INT_FLAG_UP))
+	{
+		 timer_interrupt_flag_clear(TIMER3, TIMER_INT_FLAG_UP);				
+	}
+	if (ucPulseOutType==PULSE_OUT_CARD)
+	{
+		ucCoinOutEnable=TRUE;
+	}
+	
+	if (ucCoinOutEnable)
+	{
+		ProcessChannelOut();
+	}
 		
-		if (ucCoinOutEnable)
-		{
-			ProcessChannelOut();
-		}
-		
-		if(gpio_input_bit_get(GPIOC,GPIO_PIN_13) == RESET) BATT_LED_ON;
-		else BATT_LED_OFF;
+	AddDataToQueue(CHECK_LED,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+	if((!gpio_input_bit_get(GPIOC,GPIO_PIN_13))&&(!gpio_output_bit_get(TOUCHSCREEN_POWER_GPIO,TOUCHSCREEN_POWER_PIN)))
+	{
+		gpio_bit_set(TOUCHSCREEN_POWER_GPIO, TOUCHSCREEN_POWER_PIN);
+	}
 }
 void TIMER4_IRQHandler(void)//200ms
 {

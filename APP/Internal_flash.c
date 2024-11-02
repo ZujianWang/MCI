@@ -1,11 +1,11 @@
 #include "Internal_flash.h"
 
-/* calculate the number of page to be programmed/erased */
-uint32_t PageNum = (FMC_WRITE_END_ADDR - FMC_WRITE_START_ADDR + 1) / FMC_PAGE_SIZE;
-
-void fmc_erase_pages(void)
+void fmc_erase_page(uint32_t start_addr,uint32_t end_addr)
 {
 	uint32_t EraseCounter;
+	
+	/* calculate the number of page to be programmed/erased */
+	uint32_t PageNum = (end_addr - start_addr + 1) / FMC_PAGE_SIZE;
 
 	/* unlock the flash program/erase controller */
 	fmc_unlock();
@@ -18,7 +18,7 @@ void fmc_erase_pages(void)
 	/* erase the flash pages */
 	for(EraseCounter = 0; EraseCounter < PageNum; EraseCounter++)
 	{
-		fmc_page_erase(FMC_WRITE_START_ADDR + (FMC_PAGE_SIZE * EraseCounter));
+		fmc_page_erase(start_addr + (FMC_PAGE_SIZE * EraseCounter));
 		fmc_flag_clear(FMC_FLAG_BANK0_END | FMC_FLAG_BANK0_WPERR | FMC_FLAG_BANK0_PGERR);
 	}
 
@@ -30,7 +30,6 @@ void fmc_program(uint32_t data,uint32_t addressx)
 {
 	/* unlock the flash program/erase controller */
 	fmc_unlock();
-
 	/* program flash */
 	fmc_word_program(addressx, data);
 	fmc_flag_clear(FMC_FLAG_BANK0_END | FMC_FLAG_BANK0_WPERR | FMC_FLAG_BANK0_PGERR);
@@ -38,27 +37,20 @@ void fmc_program(uint32_t data,uint32_t addressx)
 	fmc_lock();
 }
 
-void flash_updata_write_frame()
+void flash_update_runconfig()
 {
 	uint32_t temp=0;
-	fmc_erase_pages();
+	fmc_erase_page(FMC_WRITE_START_ADDR,FMC_WRITE_END_ADDR);
 	//写入标志位
 	temp = FLASH_FRAME_VALUE;
 	fmc_program(temp,FLASH_FRAME_ADDR);
-	//显示屏密码
-	temp = ((uint32_t)runConfig.PassWord[0]<<24)+((uint32_t)runConfig.PassWord[1]<<16)+
-					((uint32_t)runConfig.PassWord[2]<<8)+runConfig.PassWord[3];
-	fmc_program(temp,FLASH_PASSWORD_ADDR1);
-	temp = ((uint32_t)runConfig.PassWord[4]<<24)+((uint32_t)runConfig.PassWord[5]<<16)+
-					((uint32_t)runConfig.PassWord[6]<<8)+runConfig.PassWord[7];
-	fmc_program(temp,FLASH_PASSWORD_ADDR2);
 	//硬币和刷卡汇总
 	temp = (uint32_t)runConfig.CoinSum;
 	fmc_program(temp,FLASH_COINSUM_ADDR);	
 	temp = (uint32_t)runConfig.CardSum;
 	fmc_program(temp,FLASH_CARDSUM_ADDR);
 	//运行设置
-	temp = (uint32_t)runConfig.ucIsDebugMode;
+	temp = (uint32_t)runConfig.IsDebugMode;
 	fmc_program(temp,FLASH_DEBUGMODE_ADDR);	
 	temp = (uint32_t)runConfig.DeviceType;
 	fmc_program(temp,FLASH_DEVICETYP_ADDR);	
@@ -151,27 +143,17 @@ void flash_updata_write_frame()
 	fmc_program(temp,FLASH_APN_ADDR5);
 }
 
-void flash_updata_read_frame()
+void flash_read_runconfig()
 {
 	uint32_t temp=0;
-	temp = FMC_READ(FLASH_PASSWORD_ADDR1);
-	FlashConfig.PassWord[0] = (uint8_t)(temp>>24);
-	FlashConfig.PassWord[1] = (uint8_t)(temp>>16);
-	FlashConfig.PassWord[2] = (uint8_t)(temp>>8);
-	FlashConfig.PassWord[3] = (uint8_t)temp;
-	temp = FMC_READ(FLASH_PASSWORD_ADDR2);
-	FlashConfig.PassWord[4] = (uint8_t)(temp>>24);
-	FlashConfig.PassWord[5] = (uint8_t)(temp>>16);
-	FlashConfig.PassWord[6] = (uint8_t)(temp>>8);
-	FlashConfig.PassWord[7] = (uint8_t)temp;
-	
+
 	temp = FMC_READ(FLASH_COINSUM_ADDR);
 	FlashConfig.CoinSum = (uint16_t)temp;
 	temp = FMC_READ(FLASH_CARDSUM_ADDR);
 	FlashConfig.CardSum = (uint16_t)temp;
 	
 	temp = FMC_READ(FLASH_DEBUGMODE_ADDR);
-	FlashConfig.ucIsDebugMode = (uint16_t)temp;
+	FlashConfig.IsDebugMode = (uint16_t)temp;
 	temp = FMC_READ(FLASH_DEVICETYP_ADDR);
 	FlashConfig.DeviceType = (uint16_t)temp;
 	temp = FMC_READ(FLASH_4GMODE_ADDR);
@@ -311,3 +293,133 @@ void flash_updata_read_frame()
 	FlashConfig.APN[19] = (uint8_t)temp;
 }
 
+void flash_update_nayax_config()
+{
+	uint8_t i,j,k;
+	uint32_t temp=0;
+	fmc_erase_page(FMC_NAYAX_START_ADDR,FMC_NAYAX_END_ADDR);
+	//写入标志位
+	temp = FLASH_FRAME_VALUE;
+	fmc_program(temp,NAYAX_CONFIG_FRAME_ADDR);
+	//价格
+	temp = ((uint32_t)nayaxConfig.Price[0]<<16)+nayaxConfig.Price[1];
+	fmc_program(temp,NAYAX_CONFIG_PRICE_ADDR1);
+	temp = ((uint32_t)nayaxConfig.Price[2]<<16)+nayaxConfig.Price[3];
+	fmc_program(temp,NAYAX_CONFIG_PRICE_ADDR2);
+	temp = ((uint32_t)nayaxConfig.Price[4]<<16)+nayaxConfig.Price[5];
+	fmc_program(temp,NAYAX_CONFIG_PRICE_ADDR3);
+	//LAYOUT
+	temp = ((uint32_t)nayaxConfig.ucIsVPOS<<16)+((uint32_t)nayaxConfig.ucLayoutID<<8)+nayaxConfig.ucButtonCount;
+	fmc_program(temp,NAYAX_CONFIG_LAYOUT_ADDR);
+	//TITLE
+	temp = ((uint32_t)nayaxConfig.ucLayoutTitle[0]<<24)+((uint32_t)nayaxConfig.ucLayoutTitle[1]<<16)+
+					((uint32_t)nayaxConfig.ucLayoutTitle[2]<<8)+nayaxConfig.ucLayoutTitle[3];
+	fmc_program(temp,NAYAX_CONFIG_TITLE_ADDR1);
+	temp = ((uint32_t)nayaxConfig.ucLayoutTitle[4]<<24)+((uint32_t)nayaxConfig.ucLayoutTitle[5]<<16)+
+					((uint32_t)nayaxConfig.ucLayoutTitle[6]<<8)+nayaxConfig.ucLayoutTitle[7];
+	fmc_program(temp,NAYAX_CONFIG_TITLE_ADDR2);
+	temp = ((uint32_t)nayaxConfig.ucLayoutTitle[8]<<24)+((uint32_t)nayaxConfig.ucLayoutTitle[9]<<16)+
+					((uint32_t)nayaxConfig.ucLayoutTitle[10]<<8)+nayaxConfig.ucLayoutTitle[11];
+	fmc_program(temp,NAYAX_CONFIG_TITLE_ADDR3);
+	temp = ((uint32_t)nayaxConfig.ucLayoutTitle[12]<<24)+((uint32_t)nayaxConfig.ucLayoutTitle[13]<<16)+
+					((uint32_t)nayaxConfig.ucLayoutTitle[14]<<8)+nayaxConfig.ucLayoutTitle[15];
+	fmc_program(temp,NAYAX_CONFIG_TITLE_ADDR4);
+	temp = ((uint32_t)nayaxConfig.ucLayoutTitle[16]<<24)+((uint32_t)nayaxConfig.ucLayoutTitle[17]<<16)+
+					((uint32_t)nayaxConfig.ucLayoutTitle[18]<<8)+nayaxConfig.ucLayoutTitle[19];
+	fmc_program(temp,NAYAX_CONFIG_TITLE_ADDR5);
+	temp = ((uint32_t)nayaxConfig.ucLayoutTitle[20]<<24)+((uint32_t)nayaxConfig.ucLayoutTitle[21]<<16)+
+					((uint32_t)nayaxConfig.ucLayoutTitle[22]<<8)+nayaxConfig.ucLayoutTitle[23];
+	fmc_program(temp,NAYAX_CONFIG_TITLE_ADDR6);
+	temp = ((uint32_t)nayaxConfig.ucLayoutTitle[24]<<24)+((uint32_t)nayaxConfig.ucLayoutTitle[25]<<16);
+	fmc_program(temp,NAYAX_CONFIG_TITLE_ADDR7);
+	//BOTTON
+	temp = ((uint32_t)nayaxConfig.ucButtonID[0]<<24)+((uint32_t)nayaxConfig.ucButtonID[1]<<16)+
+					((uint32_t)nayaxConfig.ucButtonID[2]<<8)+nayaxConfig.ucButtonID[3];
+	fmc_program(temp,NAYAX_CONFIG_BOTTON_ADDR1);
+	temp = ((uint32_t)nayaxConfig.ucButtonID[4]<<24)+((uint32_t)nayaxConfig.ucButtonID[5]<<16)+
+					((uint32_t)nayaxConfig.ucButtonID[6]<<8)+nayaxConfig.ucButtonID[7];
+	fmc_program(temp,NAYAX_CONFIG_BOTTON_ADDR2);
+	//ZONETITLE
+	for(i=0;i<6;i++)
+	{
+		for(j=0;j<3;j++)
+		{
+			for(k=0;k<12;k+=4)
+			{
+				temp = ((uint32_t)nayaxConfig.ucLayoutZoneText[i][j][k]<<24)+((uint32_t)nayaxConfig.ucLayoutZoneText[i][j][k+1]<<16)+
+					((uint32_t)nayaxConfig.ucLayoutZoneText[i][j][k+2]<<8)+nayaxConfig.ucLayoutZoneText[i][j][k+3];
+				fmc_program(temp,NAYAX_CONFIG_ZONETITLE_ADDR+0x04*(9*i+3*j+(k/4)));
+			}
+		}
+	}
+}
+
+void flash_read_nayax_config()
+{
+	uint8_t i,j,k;
+	uint32_t temp=0;
+	
+	temp = FMC_READ(NAYAX_CONFIG_PRICE_ADDR1);
+	nayaxConfig.Price[0] = (uint16_t)(temp>>16);
+	nayaxConfig.Price[1] = (uint16_t)temp;
+	temp = FMC_READ(NAYAX_CONFIG_PRICE_ADDR2);
+	nayaxConfig.Price[2] = (uint16_t)(temp>>16);
+	nayaxConfig.Price[3] = (uint16_t)temp;
+	temp = FMC_READ(NAYAX_CONFIG_PRICE_ADDR3);
+	nayaxConfig.Price[4] = (uint16_t)(temp>>16);
+	nayaxConfig.Price[5] = (uint16_t)temp;
+	
+	temp = FMC_READ(NAYAX_CONFIG_LAYOUT_ADDR);
+	nayaxConfig.ucIsVPOS = (uint8_t)(temp>>16);
+	nayaxConfig.ucLayoutID = (uint8_t)(temp>>8);
+	nayaxConfig.ucButtonCount = (uint8_t)temp;
+	
+	temp = FMC_READ(NAYAX_CONFIG_TITLE_ADDR1);
+	nayaxConfig.ucLayoutTitle[0] = (uint8_t)(temp>>24);
+	nayaxConfig.ucLayoutTitle[1] = (uint8_t)(temp>>16);
+	nayaxConfig.ucLayoutTitle[2] = (uint8_t)(temp>>8);
+	nayaxConfig.ucLayoutTitle[3] = (uint8_t)temp;
+	temp = FMC_READ(NAYAX_CONFIG_TITLE_ADDR2);
+	nayaxConfig.ucLayoutTitle[4] = (uint8_t)(temp>>24);
+	nayaxConfig.ucLayoutTitle[5] = (uint8_t)(temp>>16);
+	nayaxConfig.ucLayoutTitle[6] = (uint8_t)(temp>>8);
+	nayaxConfig.ucLayoutTitle[7] = (uint8_t)temp;
+	temp = FMC_READ(NAYAX_CONFIG_TITLE_ADDR3);
+	nayaxConfig.ucLayoutTitle[8] = (uint8_t)(temp>>24);
+	nayaxConfig.ucLayoutTitle[9] = (uint8_t)(temp>>16);
+	nayaxConfig.ucLayoutTitle[10] = (uint8_t)(temp>>8);
+	nayaxConfig.ucLayoutTitle[11] = (uint8_t)temp;
+	temp = FMC_READ(NAYAX_CONFIG_TITLE_ADDR4);
+	nayaxConfig.ucLayoutTitle[12] = (uint8_t)(temp>>24);
+	nayaxConfig.ucLayoutTitle[13] = (uint8_t)(temp>>16);
+	nayaxConfig.ucLayoutTitle[14] = (uint8_t)(temp>>8);
+	nayaxConfig.ucLayoutTitle[15] = (uint8_t)temp;
+	temp = FMC_READ(NAYAX_CONFIG_TITLE_ADDR5);
+	nayaxConfig.ucLayoutTitle[16] = (uint8_t)(temp>>24);
+	nayaxConfig.ucLayoutTitle[17] = (uint8_t)(temp>>16);
+	nayaxConfig.ucLayoutTitle[18] = (uint8_t)(temp>>8);
+	nayaxConfig.ucLayoutTitle[19] = (uint8_t)temp;
+	temp = FMC_READ(NAYAX_CONFIG_TITLE_ADDR6);
+	nayaxConfig.ucLayoutTitle[20] = (uint8_t)(temp>>24);
+	nayaxConfig.ucLayoutTitle[23] = (uint8_t)(temp>>16);
+	nayaxConfig.ucLayoutTitle[22] = (uint8_t)(temp>>8);
+	nayaxConfig.ucLayoutTitle[23] = (uint8_t)temp;
+	temp = FMC_READ(NAYAX_CONFIG_TITLE_ADDR7);
+	nayaxConfig.ucLayoutTitle[24] = (uint8_t)(temp>>24);
+	nayaxConfig.ucLayoutTitle[25] = (uint8_t)(temp>>16);
+	//ZONETITLE
+	for(i=0;i<6;i++)
+	{
+		for(j=0;j<3;j++)
+		{
+			for(k=0;k<12;k+=4)
+			{
+				temp = FMC_READ(NAYAX_CONFIG_ZONETITLE_ADDR+0x04*(9*i+3*j+(k/4)));
+				nayaxConfig.ucLayoutZoneText[i][j][k] = (uint8_t)temp>>24;
+				nayaxConfig.ucLayoutZoneText[i][j][k+1] = (uint8_t)temp>>16;
+				nayaxConfig.ucLayoutZoneText[i][j][k+2] = (uint8_t)temp>>8;
+				nayaxConfig.ucLayoutZoneText[i][j][k+3] = temp;
+			}
+		}
+	}
+}

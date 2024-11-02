@@ -48,7 +48,7 @@ void televend_uart_send_byte(uint8_t data)
 void televend_uart_send_data(const uint8_t *data,uint16_t datalen)
 {
 	uint8_t i = 0;
-#ifdef DEBUG_PAYTEF
+#ifdef DEBUG_TELEVEND
 		printf("TX:%d\t",datalen);
 		for(i=0;i<datalen;i++)
 		{
@@ -111,22 +111,31 @@ void GenerateMultiPulseArray(uint16_t adBlueValue)
 	}
 }
 
-void SetMciTime(uint8_t* televendTime)
+void ProcessCardTransaction(uint16_t price)
 {
-	uint8_t timeData[8];
-	uint16_t year = televendTime[0] + 2000;
-	timeData[0] = (uint8_t)(year/100);//年高位
-	timeData[1] = year%100;		//年低位
-	timeData[2] = televendTime[1];//月
-	timeData[3] = televendTime[2];//日
-	timeData[4] = 1;
-	timeData[5] = televendTime[3];//时
-	timeData[6] = televendTime[4];//分
-	timeData[7] = televendTime[5];//秒
-	RTC_Set(timeData);	
-	
+	//1.24=>1.3
+	uint16_t value=price/10;
+	if (value*10<price)
+	{
+		value+=1;
+	}	
+	GenerateMultiPulseArray(value);
+
 #ifdef DEBUG_MAIN
-	printf("Time：%02d%02d/%02d/%02d.%02d:%02d:%02d\r\n",timeData[0],timeData[1],timeData[2],timeData[3],timeData[5],timeData[6],timeData[7]);
-#endif	
+			printf("m-pulse start\r\n");
+#endif
+		RELAY_CONTROL_ON;
+		ucRelayOutputStatus = TRUE;
+
+		ucCoinOutChannel=1;						
+		ui16PulseOutTimerIndex=0;
+
+		ucMultiPulseDelay=MULTI_PULSE_INTERVAL_COUNT;
+		ucCoinOutEnable=TRUE;
+		ucPulseOutType=PULSE_OUT_CARD;
 	
+		ADBLUE_LED_ON;
 }
+
+
+

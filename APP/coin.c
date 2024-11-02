@@ -253,11 +253,10 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 				TypeMixCoin = ((uint8_t)ucCoinType<<4)|ucCoinOutChannel;
 				AddDataToQueue(TypeMixCoin,(typQueuePoint *)&SendCoinDataBufferPoint,(uint8_t *)&SendCoinDataBuffer);
 				runConfig.CoinSum += ucCoinTypeValues[6-ucCoinOutChannel];
-				flash_updata_write_frame();
+				flash_update_runconfig();
 				ucCoinOutEnable=TRUE;
 				ucPulseOutType=PULSE_OUT_NA;
 				ui16PulseOutTimerIndex=0;
-				ui16PulseOutTimerCount=PULSE_OUT_TIMER_COUNT;
 			}
 			else
 			{	//Пе

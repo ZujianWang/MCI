@@ -69,11 +69,7 @@ uint8_t Generate4GModuleAPNCommand()
 	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"AT+QICSGP=1,1,",strlen("AT+QICSGP=1,1,"));
 	dataIndex += strlen("AT+QICSGP=1,1,");
 	Module4GOutBuffer[dataIndex++] = '"';
-//	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],"UNINET",sizeof("UNINET"));
-	
-//	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],SIMOperator,ucSIMOperatorLen);
-//	dataIndex += ucSIMOperatorLen;
-	
+
 	//M-7.23
 	for(apnlen=0;apnlen<20;apnlen++)
 	{
@@ -717,42 +713,6 @@ uint8_t Proccess4GModuleData()
 		printf("SignalStrength:%d\r\n",Signal_Strength);
 		return TRUE;			
 	}
-//========================M-7.25(国外APN手动设置)============================
-//	else if(ucModule4GCommand == CGDCONT)//查询APN并保存
-//	{
-//		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "CGDCONT");
-//		if(pEnd == NULL)
-//		{
-//#ifdef DEBUG_MODULE4G
-//			printf("Wrong CGDCONT response 1\r\n");
-//#endif	
-//				return FALSE;
-//		}
-//		pStart = pEnd+2;
-//		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
-//		pStart = pEnd+1;
-//		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
-//		pStart = pEnd+2;
-//		pEnd = (uint8_t*)strstr((uint8_t*)pStart, ",");
-//		if(pEnd == NULL)
-//		{
-//#ifdef DEBUG_MODULE4G
-//			printf("Wrong CGDCONT response 2\r\n");
-//#endif	
-//			return FALSE;	
-//		}	
-//		else
-//		{
-//			ucSIMOperatorLen = pEnd-pStart-1;
-//			MemoryCopy(SIMOperator,pStart,ucSIMOperatorLen);
-//#ifdef DEBUG_MODULE4G
-//			printf("\r\n%s\r\n",SIMOperator);
-//			printf("process CGDCONT OK\r\n");
-//#endif
-//			return TRUE;		
-//		}
-//	}	
-//=============================================================
 	else if(ucModule4GCommand == QICSGP)//查询APN是否配置成功
 	{
 		pEnd = (uint8_t*)strstr((uint8_t*)pStart, "OK");
@@ -891,7 +851,7 @@ uint8_t Proccess4GModuleData()
 				{
 					runConfig.CoinSum = 0;
 					runConfig.CardSum = 0;
-					flash_updata_write_frame();
+					flash_update_runconfig();
 #ifdef DEBUG_MAIN
 					printf("MCI SignIn Success\r\n");
 #endif			

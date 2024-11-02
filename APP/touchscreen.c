@@ -107,7 +107,7 @@ uint8_t GenerateRunSettingPackage(uint8_t *buffer)
 	buffer[i++] = TOUCHSCREEN_RUNCFG1;
 	buffer[i++] = TOUCHSCREEN_RUNCFG2;
 	
-	if(runConfig.ucIsDebugMode)
+	if(runConfig.IsDebugMode)
 	{
 		MemoryCopy((uint8_t *)&TouchScreenRunConfig.IsDebugMod,"YES",sizeof("YES"));
 	}
@@ -161,12 +161,12 @@ uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
 	buffer[i++] = TOUCHSCREEN_4GCFG1;
 	buffer[i++] = TOUCHSCREEN_4GCFG2;
 	
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SerialNumber,sizeof(TouchScreenRunConfig.SerialNumber));
-	i+=sizeof(TouchScreenRunConfig.SerialNumber);
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.DomainAddtion,sizeof(runConfig.DomainAddtion));
-	i+=sizeof(runConfig.DomainAddtion);
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeverIP,sizeof(runConfig.SeverIP));
-	i+=sizeof(runConfig.SeverIP);
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SerialNumber,20);
+	i+=20;
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.DomainAddtion,32);
+	i+=32;
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeverIP,16);
+	i+=16;
 	
 	temp = atoi(runConfig.SeverPort);
 	buffer[i++]=(uint8_t)(temp >> 8);
@@ -182,8 +182,8 @@ uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
 	buffer[i++]=runConfig.ConnectCount;
 	
 	//M-7.23
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.APN,sizeof(runConfig.APN));
-	i+=sizeof(runConfig.APN);
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.APN,20);
+	i+=20;
 	
 	buffer[2] = i-3;
 	return i;
@@ -224,11 +224,11 @@ uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	
 	if(TouchScreenRunConfig.IsDebugMod[0] == 'Y')
 	{
-		runConfig.ucIsDebugMode = TRUE;
+		runConfig.IsDebugMode = TRUE;
 	}
 	else
 	{
-		runConfig.ucIsDebugMode = FALSE;
+		runConfig.IsDebugMode = FALSE;
 	}
 	
 	if(TouchScreenRunConfig.Module4GContinnousConnect[0] == 'Y')
@@ -258,15 +258,15 @@ uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 		runConfig.DAMQueryDelaySec = temp;
 	}
 	
-#ifdef DEBUG_MAIN
+#ifdef DEBUG_PARA
 	printf("Updata Parameter\r\n");
-	printf("ucIsDebugMode:%d\r\n",runConfig.ucIsDebugMode);
+	printf("IsDebugMode:%d\r\n",runConfig.IsDebugMode);
 	printf("DeviceType:%d\r\n",runConfig.DeviceType);
 	printf("Module4GContinousConnection:%d\r\n",runConfig.Module4GContinousConnection);
 	printf("DAMQueryDelayMinute:%d\r\n",runConfig.DAMQueryDelaySec);
 #endif
 	
-	flash_updata_write_frame();
+	flash_update_runconfig();
 	return 1;
 }
 
@@ -275,12 +275,12 @@ uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	uint16_t i=0;
 	uint16_t temp=0;
 	
-	MemoryCopy((uint8_t *)&TouchScreenRunConfig.SerialNumber[0],(uint8_t *)&inBuffer[i],sizeof(TouchScreenRunConfig.SerialNumber));//16
-	i += sizeof(TouchScreenRunConfig.SerialNumber);
-	MemoryCopy((uint8_t *)&runConfig.DomainAddtion,(uint8_t *)&inBuffer[i],sizeof(runConfig.DomainAddtion));
-	i += sizeof(runConfig.DomainAddtion);
-	MemoryCopy((uint8_t *)&runConfig.SeverIP[0],(uint8_t *)&inBuffer[i],sizeof(runConfig.SeverIP));
-	i += sizeof(runConfig.SeverIP);
+	MemoryCopy((uint8_t *)&TouchScreenRunConfig.SerialNumber[0],(uint8_t *)&inBuffer[i],20);//16
+	i += 20;
+	MemoryCopy((uint8_t *)&runConfig.DomainAddtion,(uint8_t *)&inBuffer[i],32);
+	i += 32;
+	MemoryCopy((uint8_t *)&runConfig.SeverIP[0],(uint8_t *)&inBuffer[i],16);
+	i += 16;
 	
 	temp=(uint16_t)((inBuffer[i++])<<8);
 	temp+=inBuffer[i++];
@@ -301,11 +301,11 @@ uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	runConfig.ConnectCount = temp;
 	
 	//M-7.23
-	MemorySet((uint8_t *)&runConfig.APN[0],0,sizeof(runConfig.APN));
-	MemoryCopy((uint8_t *)&runConfig.APN[0],(uint8_t *)&inBuffer[i],sizeof(runConfig.APN));
+	MemorySet((uint8_t *)&runConfig.APN[0],0,20);
+	MemoryCopy((uint8_t *)&runConfig.APN[0],(uint8_t *)&inBuffer[i],20);
 	i += 20;
 		
-#ifdef DEBUG_MAIN
+#ifdef DEBUG_PARA
 	RequestData(5000);
 	printf("DomainAddtion:%s\r\n",runConfig.DomainAddtion);
 	printf("SeverIP:%s\r\n",runConfig.SeverIP);
@@ -316,7 +316,7 @@ uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	printf("APN:%s\r\n",runConfig.APN);
 #endif
 	isUpdataConfig = TRUE;
-	flash_updata_write_frame();
+	flash_update_runconfig();
 	return 1;
 }
 
@@ -366,6 +366,9 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 			{
 				if(dataBuffer[ui16CurrentBufferHeadIndex+5] == 0xAB)//¶Á
 				{
+#ifdef DEBUG_PARA
+					printf("Read RunCFG\r\n");
+#endif						
 					length = GenerateRunSettingPackage((uint8_t *)&TouchScreenOutBuffer[0]);
 				}
 				else if(dataBuffer[ui16CurrentBufferHeadIndex+5] == 0x2B)//Ð´
@@ -374,7 +377,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				}
 				else
 				{
-#ifdef DEBUG_SCREEN
+#ifdef DEBUG_PARA
 					printf("Undefined RunCFG Command\r\n");
 #endif					
 				}
@@ -383,6 +386,9 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 			{
 				if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0xAB)
 				{
+#ifdef DEBUG_PARA
+					printf("Read 4GCFG\r\n");
+#endif					
 					length = GeneratePaytefSettingPackage((uint8_t *)&TouchScreenOutBuffer[0]);
 				}
 				else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x2B)
@@ -391,7 +397,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				}
 				else
 				{
-#ifdef DEBUG_SCREEN
+#ifdef DEBUG_PARA
 					printf("Undefined 4G Command\r\n");
 #endif					
 				}
@@ -407,7 +413,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				}
 				else
 				{
-#ifdef DEBUG_SCREEN
+#ifdef DEBUG_PARA
 					printf("Updata RunCFG ERR\r\n");
 #endif				
 				}
@@ -423,22 +429,34 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				}
 				else
 				{
-#ifdef DEBUG_SCREEN
+#ifdef DEBUG_PARA
 					printf("Updata 4GCFG ERR\r\n");
 #endif				
 				}				
 			}
+			else if(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_LAYOUT_ADDR)//¶ÁLayout
+			{
+				if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0xAB)
+				{
+#ifdef DEBUG_PARA
+					printf("Read Layout\r\n");
+#endif			
+					//·¢ËÍÆÁÄ»Ìø×ªÖÁlayoutÏÔÊ¾
+					
+					length = GenerateLayoutPackage((uint8_t *)&TouchScreenOutBuffer[0]);
+				}
+			}
 		}
 		else
 		{
-#ifdef DEBUG_SCREEN
+#ifdef DEBUG_PARA
 			printf("Undefined Command\r\n");
 #endif
 		}
 		
 		if(length != 0)
 		{
-#ifdef DEBUG_SCREEN
+#ifdef DEBUG_PARA
 			printf("TX:");
 			for(i=0;i<length;i++)
 			{
@@ -461,7 +479,7 @@ void ProcessTouchScreenUARTInBuffer()
 
 	if(TouchScreenInBufferPoint.QueueLen > TOUCHSCREEN_MIN_FRAME_LEN)
 	{
-#ifdef DEBUG_SCREEN
+#ifdef DEBUG_PARA
 		printf("\r\nRX:%d\t",TouchScreenInBufferPoint.QueueLen);
 		for(i=0;i<TouchScreenInBufferPoint.QueueLen;i++)
 		{
