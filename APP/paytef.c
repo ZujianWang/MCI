@@ -32,8 +32,7 @@ uint16_t GenerateSendCoinCommand(uint8_t commandCode)
 	
 	MemoryCopy((uint8_t*)&TelevendOutBuffer[0], (uint8_t*)&ucDefaultCommandBytes[0], sizeof(ucDefaultCommandBytes));
 	TelevendOutBuffer[TELEVEND_COMMAND_INDEX]= commandCode;
-	TelevendOutBuffer[TELEVEND_DATA_INDEX]= (uint8_t)(coinValue&0xF0);//type
-	TelevendOutBuffer[TELEVEND_DATA_INDEX+1]= (uint8_t)(coinValue&0x0F);//value
+	TelevendOutBuffer[TELEVEND_DATA_INDEX]= coinValue;
 	return sizeof(ucDefaultCommandBytes);
 }
 
@@ -500,7 +499,7 @@ void ProccessPaytefUARTInBuffer()
 			printf("OverTime,go to reset! \r\n");
 #endif	
 			//超时重新开始
-			ResetNayaxUnit();
+			ResetPaytefUnit();
 		}
 	}	
 }

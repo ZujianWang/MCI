@@ -122,7 +122,7 @@ void coin_channel(uint8_t *dataBuffer)
 
 void ProcessLEDStatus()
 {
-	static uint8_t i=0;
+	static uint8_t i=0,j=0;
 	if(i>=5) 
 	{
 		i=0;
@@ -130,8 +130,15 @@ void ProcessLEDStatus()
 	}
 	else i++;
 		
-	if(gpio_input_bit_get(GPIOC,GPIO_PIN_13) == RESET) BATT_LED_ON;
-	else BATT_LED_OFF;
+//	//12V检测
+//	if(gpio_input_bit_get(GPIOC,GPIO_PIN_13) == RESET) BATT_LED_ON;
+//	else BATT_LED_OFF;
+	//电容指示灯定时检测
+//	gpio_bit_reset(GPIOA,GPIO_PIN_0);//停止电容充电
+//	RequestData(100000);
+//	if(gpio_input_bit_get(GPIOD,GPIO_PIN_7)==SET) BATT_LED_ON;//电容损坏，故障指示灯亮起
+//	else BATT_LED_OFF;
+//	gpio_bit_set(GPIOA,GPIO_PIN_0);//开始电容充电
 
 	if((CurrentTime[5] == 2 && CurrentTime[6] == 0 && CurrentTime[7] == 0)&&(RemoteUpdataFlag == TRUE))//每天02:00:00检查更新
 	{
@@ -147,11 +154,11 @@ void ProcessLEDStatus()
 //超级电容检测
 void Detect_BATT()
 {
-	BATT_LED_OFF;
 	gpio_bit_reset(GPIOA,GPIO_PIN_0);//关闭电容充电
 	RequestData(100000);
 	if(gpio_input_bit_get(GPIOD,GPIO_PIN_7))//电容损坏
 	{
+		BATT_LED_ON;
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[6] |= 1;		
 		IsConnectServer = TRUE;
@@ -175,13 +182,13 @@ void Detect_BATT()
 	}
 	else//电容良好
 	{
+		BATT_LED_OFF;
 #ifdef DEBUG_MAIN		
 		printf("\r\n%02d:%02d:%02d ",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
 		printf("BATT ON\r\n");
 #endif		
 	}
 	gpio_bit_set(GPIOA,GPIO_PIN_0);//电容充电
-	BATT_LED_ON;
 }
 
 //流量检测

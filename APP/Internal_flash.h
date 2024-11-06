@@ -86,46 +86,13 @@
 #define NAYAX_CONFIG_BOTTON_ADDR2 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x038U))
 
 #define NAYAX_CONFIG_ZONETITLE_ADDR 			((uint32_t)(FMC_NAYAX_START_ADDR + 0x03CU))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x030U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x034U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x038U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x03CU))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x040U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x044U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x048U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x04CU))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x050U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x054U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x058U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x05CU))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x060U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x064U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x068U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x06CU))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x070U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x074U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x078U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x07CU))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x080U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x084U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x088U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x08CU))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x090U))
-//#define NAYAX_CONFIG_TITLE_ADDR1 		((uint32_t)(FMC_NAYAX_START_ADDR + 0x094U))
-
-
-
-
-
-
-
-
-
 
 
 void fmc_erase_page(uint32_t start_addr,uint32_t end_addr);
 void fmc_program(uint32_t data,uint32_t addressx);
 void flash_update_runconfig(void);
 void flash_read_runconfig(void);
+void flash_update_nayax_config(void);
+void flash_read_nayax_config(void);
 #endif /*__INTERNAL_FLASH_H__ */
 

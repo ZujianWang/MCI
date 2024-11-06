@@ -178,6 +178,92 @@ void SetDefaultLayoutScreen()
 
 }
 
+void putsNayaxSetting()
+{
+	uint8_t i=0;
+	printf("\r\n********************Nayax Setting************************\r\n");
+	RequestData(10000);
+	printf("price:");
+	for(i=0;i<6;i++)
+	{
+		printf("%d ",nayaxConfig.Price[i]);
+	}
+	printf("\r\nLayoutID:%d\r\n",nayaxConfig.ucLayoutID);
+	printf("ButtonCount:%d\r\n",nayaxConfig.ucButtonCount);
+	printf("bottn:");
+	for(i=0;i<nayaxConfig.ucButtonCount;i++)
+	{
+		printf("%d ",nayaxConfig.ucButtonID[i]);
+	}
+	printf("\r\n");
+	RequestData(10000);
+	printf("title:%d %s\r\n",nayaxConfig.ucLayoutTitle[0],&nayaxConfig.ucLayoutTitle[1]);
+	if(nayaxConfig.ucLayoutID==1)
+	{
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
+			nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1]);
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][1][0],&nayaxConfig.ucLayoutZoneText[0][1][1],
+			nayaxConfig.ucLayoutZoneText[1][1][0],&nayaxConfig.ucLayoutZoneText[1][1][1]);
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][2][0],&nayaxConfig.ucLayoutZoneText[0][2][1],
+			nayaxConfig.ucLayoutZoneText[1][2][0],&nayaxConfig.ucLayoutZoneText[1][2][1]);
+	}
+	else if(nayaxConfig.ucLayoutID==2)
+	{
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
+			nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1]);
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][1][0],&nayaxConfig.ucLayoutZoneText[0][1][1],
+			nayaxConfig.ucLayoutZoneText[1][1][0],&nayaxConfig.ucLayoutZoneText[1][1][1]);
+	}
+	else if(nayaxConfig.ucLayoutID==3)
+	{
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
+			nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1]);
+		printf("------------------------\r\n");
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[2][0][0],&nayaxConfig.ucLayoutZoneText[2][0][1],
+			nayaxConfig.ucLayoutZoneText[3][0][0],&nayaxConfig.ucLayoutZoneText[3][0][1]);
+	}
+	else if(nayaxConfig.ucLayoutID==4)
+	{
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
+			nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1]);
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][1][0],&nayaxConfig.ucLayoutZoneText[0][1][1],
+			nayaxConfig.ucLayoutZoneText[1][1][0],&nayaxConfig.ucLayoutZoneText[1][1][1]);
+		printf("------------------------\r\n");
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[2][0][0],&nayaxConfig.ucLayoutZoneText[2][0][1],
+			nayaxConfig.ucLayoutZoneText[3][0][0],&nayaxConfig.ucLayoutZoneText[3][0][1]);
+		printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[2][1][0],&nayaxConfig.ucLayoutZoneText[2][1][1],
+			nayaxConfig.ucLayoutZoneText[3][1][0],&nayaxConfig.ucLayoutZoneText[3][1][1]);
+	}
+	else if(nayaxConfig.ucLayoutID==5)
+	{
+		printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
+			nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1],
+			nayaxConfig.ucLayoutZoneText[2][0][0],&nayaxConfig.ucLayoutZoneText[2][0][1]);
+		printf("---------------------------------------\r\n");
+		printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[3][0][0],&nayaxConfig.ucLayoutZoneText[3][0][1],
+			nayaxConfig.ucLayoutZoneText[4][0][0],&nayaxConfig.ucLayoutZoneText[4][0][1],
+			nayaxConfig.ucLayoutZoneText[5][0][0],&nayaxConfig.ucLayoutZoneText[5][0][1]);
+	}
+	else
+	{
+		printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
+			nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1],
+			nayaxConfig.ucLayoutZoneText[2][0][0],&nayaxConfig.ucLayoutZoneText[2][0][1]);
+		printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][1][0],&nayaxConfig.ucLayoutZoneText[0][1][1],
+			nayaxConfig.ucLayoutZoneText[1][1][0],&nayaxConfig.ucLayoutZoneText[1][1][1],
+			nayaxConfig.ucLayoutZoneText[2][1][0],&nayaxConfig.ucLayoutZoneText[2][1][1]);
+		printf("---------------------------------------\r\n");
+		printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[3][0][0],&nayaxConfig.ucLayoutZoneText[3][0][1],
+			nayaxConfig.ucLayoutZoneText[4][0][0],&nayaxConfig.ucLayoutZoneText[4][0][1],
+			nayaxConfig.ucLayoutZoneText[5][0][0],&nayaxConfig.ucLayoutZoneText[5][0][1]);
+		printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[3][1][0],&nayaxConfig.ucLayoutZoneText[3][1][1],
+			nayaxConfig.ucLayoutZoneText[4][1][0],&nayaxConfig.ucLayoutZoneText[4][1][1],
+			nayaxConfig.ucLayoutZoneText[5][1][0],&nayaxConfig.ucLayoutZoneText[5][1][1]);
+	}
+	RequestData(10000);
+	printf("**********************************************************\r\n");
+}
+
 uint8_t ReadNayaxConfig()
 {
 	uint8_t i=0;
@@ -207,7 +293,7 @@ uint8_t ReadNayaxConfig()
 #ifdef DEBUG_MAIN
 		printf("Read Layout From Flash\r\n");
 #endif	
-//		flash_read_nayax_config();
+		flash_read_nayax_config();
 	}
 	else	
 	{
@@ -215,7 +301,7 @@ uint8_t ReadNayaxConfig()
 		printf("Reset Layout\r\n");
 #endif
 		SetDefaultLayoutScreen();
-//		flash_update_nayax_config();
+		flash_update_nayax_config();
 	}
 //	return FALSE;
 //		}
@@ -223,88 +309,7 @@ uint8_t ReadNayaxConfig()
 #ifdef DEBUG_MAIN
 	if(runConfig.DeviceType == NAYAX)
 	{
-		uint8_t i=0;
-		printf("\r\n*****************Nayax Setting*********************\r\n");
-		RequestData(1000);
-		printf("price:");
-		for(i=0;i<6;i++)
-		{
-			printf("%d ",nayaxConfig.Price[i]);
-		}
-		printf("\r\nLayoutID:%d\r\n",nayaxConfig.ucLayoutID);
-		printf("ButtonCount:%d\r\n",nayaxConfig.ucButtonCount);
-		printf("bottn:");
-		for(i=0;i<nayaxConfig.ucButtonCount;i++)
-		{
-			printf("%d ",nayaxConfig.ucButtonID[i]);
-		}
-		printf("\r\n");
-		RequestData(1000);
-		printf("title:%d %s\r\n",nayaxConfig.ucLayoutTitle[0],&nayaxConfig.ucLayoutTitle[1]);
-		if(nayaxConfig.ucLayoutID==1)
-		{
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
-				nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1]);
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][1][0],&nayaxConfig.ucLayoutZoneText[0][1][1],
-				nayaxConfig.ucLayoutZoneText[1][1][0],&nayaxConfig.ucLayoutZoneText[1][1][1]);
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][2][0],&nayaxConfig.ucLayoutZoneText[0][2][1],
-				nayaxConfig.ucLayoutZoneText[1][2][0],&nayaxConfig.ucLayoutZoneText[1][2][1]);
-		}
-		else if(nayaxConfig.ucLayoutID==2)
-		{
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
-				nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1]);
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][1][0],&nayaxConfig.ucLayoutZoneText[0][1][1],
-				nayaxConfig.ucLayoutZoneText[1][1][0],&nayaxConfig.ucLayoutZoneText[1][1][1]);
-		}
-		else if(nayaxConfig.ucLayoutID==3)
-		{
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
-				nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1]);
-			printf("------------------------\r\n");
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[2][0][0],&nayaxConfig.ucLayoutZoneText[2][0][1],
-				nayaxConfig.ucLayoutZoneText[3][0][0],&nayaxConfig.ucLayoutZoneText[3][0][1]);
-		}
-		else if(nayaxConfig.ucLayoutID==4)
-		{
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
-				nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1]);
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][1][0],&nayaxConfig.ucLayoutZoneText[0][1][1],
-				nayaxConfig.ucLayoutZoneText[1][1][0],&nayaxConfig.ucLayoutZoneText[1][1][1]);
-			printf("------------------------\r\n");
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[2][0][0],&nayaxConfig.ucLayoutZoneText[2][0][1],
-				nayaxConfig.ucLayoutZoneText[3][0][0],&nayaxConfig.ucLayoutZoneText[3][0][1]);
-			printf("%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[2][1][0],&nayaxConfig.ucLayoutZoneText[2][1][1],
-				nayaxConfig.ucLayoutZoneText[3][1][0],&nayaxConfig.ucLayoutZoneText[3][1][1]);
-		}
-		else if(nayaxConfig.ucLayoutID==5)
-		{
-			printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
-				nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1],
-				nayaxConfig.ucLayoutZoneText[2][0][0],&nayaxConfig.ucLayoutZoneText[2][0][1]);
-			printf("---------------------------------------\r\n");
-			printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[3][0][0],&nayaxConfig.ucLayoutZoneText[3][0][1],
-				nayaxConfig.ucLayoutZoneText[4][0][0],&nayaxConfig.ucLayoutZoneText[4][0][1],
-				nayaxConfig.ucLayoutZoneText[5][0][0],&nayaxConfig.ucLayoutZoneText[5][0][1]);
-		}
-		else
-		{
-			printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][0][0],&nayaxConfig.ucLayoutZoneText[0][0][1],
-				nayaxConfig.ucLayoutZoneText[1][0][0],&nayaxConfig.ucLayoutZoneText[1][0][1],
-				nayaxConfig.ucLayoutZoneText[2][0][0],&nayaxConfig.ucLayoutZoneText[2][0][1]);
-			printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[0][1][0],&nayaxConfig.ucLayoutZoneText[0][1][1],
-				nayaxConfig.ucLayoutZoneText[1][1][0],&nayaxConfig.ucLayoutZoneText[1][1][1],
-				nayaxConfig.ucLayoutZoneText[2][1][0],&nayaxConfig.ucLayoutZoneText[2][1][1]);
-			printf("---------------------------------------\r\n");
-			printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[3][0][0],&nayaxConfig.ucLayoutZoneText[3][0][1],
-				nayaxConfig.ucLayoutZoneText[4][0][0],&nayaxConfig.ucLayoutZoneText[4][0][1],
-				nayaxConfig.ucLayoutZoneText[5][0][0],&nayaxConfig.ucLayoutZoneText[5][0][1]);
-			printf("%d %s\t|\t%d %s\t|\t%d %s\r\n",nayaxConfig.ucLayoutZoneText[3][1][0],&nayaxConfig.ucLayoutZoneText[3][1][1],
-				nayaxConfig.ucLayoutZoneText[4][1][0],&nayaxConfig.ucLayoutZoneText[4][1][1],
-				nayaxConfig.ucLayoutZoneText[5][1][0],&nayaxConfig.ucLayoutZoneText[5][1][1]);
-		}
-	RequestData(10000);
-	printf("**********************************************************\r\n");
+		putsNayaxSetting();
 	}
 #endif	
 		
@@ -342,6 +347,15 @@ void ResetNayaxUnit()
 	}	
 	ui16TCROverTimeCount=ui16DefaultNayaxOverTimeCount[NAYAX_WAIT_RESET];
 	ui16TCROverTimeIndex=0;
+	
+	if(ucCoinValidatorStatus == DISABLE_COIN_VALIDATOR)
+	{
+		ucCoinValidatorStatus=INITIALIZE_COIN_VALIDATOR;
+	}
+	//结束交易指示灯--灭
+	ADBLUE_LED_OFF;
+	//故障指示灯亮
+	TELEVEND_LED_ON;	
 }
 
 uint8_t RefreshAdblueWaitBeginStatus(uint8_t resposneID)
@@ -371,9 +385,11 @@ uint8_t RefreshAdblueWaitBeginStatus(uint8_t resposneID)
 	{
     ucTelevendCommandWaitIndex=0;
 		//两个投币上传nayax的过程增加延时间隔
-		if (ucNayaxCoinInterval>=NAYAX_COIN_INTERNAL||SendCoinDataBufferPoint.QueueLen==1)
+		if (ucNayaxCoinInterval>=NAYAX_COIN_INTERNAL||ucNayaxAfterCoinDelay<5)
 		{
+#ifdef DEBUG_TELEVEND
 			printf("Read to send coin\r\n");
+#endif
 			ucNayaxCoinInterval=0;
 			ucNayaxAfterCoinDelay=NAYAX_COIN_INTERNAL;
 			return NAYAX_SEND_COIN_REQUEST;
@@ -407,25 +423,27 @@ uint8_t RefreshAdblueWaitBeginStatus(uint8_t resposneID)
 #endif							
 				}
 			}
-//			else if (ucNayaxSendCoinStatus==12)
-//			{
-//				uint16 coinValue=ui16CashValue/10;
-//				if (nayaxConfig.ui16CoinSum>coinValue)
-//				{
-//					nayaxConfig.ui16CoinSum-=coinValue;
-//					uint8_t ucString[6];
-//					printf("Coin sum= ");
-//					sprintf((char *)&ucString[0],"%05.1f",nayaxConfig.ui16CoinSum/10.0f);
-//					ucString[5]=0;
-//					printf("\r\n");
-//				}
-//				else
-//				{
-//					nayaxConfig.ui16CoinSum=0;
-//					printf("Coin sum=0\r\n");
-//				}
-//				ui16CashValue=0;
-//			}
+/*			
+			else if (ucNayaxSendCoinStatus==12)
+			{
+				uint16 coinValue=ui16CashValue/10;
+				if (nayaxConfig.ui16CoinSum>coinValue)
+				{
+					nayaxConfig.ui16CoinSum-=coinValue;
+					uint8_t ucString[6];
+					printf("Coin sum= ");
+					sprintf((char *)&ucString[0],"%05.1f",nayaxConfig.ui16CoinSum/10.0f);
+					ucString[5]=0;
+					printf("\r\n");
+				}
+				else
+				{
+					nayaxConfig.ui16CoinSum=0;
+					printf("Coin sum=0\r\n");
+				}
+				ui16CashValue=0;
+			}
+*/			
 		}
 		ucNayaxSendCoinStatus=0;
 		return NAYAX_SEND_ALIVE;
@@ -682,13 +700,13 @@ void SendNayaxCommand()
 
 				if (head<tail && SendCoinDataBufferPoint.QueueLen>0)
 				{
-					ui16CashValue=SendCoinDataBuffer[head];
+					ui16CashValue=u16CoinTypeValues[(SendCoinDataBuffer[head]&0xF)-1];
 					ucNayaxSendCoinStatus=11;
 				}
 				if (ui16CashValue>0)
 				{
 #ifdef DEBUG_TELEVEND
-					printf("Send Cash Request:%04.1f ,wait ACK\r\n",ui16CashValue/100.0f);
+					printf("Send Cash Request:%.1f ,wait ACK\r\n",ui16CashValue/100.0f);
 #endif
 					ucCoinNayaxID=ucNayaxCommunicationID;
 					bufferLength=GenerateNayaxCashRequestCommand(ucNayaxCommunicationID,ui16CashValue);
@@ -739,6 +757,9 @@ void SendNayaxCommand()
 				
 				ui16TCROverTimeCount=ui16DefaultNayaxOverTimeCount[ucNayaxWaitLabel];
 				ui16TCROverTimeIndex=0;
+				//交易开始关闭投币机
+				ucCoinValidatorStatus=DISABLE_COIN_VALIDATOR;
+				
 #ifdef DEBUG_TELEVEND
 				printf("Send Vend Request, wait ACK\r\n");
 #endif
@@ -1075,7 +1096,8 @@ void ProccessNayaxUARTInBuffer()
 	{
 		if (ucNayaxWaitLabel==NAYAX_WAIT_RESET)
 		{
-//			ResetCoinBuffer();
+			//故障指示灯灭
+			TELEVEND_LED_OFF;	
 			if (ucFunctionCode==NAYAX_RESET_CODE)
 			{
 				ucNayaxCommunicationID=0;
@@ -1211,7 +1233,7 @@ void ProccessNayaxUARTInBuffer()
 					if(ucMDBBegin==NAYAX_MDB_BEGIN)
 					{
 						//开始交易指示灯亮
-						TELEVEND_LED_ON;
+						ADBLUE_LED_ON;
 						//发送的ID应该和Amit发送过来的ID一样大,ucNayaxCommunicationID不变
 						ucCommand=NAYAX_SEND_BEGIN_ACK;
 						AddDataToQueue(ucCommand, (typQueuePoint *)&TelevendCommandBufferPoint,(uint8_t *)&TelevendCommandBuffer);
@@ -1237,6 +1259,8 @@ void ProccessNayaxUARTInBuffer()
 					{
 						uint8_t resposneID1;
 						double dblPrice=0;
+						//交易开始，指示灯亮
+						ADBLUE_LED_ON;
 						
 						ucCurrentAdBlueLtrIndex = buttonIndex;
 						
@@ -1578,12 +1602,14 @@ void ProccessNayaxUARTInBuffer()
 	#ifdef DEBUG_TELEVEND
 				printf("Pulse Finish, Reset Status\r\n");
 	#endif
-				//结束交易指示灯--亮
-				TELEVEND_LED_OFF;
+				//结束交易指示灯--灭
+				ADBLUE_LED_OFF;
 				ucCommand=NAYAX_SEND_ALIVE;
 				ucNayaxWaitLabel=NAYAX_IDLE;
 				ucTelevendCommandWaitIndex=0;
-				ui16TCROverTimeIndex=0;       
+				ui16TCROverTimeIndex=0; 
+				//交易结束，开启投币机
+				ucCoinValidatorStatus=INITIALIZE_COIN_VALIDATOR;
 			}
 			else if (ucFunctionCode==NAYAX_ACK_CODE && !ucIsSpecialPass)
 			{
@@ -1638,7 +1664,6 @@ void ProccessNayaxUARTInBuffer()
 #endif
           ucCurrentAdBlueLtrIndex=0;
 					ResetNayaxUnit();
-//					ResetCoinBuffer();
 				}
 			}
 		}

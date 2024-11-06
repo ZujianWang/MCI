@@ -415,9 +415,9 @@ void flash_read_nayax_config()
 			for(k=0;k<12;k+=4)
 			{
 				temp = FMC_READ(NAYAX_CONFIG_ZONETITLE_ADDR+0x04*(9*i+3*j+(k/4)));
-				nayaxConfig.ucLayoutZoneText[i][j][k] = (uint8_t)temp>>24;
-				nayaxConfig.ucLayoutZoneText[i][j][k+1] = (uint8_t)temp>>16;
-				nayaxConfig.ucLayoutZoneText[i][j][k+2] = (uint8_t)temp>>8;
+				nayaxConfig.ucLayoutZoneText[i][j][k] = (uint8_t)(temp>>24);
+				nayaxConfig.ucLayoutZoneText[i][j][k+1] = (uint8_t)(temp>>16);
+				nayaxConfig.ucLayoutZoneText[i][j][k+2] = (uint8_t)(temp>>8);
 				nayaxConfig.ucLayoutZoneText[i][j][k+3] = temp;
 			}
 		}

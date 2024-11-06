@@ -1,7 +1,11 @@
 //APP1 160kb 80页  0x0800 0000-0x0802 7FFF //0x28000
 //APP2 160kb 80页  0x0802 8000-0x0804 FFFF //0x28000
 //APP3 160kb 80页  0x0805 0000-0x0807 7FFF //0x28000
+
 //DATA 32kb  16页  0x0807 8000-0x0807 FFFF //0x8000
+//第255页 2kb 	系统运行参数，4G参数
+//第254页 2kb 	远程升级标志位
+//第253页 2kb 	nayax屏幕显示参数
 
 //20240601 初版完成
 //20240620 更改slave wk2124芯片
@@ -10,6 +14,8 @@
 //20241016 修改DAM传感器命令及传感器接口
 //20241022 释放V10.02.01
 //20241024 添加nayax文件，未完成参数保存进flash
+//20241103 保存nayax参数至flash
+//20241104 开始进行触摸屏设置参数（触摸屏待添加reset layout按钮，价格显示待优化）
 
 
 
@@ -70,7 +76,7 @@ void Init_Fwdgt()
 {
 	rcu_osci_on(RCU_IRC40K);
 	fwdgt_write_enable();
-	fwdgt_config(0xFFFU,FWDGT_PSC_DIV16);//820*2ms重启
+	fwdgt_config(0xFFFU,FWDGT_PSC_DIV8);//819ms重启
 	fwdgt_write_disable();
 	fwdgt_enable();
 }
@@ -125,7 +131,7 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		runConfig.FlashFrame = FLASH_FRAME_VALUE;
 		runConfig.CardSum = 0;
 		runConfig.CoinSum = 0;
-		runConfig.IsDebugMode = TRUE;
+		runConfig.IsDebugMode = FALSE;
 		runConfig.DeviceType = NAYAX;
 		runConfig.Module4GContinousConnection = TRUE;
 		runConfig.DAMQueryDelaySec = 1;

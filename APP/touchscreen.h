@@ -7,10 +7,11 @@
 #include "gd32f30x.h"
 #include <stdint.h>
 #include <string.h>
-#include "variables.h"
-#include "libarary.h"
+#include "nayax.h"
 #include "wk2124.h"
 #include "Internal_flash.h"
+#include "variables.h"
+#include "libarary.h"
 
 #define TOUCHSCREEN_USART 					USART2
 #define TOUCHSCREEN_USART_RCC 			RCU_USART2
@@ -44,8 +45,12 @@
 #define TOUCHSCREEN_RUNCFG2				0x00
 #define TOUCHSCREEN_4GCFG1				0x02
 #define TOUCHSCREEN_4GCFG2				0x00
-#define TOUCHSCREEN_PASSWORD1			0x03
-#define TOUCHSCREEN_PASSWORD2			0x00
+#define TOUCHSCREEN_LAYOUT1				0x21
+#define TOUCHSCREEN_LAYOUT2				0x22
+#define TOUCHSCREEN_LAYOUT3				0x23
+#define TOUCHSCREEN_LAYOUT4				0x24
+#define TOUCHSCREEN_LAYOUT5				0x25
+#define TOUCHSCREEN_LAYOUT6				0x26
 
 #define TOUCHSCREEN_MAIN_SCREEN 		0x00
 #define TOUCHSCREEN_PASSWORD_SCREEN 0x07

@@ -7,8 +7,8 @@
 
 #ifdef DEBUG_MAIN
 //#define DEBUG_COIN
-//#define DEBUG_TELEVEND
 //#define DEBUG_PLUSE
+//#define DEBUG_TELEVEND
 //#define DEBUG_MODULE4G
 //#define DEBUG_OTA
 //#define DEBUG_SCREEN
@@ -190,7 +190,7 @@ extern uint16_t ui16StartToWaitPulse;
 
 extern const uint8_t ucCoinTypeValues[];
 extern const uint8_t ucCoinTypeValueChannel[];
-
+extern const uint16_t u16CoinTypeValues[];
 //==============================NAYAX=================================
 #define PARAMETER_INI_FLAG	0xA55A
 #define RESET_PARAMETER			FALSE

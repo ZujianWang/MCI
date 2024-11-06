@@ -6,6 +6,7 @@
 */
 #include "gd32f30x.h"
 #include "timer.h"
+
 #include "televend.h"
 #include "master_io.h"
 #include "master_rtc.h"
@@ -144,6 +145,8 @@ static const uint8_t ucLayoutDesign[6][2]={{2,3},{2,2},{4,1},{4,2},{6,1},{6,2}};
 //extern const uint16_t ui16DefaultNayaxOverTimeCount[];
 
 void ResetNayaxUnit();
+void SetDefaultLayoutScreen();
+void putsNayaxSetting();
 uint8_t ReadNayaxConfig();
 uint8_t ReadNayaxRunConfig();
 void SendNayaxCommand();

@@ -62,6 +62,7 @@ uint16_t ui16StartToWaitPulse;
 
 const uint8_t ucCoinTypeValues[]	={20,10,5,2,1};
 const uint8_t ucCoinTypeValueChannel[]={6,5,4,3,2};
+const uint16_t u16CoinTypeValues[]	={0,10,20,50,100,200};
 
 //====================================NAYAX=======================
 typNayaxConfig nayaxConfig;

@@ -2,7 +2,6 @@
 
 static __IO uint32_t timer1_val = 0;
 
-
 void ProcessChannelOut()
 {
 	uint8_t i=0;
@@ -392,6 +391,7 @@ void TIMER3_IRQHandler(void)//15.62ms
 	}
 		
 	AddDataToQueue(CHECK_LED,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+	//掉电直接关闭触摸屏，不进行排队
 	if((!gpio_input_bit_get(GPIOC,GPIO_PIN_13))&&(!gpio_output_bit_get(TOUCHSCREEN_POWER_GPIO,TOUCHSCREEN_POWER_PIN)))
 	{
 		gpio_bit_set(TOUCHSCREEN_POWER_GPIO, TOUCHSCREEN_POWER_PIN);
@@ -476,15 +476,16 @@ void TIMER4_IRQHandler(void)//200ms
 	else
 	{
 		BattChargeIndex = 0;
-		if(BattChargeFlag == 0)
-		{
-			BattChargeFlag = 1;
-			AddDataToQueue(CHECK_BATT,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-		}
-		else
-		{
-			AddDataToQueue(CHECK_BATT,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-		}
+		AddDataToQueue(CHECK_BATT,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+//		if(BattChargeFlag == 0)
+//		{
+//			BattChargeFlag = 1;
+//			AddDataToQueue(CHECK_BATT,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+//		}
+//		else
+//		{
+//			AddDataToQueue(CHECK_BATT,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
+//		}
 	}
 	
 }

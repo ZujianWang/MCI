@@ -94,6 +94,41 @@ void SendTouchScreenData()
 	touchscreen_uart_send_data(TouchScreenOutBuffer,length);
 }
 
+uint8_t GenerateReadDataPackage(uint8_t *buffer,uint8_t addr1,uint8_t addr2,uint8_t readWordLen)
+{
+	uint16_t temp=0,i=0;	
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
+	
+	buffer[i++] = TOUCHSCREEN_HEADER1;
+	buffer[i++] = TOUCHSCREEN_HEADER2;
+	i++;//长度先空着
+	buffer[i++] = TOUCHSCREEN_READ;
+	
+	buffer[i++] = addr1;
+	buffer[i++] = addr2;
+	buffer[i++] = readWordLen;
+	
+	buffer[2] = i-3;
+	return i;
+}
+
+uint8_t GenerateScreenPackage(uint8_t ScreenCode)
+{
+	uint16_t temp=0,i=0;	
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
+	
+	TouchScreenOutBuffer[i++] = TOUCHSCREEN_HEADER1;
+	TouchScreenOutBuffer[i++] = TOUCHSCREEN_HEADER2;
+	i++;//长度先空着
+	TouchScreenOutBuffer[i++] = 0x80;
+	
+	TouchScreenOutBuffer[i++] = 0x03;
+	TouchScreenOutBuffer[i++] = 0x00;
+	TouchScreenOutBuffer[i++] = ScreenCode;
+	TouchScreenOutBuffer[2] = i-3;
+	return i;
+}
+
 uint8_t GenerateRunSettingPackage(uint8_t *buffer)
 {
 	uint16_t i=0;
@@ -147,66 +182,6 @@ uint8_t GenerateRunSettingPackage(uint8_t *buffer)
 	buffer[2] = i-3;
 	return i;
 }
-
-uint8_t GeneratePaytefSettingPackage(uint8_t *buffer)
-{
-	uint16_t temp=0,i=0;	
-	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
-	
-	buffer[i++] = TOUCHSCREEN_HEADER1;
-	buffer[i++] = TOUCHSCREEN_HEADER2;
-	i++;//长度先空着
-	buffer[i++] = TOUCHSCREEN_WRITE;
-	
-	buffer[i++] = TOUCHSCREEN_4GCFG1;
-	buffer[i++] = TOUCHSCREEN_4GCFG2;
-	
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SerialNumber,20);
-	i+=20;
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.DomainAddtion,32);
-	i+=32;
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeverIP,16);
-	i+=16;
-	
-	temp = atoi(runConfig.SeverPort);
-	buffer[i++]=(uint8_t)(temp >> 8);
-	buffer[i++]=(uint8_t)temp;
-	
-	buffer[i++]=(uint8_t)(runConfig.ConnectTime[0] >> 8);
-	buffer[i++]=(uint8_t)(runConfig.ConnectTime[0]);
-	buffer[i++]=(uint8_t)(runConfig.ConnectTime[1] >> 8);
-	buffer[i++]=(uint8_t)(runConfig.ConnectTime[1]);
-	buffer[i++]=(uint8_t)(runConfig.ConnectTime[2] >> 8);
-	buffer[i++]=(uint8_t)(runConfig.ConnectTime[2]);
-	buffer[i++]=0;
-	buffer[i++]=runConfig.ConnectCount;
-	
-	//M-7.23
-	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.APN,20);
-	i+=20;
-	
-	buffer[2] = i-3;
-	return i;
-}
-
-uint8_t GenerateReadDataPackage(uint8_t *buffer,uint8_t addr1,uint8_t addr2,uint8_t readWordLen)
-{
-	uint16_t temp=0,i=0;	
-	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
-	
-	buffer[i++] = TOUCHSCREEN_HEADER1;
-	buffer[i++] = TOUCHSCREEN_HEADER2;
-	i++;//长度先空着
-	buffer[i++] = TOUCHSCREEN_READ;
-	
-	buffer[i++] = addr1;
-	buffer[i++] = addr2;
-	buffer[i++] = readWordLen;
-	
-	buffer[2] = i-3;
-	return i;
-}
-
 
 uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 {
@@ -270,7 +245,48 @@ uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	return 1;
 }
 
-uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
+uint8_t Generate4GSettingPackage(uint8_t *buffer)
+{
+	uint16_t temp=0,i=0;	
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
+	
+	buffer[i++] = TOUCHSCREEN_HEADER1;
+	buffer[i++] = TOUCHSCREEN_HEADER2;
+	i++;//长度先空着
+	buffer[i++] = TOUCHSCREEN_WRITE;
+	
+	buffer[i++] = TOUCHSCREEN_4GCFG1;
+	buffer[i++] = TOUCHSCREEN_4GCFG2;
+	
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SerialNumber,20);
+	i+=20;
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.DomainAddtion,32);
+	i+=32;
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.SeverIP,16);
+	i+=16;
+	
+	temp = atoi(runConfig.SeverPort);
+	buffer[i++]=(uint8_t)(temp >> 8);
+	buffer[i++]=(uint8_t)temp;
+	
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[0] >> 8);
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[0]);
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[1] >> 8);
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[1]);
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[2] >> 8);
+	buffer[i++]=(uint8_t)(runConfig.ConnectTime[2]);
+	buffer[i++]=0;
+	buffer[i++]=runConfig.ConnectCount;
+	
+	//M-7.23
+	MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&runConfig.APN,20);
+	i+=20;
+	
+	buffer[2] = i-3;
+	return i;
+}
+
+uint8_t Update4GConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 {
 	uint16_t i=0;
 	uint16_t temp=0;
@@ -317,6 +333,378 @@ uint8_t UpdatePaytefConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 #endif
 	isUpdataConfig = TRUE;
 	flash_update_runconfig();
+	return 1;
+}
+
+uint8_t GenerateLayoutSettingPackage(uint8_t *buffer)
+{
+	uint8_t j;
+	uint16_t temp=0,i=0;	
+	MemorySet((uint8_t *)&TouchScreenOutBuffer,0,OUT_BUFFER_LENGTH);
+	
+	buffer[i++] = TOUCHSCREEN_HEADER1;
+	buffer[i++] = TOUCHSCREEN_HEADER2;
+	i++;//长度先空着
+	buffer[i++] = TOUCHSCREEN_WRITE;
+	
+	//根据不同的ID写入touchscreen的寄存器地址
+	if(nayaxConfig.ucLayoutID==1) 
+	{
+		buffer[i++]=TOUCHSCREEN_LAYOUT1;
+		buffer[i++] = 00;
+		//Title
+		MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&nayaxConfig.ucLayoutTitle[1],24);
+		i+=24;
+		for(j=0;j<6;j++)
+		{
+			MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],10);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			buffer[i++] = (uint8_t)(nayaxConfig.Price[j]>>8);
+			buffer[i++] = (uint8_t)nayaxConfig.Price[j];
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+			temp = atoi(&nayaxConfig.ucLayoutZoneText[j][2][1]);
+			buffer[i++] = (uint8_t)(temp>>8);
+			buffer[i++] = (uint8_t)temp;
+		}
+	}
+	else if(nayaxConfig.ucLayoutID==2) 
+	{
+		buffer[i++]=TOUCHSCREEN_LAYOUT2;
+		buffer[i++] = 00;
+		//Title
+		MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&nayaxConfig.ucLayoutTitle[1],24);
+		i+=24;
+		for(j=0;j<6;j++)
+		{
+			MemorySet((uint8_t *)&buffer[i],0,10);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			buffer[i++] = (uint8_t)(nayaxConfig.Price[j]>>8);
+			buffer[i++] = (uint8_t)nayaxConfig.Price[j];
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+			temp = atoi(&nayaxConfig.ucLayoutZoneText[j][1][1]);
+			buffer[i++] = (uint8_t)(temp>>8);
+			buffer[i++] = (uint8_t)temp;
+		}
+	}
+	else if(nayaxConfig.ucLayoutID==3) 
+	{
+		buffer[i++]=TOUCHSCREEN_LAYOUT3;
+		buffer[i++] = 00;
+		//Title
+		MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&nayaxConfig.ucLayoutTitle[1],24);
+		i+=24;
+		for(j=0;j<6;j++)
+		{
+			MemorySet((uint8_t *)&buffer[i],0,10);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			buffer[i++] = (uint8_t)(nayaxConfig.Price[j]>>8);
+			buffer[i++] = (uint8_t)nayaxConfig.Price[j];
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+			buffer[i++] = 0;
+			buffer[i++] = 0;
+		}
+	}
+	else if(nayaxConfig.ucLayoutID==4) 
+	{
+		buffer[i++]=TOUCHSCREEN_LAYOUT4;
+		buffer[i++] = 00;
+		//Title
+		MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&nayaxConfig.ucLayoutTitle[1],24);
+		i+=24;
+		for(j=0;j<6;j++)
+		{
+			MemorySet((uint8_t *)&buffer[i],0,10);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			buffer[i++] = (uint8_t)(nayaxConfig.Price[j]>>8);
+			buffer[i++] = (uint8_t)nayaxConfig.Price[j];
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+			temp = atoi(&nayaxConfig.ucLayoutZoneText[j][1][1]);
+			buffer[i++] = (uint8_t)(temp>>8);
+			buffer[i++] = (uint8_t)temp;
+		}
+	}
+	else if(nayaxConfig.ucLayoutID==5) 
+	{
+		buffer[i++]=TOUCHSCREEN_LAYOUT5;
+		buffer[i++] = 00;
+		//Title
+		MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&nayaxConfig.ucLayoutTitle[1],24);
+		i+=24;
+		for(j=0;j<6;j++)
+		{
+			MemorySet((uint8_t *)&buffer[i],0,10);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			buffer[i++] = (uint8_t)(nayaxConfig.Price[j]>>8);
+			buffer[i++] = (uint8_t)nayaxConfig.Price[j];
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+			buffer[i++] = 0;
+			buffer[i++] = 0;
+		}
+	}
+	else 
+	{
+		buffer[i++]=TOUCHSCREEN_LAYOUT6;
+		buffer[i++] = 00;
+		//Title
+		MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&nayaxConfig.ucLayoutTitle[1],24);
+		i+=24;
+		for(j=0;j<6;j++)
+		{
+			MemoryCopy((uint8_t *)&buffer[i],(uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],10);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			buffer[i++] = (uint8_t)(nayaxConfig.Price[j]>>8);
+			buffer[i++] = (uint8_t)nayaxConfig.Price[j];
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+			buffer[i++] = 0;
+			buffer[i++] = 0;
+		}
+	}
+	
+	buffer[2] = i-3;
+	return i;
+}
+
+uint8_t UpdateNayaxConfig(uint8_t *inBuffer,uint16_t currentPackageLength,uint8_t layoutAddr)
+{
+	uint16_t i=0,j,temp=0;
+	float temp_float=0;
+	MemorySet((uint8_t *)nayaxConfig.ucLayoutTitle,0x0,sizeof(nayaxConfig.ucLayoutTitle));
+	MemorySet((uint8_t *)nayaxConfig.ucLayoutZoneText,0x0,sizeof(nayaxConfig.ucLayoutZoneText));
+		//根据不同的ID写入touchscreen的寄存器地址
+	if(layoutAddr==TOUCHSCREEN_LAYOUT1) 
+	{
+		nayaxConfig.ucLayoutID = 1;
+		//Title
+		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutTitle[1],(uint8_t *)&inBuffer[i],24);
+		i+=24;
+		nayaxConfig.ucLayoutTitle[0]=strlen(&nayaxConfig.ucLayoutTitle[1]);
+		for(j=0;j<6;j++)
+		{
+			MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],(uint8_t *)&inBuffer[i],10);
+			nayaxConfig.ucLayoutZoneText[j][0][0]=strlen(&nayaxConfig.ucLayoutZoneText[j][0][1]);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			nayaxConfig.Price[j] = ((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+			temp_float = (float)nayaxConfig.Price[j]/100;
+			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][1][1],"%.2f",temp_float);
+			nayaxConfig.ucLayoutZoneText[j][1][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][1][1]);
+			i+=2;
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+			temp =((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][2][1],"%d%s",temp,"min");
+			nayaxConfig.ucLayoutZoneText[j][2][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][2][1]);
+			i+=2;
+		}
+	}
+	else if(layoutAddr==TOUCHSCREEN_LAYOUT2) 
+	{
+		nayaxConfig.ucLayoutID = 2;
+		//Title
+		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutTitle[1],(uint8_t *)&inBuffer[i],24);
+		i+=24;
+		nayaxConfig.ucLayoutTitle[0]=strlen(&nayaxConfig.ucLayoutTitle[1]);
+		for(j=0;j<6;j++)
+		{
+//			MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],(uint8_t *)&inBuffer[i],10);
+//			nayaxConfig.ucLayoutZoneText[j][0][0]=strlen(&nayaxConfig.ucLayoutZoneText[j][0][1]);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			nayaxConfig.Price[j] = ((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+			temp_float = (float)nayaxConfig.Price[j]/100;
+			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],"%.2f",temp_float);
+			nayaxConfig.ucLayoutZoneText[j][0][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][0][1]);
+			i+=2;
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+			temp =((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][1][1],"%d%s",temp,"min");
+			nayaxConfig.ucLayoutZoneText[j][1][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][1][1]);
+			i+=2;
+		}
+	}
+	else if(layoutAddr==TOUCHSCREEN_LAYOUT3) 
+	{
+		nayaxConfig.ucLayoutID = 3;
+		//Title
+		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutTitle[1],(uint8_t *)&inBuffer[i],24);
+		i+=24;
+		nayaxConfig.ucLayoutTitle[0]=strlen(&nayaxConfig.ucLayoutTitle[1]);
+		for(j=0;j<6;j++)
+		{
+//			MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],(uint8_t *)&inBuffer[i],10);
+//			nayaxConfig.ucLayoutZoneText[j][0][0]=strlen(&nayaxConfig.ucLayoutZoneText[j][0][1]);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			nayaxConfig.Price[j] = ((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+			temp_float = (float)nayaxConfig.Price[j]/100;
+			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],"%.2f",temp_float);
+			nayaxConfig.ucLayoutZoneText[j][0][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][0][1]);
+			i+=2;
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+//			temp =((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+//			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][1][1],"%d%s",temp,"min");
+//			nayaxConfig.ucLayoutZoneText[j][1][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][1][1]);
+			i+=2;
+		}
+	}
+	else if(layoutAddr==TOUCHSCREEN_LAYOUT4) 
+	{
+		nayaxConfig.ucLayoutID = 4;
+		//Title
+		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutTitle[1],(uint8_t *)&inBuffer[i],24);
+		i+=24;
+		nayaxConfig.ucLayoutTitle[0]=strlen(&nayaxConfig.ucLayoutTitle[1]);
+		for(j=0;j<6;j++)
+		{
+//			MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],(uint8_t *)&inBuffer[i],10);
+//			nayaxConfig.ucLayoutZoneText[j][0][0]=strlen(&nayaxConfig.ucLayoutZoneText[j][0][1]);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			nayaxConfig.Price[j] = ((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+			temp_float = (float)nayaxConfig.Price[j]/100;
+			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],"%.2f",temp_float);
+			nayaxConfig.ucLayoutZoneText[j][0][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][0][1]);
+			i+=2;
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+			temp =((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][1][1],"%d%s",temp,"min");
+			nayaxConfig.ucLayoutZoneText[j][1][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][1][1]);
+			i+=2;
+		}
+	}
+	else if(layoutAddr==TOUCHSCREEN_LAYOUT5) 
+	{
+		nayaxConfig.ucLayoutID = 5;
+		//Title
+		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutTitle[1],(uint8_t *)&inBuffer[i],24);
+		i+=24;
+		nayaxConfig.ucLayoutTitle[0]=strlen(&nayaxConfig.ucLayoutTitle[1]);
+		for(j=0;j<6;j++)
+		{
+//			MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],(uint8_t *)&inBuffer[i],10);
+//			nayaxConfig.ucLayoutZoneText[j][0][0]=strlen(&nayaxConfig.ucLayoutZoneText[j][0][1]);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			nayaxConfig.Price[j] = ((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+			temp_float = (float)nayaxConfig.Price[j]/100;
+			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],"%.2f",temp_float);
+			nayaxConfig.ucLayoutZoneText[j][0][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][0][1]);
+			i+=2;
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+//			temp =((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+//			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][1][1],"%d%s",temp,"min");
+//			nayaxConfig.ucLayoutZoneText[j][1][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][1][1]);
+			i+=2;
+		}
+
+	}
+	else 
+	{
+		nayaxConfig.ucLayoutID = 6;
+		//Title
+		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutTitle[1],(uint8_t *)&inBuffer[i],24);
+		i+=24;
+		nayaxConfig.ucLayoutTitle[0]=strlen(&nayaxConfig.ucLayoutTitle[1]);
+		for(j=0;j<6;j++)
+		{
+			MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][0][1],(uint8_t *)&inBuffer[i],10);
+			nayaxConfig.ucLayoutZoneText[j][0][0]=strlen(&nayaxConfig.ucLayoutZoneText[j][0][1]);
+			i+=10;
+		}
+		//price
+		for(j=0;j<6;j++)
+		{
+			nayaxConfig.Price[j] = ((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+			temp_float = (float)nayaxConfig.Price[j]/100;
+			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][1][1],"%.2f",temp_float);
+			nayaxConfig.ucLayoutZoneText[j][1][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][1][1]);
+			i+=2;
+		}
+		//time
+		for(j=0;j<4;j++)
+		{
+//			temp =((uint16_t)inBuffer[i]<<8)+inBuffer[i+1];
+//			sprintf((uint8_t *)&nayaxConfig.ucLayoutZoneText[j][1][1],"%d%s",temp,"min");
+//			nayaxConfig.ucLayoutZoneText[j][1][0] = strlen(&nayaxConfig.ucLayoutZoneText[j][1][1]);
+			i+=2;
+		}
+	}
+			
+#ifdef DEBUG_PARA
+	RequestData(20000);
+	putsNayaxSetting();
+#endif
 	return 1;
 }
 
@@ -389,7 +777,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 #ifdef DEBUG_PARA
 					printf("Read 4GCFG\r\n");
 #endif					
-					length = GeneratePaytefSettingPackage((uint8_t *)&TouchScreenOutBuffer[0]);
+					length = Generate4GSettingPackage((uint8_t *)&TouchScreenOutBuffer[0]);
 				}
 				else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x2B)
 				{
@@ -424,7 +812,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				if(currentDataLength == ((dataBuffer[ui16CurrentBufferHeadIndex+3]*2)+4))
 				{
 					length = TouchScreenInBuffer[ui16CurrentBufferHeadIndex+3]*2;
-					UpdatePaytefConfig((uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex+4],length);
+					Update4GConfig((uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex+4],length);
 					length = 0;
 				}
 				else
@@ -434,23 +822,101 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 #endif				
 				}				
 			}
-			else if(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_LAYOUT_ADDR)//读Layout
+			else if(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_LAYOUT_ADDR)//Layout地址
 			{
-				if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0xAB)
+				if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0xAA)//layout界面点击reset layout
 				{
+					nayaxConfig.ucLayoutID=NAYAX_DEFAULT_LAYOUT;
+					SetDefaultLayoutScreen();
+					flash_update_nayax_config();
+					ResetNayaxUnit();
+					length = GenerateScreenPackage(0x17);
+#ifdef DEBUG_PARA
+					printf("\r\nReset Layout\r\n");
+					RequestData(20000);
+					putsNayaxSetting();
+#endif			
+				}				
+				else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0xAB)//layout界面点击read
+				{
+					uint8_t screenCode=0;
 #ifdef DEBUG_PARA
 					printf("Read Layout\r\n");
+					putsNayaxSetting();
 #endif			
+					if(nayaxConfig.ucLayoutID==1) screenCode=0x10;
+					else if(nayaxConfig.ucLayoutID==2) screenCode=0x11;
+					else if(nayaxConfig.ucLayoutID==3) screenCode=0x12;
+					else if(nayaxConfig.ucLayoutID==4) screenCode=0x13;
+					else if(nayaxConfig.ucLayoutID==5) screenCode=0x14;
+					else screenCode=0x15;
 					//发送屏幕跳转至layout显示
-					
-					length = GenerateLayoutPackage((uint8_t *)&TouchScreenOutBuffer[0]);
+					length = GenerateScreenPackage(screenCode);
+					touchscreen_uart_send_data(TouchScreenOutBuffer,length);
+					//发送layout显示信息
+					length = GenerateLayoutSettingPackage((uint8_t *)&TouchScreenOutBuffer[0]);
 				}
+				else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x10||
+					TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x20||
+					TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x30||
+					TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x40||
+					TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x50||
+					TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x60)//layout界面点击save
+				{
+					uint8_t layoutAddr=0;
+#ifdef DEBUG_PARA
+					printf("Update Nayax Config\r\n");
+#endif
+					if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x10) 			layoutAddr=TOUCHSCREEN_LAYOUT1;
+					else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x20) 	layoutAddr=TOUCHSCREEN_LAYOUT2;
+					else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x30) 	layoutAddr=TOUCHSCREEN_LAYOUT3;
+					else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x40) 	layoutAddr=TOUCHSCREEN_LAYOUT4;
+					else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x50) 	layoutAddr=TOUCHSCREEN_LAYOUT5;
+					else layoutAddr=TOUCHSCREEN_LAYOUT6;
+					length = GenerateReadDataPackage((uint8_t *)&TouchScreenOutBuffer[0],layoutAddr,0x00,52);
+				}
+				else
+				{
+#ifdef DEBUG_PARA
+					printf("Updata RunCFG ERR\r\n");
+#endif					
+				}
+			}
+			else if((dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_LAYOUT1)|| 
+				(dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_LAYOUT2)||
+				(dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_LAYOUT3)||
+				(dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_LAYOUT4)||
+				(dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_LAYOUT5)||
+				(dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_LAYOUT6))//touchScreen发送layout setting
+			{
+				if(currentDataLength == ((dataBuffer[ui16CurrentBufferHeadIndex+3]*2)+4))
+				{
+					length = TouchScreenInBuffer[ui16CurrentBufferHeadIndex+3]*2;
+					if(UpdateNayaxConfig((uint8_t *)&dataBuffer[ui16CurrentBufferHeadIndex+4],length,dataBuffer[ui16CurrentBufferHeadIndex+1]))
+					{
+						length = GenerateScreenPackage(0x16);
+						flash_update_nayax_config();
+						ResetNayaxUnit();
+					}
+				}
+				else
+				{
+#ifdef DEBUG_PARA
+					printf("Updata Nayax Setting ERR\r\n");
+#endif				
+				}				
+			}
+			else
+			{
+#ifdef DEBUG_PARA
+				printf("Undefined TouchScreen Addr\r\n");
+#endif
 			}
 		}
 		else
 		{
 #ifdef DEBUG_PARA
-			printf("Undefined Command\r\n");
+			printf("Undefined TouchScreen Command\r\n");
 #endif
 		}
 		
