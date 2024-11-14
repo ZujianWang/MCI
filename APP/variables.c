@@ -94,7 +94,7 @@ uint16_t ui16CurrentAdBluePulses;
 //====================================4G 模块相关变量==================================================
 uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];		//4G模块接收缓存
 uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
-uint8_t Module4GCommandBuffer[EVENT_QUEUE_LENGTH];
+uint8_t Module4GCommandBuffer[IN_BUFFER_LENGTH];
 
 typQueuePoint Module4GInBufferPoint;
 typQueuePoint Module4GCommandBufferPoint;

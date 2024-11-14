@@ -58,7 +58,8 @@ void ProcessDAMInBuffer()
 	uint16_t ui16CurrentBufferHeadIndex=0;
 	
 #ifdef DEBUG_SCREEN
-	printf("\r\nRX:");
+	StartBar("DAM Query");
+	printf("RX:");
 	for(i=0;i<ReceiveLen;i++)
 	{
 		temp = DAMInBuffer[i];
@@ -90,12 +91,14 @@ void ProcessDAMInBuffer()
 		printf("SensorData1:%.2f\t%d\r\n",SSensorData[0],SensorData[0]);
 		printf("SensorData1:%.2f\t%d\r\n",SSensorData[1],SensorData[1]);
 		printf("SensorData2:%.2f\t%d\r\n",SSensorData[2],SensorData[2]);
+		EndBar();
 #endif	
 	}
 	else
 	{
 #ifdef DEBUG_SCREEN
 		printf("Process DAM Data ERR!\r\n");
+		EndBar();
 #endif
-	}
+	}	
 }

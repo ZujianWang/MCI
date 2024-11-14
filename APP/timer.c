@@ -391,7 +391,7 @@ void TIMER3_IRQHandler(void)//15.62ms
 	}
 		
 	AddDataToQueue(CHECK_LED,(typQueuePoint *)&EventQueuePoint,(uint8_t *)&EventQueue);
-	//掉电直接关闭触摸屏，不进行排队
+	//检测外部电源是否有电，解决掉电后电容未放完电外部电源来电的触摸屏显示问题
 	if((!gpio_input_bit_get(GPIOC,GPIO_PIN_13))&&(!gpio_output_bit_get(TOUCHSCREEN_POWER_GPIO,TOUCHSCREEN_POWER_PIN)))
 	{
 		gpio_bit_set(TOUCHSCREEN_POWER_GPIO, TOUCHSCREEN_POWER_PIN);

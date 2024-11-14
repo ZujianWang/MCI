@@ -16,9 +16,8 @@
 //20241024 添加nayax文件，未完成参数保存进flash
 //20241103 保存nayax参数至flash
 //20241104 开始进行触摸屏设置参数（触摸屏待添加reset layout按钮，价格显示待优化）
-
-
-
+//20241107 触摸屏添加恢复出厂设置功能
+//20241113 释放V10.02.02
 
 #include "gd32f30x.h"
 #include "systick.h"
@@ -76,7 +75,7 @@ void Init_Fwdgt()
 {
 	rcu_osci_on(RCU_IRC40K);
 	fwdgt_write_enable();
-	fwdgt_config(0xFFFU,FWDGT_PSC_DIV8);//819ms重启
+	fwdgt_config(0xFFFU,FWDGT_PSC_DIV16);//819*2ms重启
 	fwdgt_write_disable();
 	fwdgt_enable();
 }
@@ -94,7 +93,7 @@ void GetVersionValue()
 	ucVersionValue[2] = atoi(pStart);
 }
 
-void SetConnectTime()
+void GetConnectTime()
 {
 	uint8_t *pStart = (uint8_t *)&ucDefaultConnectTime[0];
 	uint8_t *pEnd;
@@ -132,7 +131,7 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		runConfig.CardSum = 0;
 		runConfig.CoinSum = 0;
 		runConfig.IsDebugMode = FALSE;
-		runConfig.DeviceType = NAYAX;
+		runConfig.DeviceType = PAYTEF;
 		runConfig.Module4GContinousConnection = TRUE;
 		runConfig.DAMQueryDelaySec = 1;
 		
@@ -141,7 +140,7 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		MemoryCopy((uint8_t *)runConfig.SeverIP,(uint8_t *)&ucDefaultServerIP[0],sizeof(ucDefaultServerIP));
 		MemoryCopy((uint8_t *)runConfig.SeverPort,(uint8_t *)&ucDefaultServerPort[0],sizeof(ucDefaultServerPort));
 		MemoryCopy((uint8_t *)runConfig.APN,(uint8_t *)&ucDefaultAPN,sizeof(ucDefaultAPN));
-		SetConnectTime();
+		GetConnectTime();
 		runConfig.ConnectCount = 1;
 	}
 }
@@ -153,7 +152,7 @@ void GenerateDefalutFlashAndRunConfig()
 	{
 		flash_read_runconfig();
 		GenerateDefalutRunConfig(TRUE);
-		printf("load from flash\r\n");
+		printf("RunSetting Load From Flash\r\n");
 	}
 	else
 	{
@@ -177,7 +176,7 @@ void GenerateDefalutFlashAndRunConfig()
 		FlashConfig.ConnectTime[2] = runConfig.ConnectTime[2];
 		FlashConfig.ConnectCount = runConfig.ConnectCount;
 		flash_update_runconfig();
-		printf("first load\r\n");
+		printf("RunSetting First Load\r\n");
 	}
 }
 
@@ -290,7 +289,7 @@ void InitSoftWare()
 	Module4GCommandBufferPoint.Head=0;
 	Module4GCommandBufferPoint.Tail=0;
 	Module4GCommandBufferPoint.QueueLen=0;
-	Module4GCommandBufferPoint.Len=EVENT_QUEUE_LENGTH;
+	Module4GCommandBufferPoint.Len=IN_BUFFER_LENGTH;
 	
 	ucModule4GCommand=0;
 	ucModule4GSubCommand=0;
@@ -403,11 +402,11 @@ int main(void)
 	touchscreen_uartx_init();
 	TIMx_Init();
 	InitSoftWare();
-
+	
 	fwdgt_counter_reload();
-	RequestData(15000);
+	RequestData(10000);
 #ifdef DEBUG_MAIN
-	printf("\r\n*****************bootloader running*********************\r\n");	
+	StartBar("BootLoader Running");
 #endif
 	RemoteUpdataConfig.JumpAddr = FMC_READ(OTA_JUMP_ADDR);
 	RemoteUpdataConfig.isJumpFlag = FMC_READ(OTA_JUMPFLAG_ADDR);
@@ -453,13 +452,14 @@ int main(void)
 			break;
 	}
 #ifdef DEBUG_MAIN
-	printf("********************************************************\r\n");
+	EndBar();
 #endif
 	fwdgt_counter_reload();
 	
 #ifdef DEBUG_MAIN
 	RequestData(15000);
-	printf("\r\n***********************StartUp****************************\r\n");
+	printf("\r\n");
+	StartBar("StartUp");
 	printf("CoinSum:%d\tCardSum:%d\r\n",runConfig.CoinSum,runConfig.CardSum);
 	printf("IsDebugMode:%d\r\nDeviceType:%d\r\n",runConfig.IsDebugMode,runConfig.DeviceType);
 	printf("Module4GContinousConnection:%d\r\nDAMQueryDelaySec:%d\r\n",runConfig.Module4GContinousConnection,runConfig.DAMQueryDelaySec);
@@ -475,7 +475,7 @@ int main(void)
 	printf("ConnectCount:%d\r\n",runConfig.ConnectCount);
 	printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
 	RequestData(15000);
-	printf("**********************************************************\r\n");
+	EndBar();
 #endif	
 
 	//上电签到

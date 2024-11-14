@@ -3,6 +3,7 @@
 
 #include "gd32f30x.h"
 #include "stdio.h"
+#include "string.h"
 #include "variables.h"
 #include "libarary.h"
 #include "timer.h"
@@ -10,7 +11,6 @@
 #define WK2124_PORT				GPIOE
 #define WK2124_RST_PIN		GPIO_PIN_12
 #define WK2124_IRQ_PIN		GPIO_PIN_11
-
 
 /****************************************************/
 /*External clock=11.0592Mhz*/
@@ -161,6 +161,8 @@ int Wk2xxxTxChars(uint8_t port,int len,uint8_t *sendbuf);
 int Wk2xxxRxChars(uint8_t port,uint8_t *recbuf);
 
 int fputc(int ch, FILE *f);
+void StartBar(const uint8_t *ch);
+void EndBar();
 
 void Wk2xxxDeInit(uint8_t port);
 void WkUartInit(uint8_t port);

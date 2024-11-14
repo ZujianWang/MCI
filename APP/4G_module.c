@@ -335,6 +335,7 @@ void Proccess4GModuleCommand()
 		}
 		else
 		{
+			ClearQueue((typQueuePoint *)&Module4GCommandBufferPoint);
 			if(runConfig.Module4GContinousConnection == FALSE)
 			{
 				ucModule4GCommand = IDLE;
@@ -460,7 +461,7 @@ void Proccess4GModuleCommand()
 	{
 		dataLen = Generate4GModuleSendData();
 #ifdef DEBUG_MODULE4G	
-		printf("TX:%s",Module4GOutBuffer);
+		printf("TX:%s\r\n",Module4GOutBuffer);
 #endif	
 		module_4g_send_data(Module4GOutBuffer,dataLen);			
 	}
@@ -995,6 +996,7 @@ void Proccess4GModuleUARTInBuffer()
 	if(Module4GInBufferPoint.QueueLen>0)
 	{
 #ifdef DEBUG_MODULE4G
+		
 		if((ucModule4GCommand == QISEND)&&(ucModule4GSubCommand == Server_Remote_Updata))
 		{
 			printf("Remote Updata Data\r\n");
@@ -1017,8 +1019,8 @@ void Proccess4GModuleUARTInBuffer()
 				uint8_t dataValue=Module4GInBuffer[i];
 				printf("%c",dataValue);
 			}
+			printf("\r\n");
 		}
-		printf("\r\n");
 #endif
 		processStatus=Proccess4GModuleData();			
 	}

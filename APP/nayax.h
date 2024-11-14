@@ -142,8 +142,6 @@ static const uint8_t ucDefaultDisableBytes[]={0x0b,0x00,0x01,0x02,0x01,0x30,0x00
 
 static const uint8_t ucLayoutDesign[6][2]={{2,3},{2,2},{4,1},{4,2},{6,1},{6,2}};
 
-//extern const uint16_t ui16DefaultNayaxOverTimeCount[];
-
 void ResetNayaxUnit();
 void SetDefaultLayoutScreen();
 void putsNayaxSetting();

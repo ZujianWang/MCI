@@ -35,6 +35,7 @@
 #define OTA_HEADER1 0xFC
 #define OTA_HEADER2 0xFA
 
+void fmc_erase_ota_pages(void);
 void update_ota_page(uint32_t addr,uint8_t isJump);
 
 void fmc_erase_otaapp_pages(uint8_t appValue);

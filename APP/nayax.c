@@ -43,14 +43,14 @@ void SetDefaultLayoutScreen()
 		nayaxConfig.ucLayoutZoneText[1][1][0]=4;
 		nayaxConfig.ucLayoutZoneText[1][2][0]=5;
 		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[0][0][1],"VAC",3);
-		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[0][1][1],"0.21",4);//2.00
+		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[0][1][1],"2.00",4);//2.00
 		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[0][2][1],"5 min",5);
 		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[1][0][1],"AIR",3);
-		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[1][1][1],"0.10",4);
+		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[1][1][1],"3.00",4);
 		MemoryCopy((uint8_t *)&nayaxConfig.ucLayoutZoneText[1][2][1],"6 min",5);
 
-		nayaxConfig.Price[0]=21;//200
-		nayaxConfig.Price[1]=10;//300
+		nayaxConfig.Price[0]=200;//200
+		nayaxConfig.Price[1]=300;//300
 
 	}
 	else if (nayaxConfig.ucLayoutID==2)
@@ -181,7 +181,8 @@ void SetDefaultLayoutScreen()
 void putsNayaxSetting()
 {
 	uint8_t i=0;
-	printf("\r\n********************Nayax Setting************************\r\n");
+	printf("\r\n");
+	StartBar("Nayax Setting");
 	RequestData(10000);
 	printf("price:");
 	for(i=0;i<6;i++)
@@ -261,7 +262,8 @@ void putsNayaxSetting()
 			nayaxConfig.ucLayoutZoneText[5][1][0],&nayaxConfig.ucLayoutZoneText[5][1][1]);
 	}
 	RequestData(10000);
-	printf("**********************************************************\r\n");
+	EndBar();
+	printf("\r\n");
 }
 
 uint8_t ReadNayaxConfig()
@@ -291,14 +293,14 @@ uint8_t ReadNayaxConfig()
 	if(nayaxConfig.NayaxConfigFrame == FLASH_FRAME_VALUE) 
 	{
 #ifdef DEBUG_MAIN
-		printf("Read Layout From Flash\r\n");
+		printf("Read Nayax Layout From Flash\r\n");
 #endif	
 		flash_read_nayax_config();
 	}
 	else	
 	{
 #ifdef DEBUG_MAIN
-		printf("Reset Layout\r\n");
+		printf("Reset Nayax Layout\r\n");
 #endif
 		SetDefaultLayoutScreen();
 		flash_update_nayax_config();
@@ -579,6 +581,9 @@ void SendNayaxCommand()
 		{
 			command=TelevendCommandBuffer[i];
 			bufferLength=0;
+#ifdef DEBUG_TELEVEND
+				printf("\r\n");
+#endif			
 			if(command==NAYAX_SEND_INFO)//上传MCI信息，获取nayax配置
 			{
 				bufferLength=GenerateNayaxInfoCommand();
@@ -1668,5 +1673,6 @@ void ProccessNayaxUARTInBuffer()
 			}
 		}
 	}
+
 }
 

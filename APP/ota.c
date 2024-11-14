@@ -275,12 +275,13 @@ uint8_t processRemoteUpdataStart()
 			PackageSum = atoi(pStart);
 #ifdef DEBUG_MAIN			
 			printf("RemoteVersion:%02d.%02d.%02d,PackageSum:%d\r\n",RemoteVersion[0],RemoteVersion[1],RemoteVersion[2],PackageSum);
-#endif		
+#endif	
+			
 			if(PackageWriteApp == APP3)
 			{
 				fmc_erase_otaapp_pages(APP3);
 #ifdef DEBUG_OTA			
-			printf("Erase APP3\r\n");
+				printf("Erase APP3\r\n");
 #endif					
 			}
 			else if(PackageWriteApp == APP2)

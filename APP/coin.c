@@ -275,7 +275,8 @@ void ProccessCoinUARTInBuffer()
 	if (CoinInBufferPoint.QueueLen>=COIN_MIN_FRAME_LEN)
 	{
 #ifdef DEBUG_COIN
-		printf("\r\nRX:%d\r\n",CoinInBufferPoint.QueueLen);
+		StartBar("Process Coin");
+		printf("RX:%d\r\n",CoinInBufferPoint.QueueLen);
 		for(i=0;i<CoinInBufferPoint.QueueLen;i++)
 		{
 			uint8_t dataValue=CoinInBuffer[i];
@@ -289,6 +290,9 @@ void ProccessCoinUARTInBuffer()
 			ucQueryCoinNoResponseCount=0;
 		}
 		ClearQueue((typQueuePoint *)&CoinInBufferPoint);
+#ifdef DEBUG_COIN
+		EndBar();
+#endif			
 	}
 }
 

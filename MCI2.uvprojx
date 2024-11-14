@@ -191,7 +191,7 @@
             <EndSel>0</EndSel>
             <uLtcg>0</uLtcg>
             <nSecure>0</nSecure>
-            <RoSelD>3</RoSelD>
+            <RoSelD>4</RoSelD>
             <RwSelD>3</RwSelD>
             <CodeSel>0</CodeSel>
             <OptFeed>0</OptFeed>
@@ -278,7 +278,7 @@
               </OCR_RVCT4>
               <OCR_RVCT5>
                 <Type>1</Type>
-                <StartAddress>0x8028000</StartAddress>
+                <StartAddress>0x8050000</StartAddress>
                 <Size>0x28000</Size>
               </OCR_RVCT5>
               <OCR_RVCT6>
@@ -615,6 +615,16 @@
               <FileName>gd32f30x_wwdgt.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\StdPeriphLib\Source\gd32f30x_wwdgt.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>READ_ME</GroupName>
+          <Files>
+            <File>
+              <FileName>READ_ME.txt</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\READ_ME.txt</FilePath>
             </File>
           </Files>
         </Group>

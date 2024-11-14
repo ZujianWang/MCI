@@ -7,22 +7,22 @@
 
 #ifdef DEBUG_MAIN
 //#define DEBUG_COIN
-//#define DEBUG_PLUSE
-//#define DEBUG_TELEVEND
-//#define DEBUG_MODULE4G
-//#define DEBUG_OTA
-//#define DEBUG_SCREEN
+#define DEBUG_PLUSE
+#define DEBUG_TELEVEND
+#define DEBUG_MODULE4G
+#define DEBUG_OTA
+#define DEBUG_SCREEN
 #define DEBUG_PARA
 #endif
 
 
-//#define MCI2_MasterMCU_Version  "10.02.01_APP1"
-//#define MCI2_MasterMCU_Version  "10.02.01_APP2"
-//#define MCI2_MasterMCU_Version  "10.02.01_APP3"
-#define MCI2_MasterMCU_Version  "10.02.01_APP1"
+#define MCI2_MasterMCU_Version  "10.02.02_APP1"
 
 #define FALSE 0
 #define TRUE 1
+
+#define BARLEN 50
+
 
 #define IN_BUFFER_LENGTH 	512		//接收缓存长度
 #define OUT_BUFFER_LENGTH 256			//发送缓存长度
@@ -273,7 +273,7 @@ enum EventSever
 
 extern uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];				//4G接收缓存
 extern uint8_t Module4GOutBuffer[OUT_BUFFER_LENGTH];
-extern uint8_t Module4GCommandBuffer[EVENT_QUEUE_LENGTH];
+extern uint8_t Module4GCommandBuffer[IN_BUFFER_LENGTH];
 
 extern typQueuePoint Module4GInBufferPoint;
 extern typQueuePoint Module4GCommandBufferPoint;

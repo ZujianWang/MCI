@@ -159,6 +159,30 @@ int fputc(int ch, FILE *f)
 	}
 }
 
+void StartBar(const uint8_t *ch)
+{
+	uint8_t i,n;
+	n=strlen(ch);
+	for(i=0;i<(BARLEN-n)/2;i++)
+	{
+		printf("*");
+	}
+	printf("%s",ch);
+	for(i=0;i<(BARLEN-n)/2;i++)
+	{
+		printf("*");
+	}
+	printf("\r\n");
+}
+void EndBar()
+{
+	uint8_t i;
+	for(i=0;i<BARLEN;i++)
+	{
+		printf("*");
+	}
+	printf("\r\n");
+}
 
 int Wk2xxxRxChars(uint8_t port,uint8_t *recbuf)
 {

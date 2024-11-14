@@ -234,7 +234,8 @@ uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	}
 	
 #ifdef DEBUG_PARA
-	printf("Updata Parameter\r\n");
+	RequestData(10000);
+	printf("Updata RunSetting\r\n\r\n");
 	printf("IsDebugMode:%d\r\n",runConfig.IsDebugMode);
 	printf("DeviceType:%d\r\n",runConfig.DeviceType);
 	printf("Module4GContinousConnection:%d\r\n",runConfig.Module4GContinousConnection);
@@ -322,10 +323,12 @@ uint8_t Update4GConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 	i += 20;
 		
 #ifdef DEBUG_PARA
-	RequestData(5000);
+	RequestData(10000);
+	printf("\r\nUpdata 4GSetting\r\n\r\n");
 	printf("DomainAddtion:%s\r\n",runConfig.DomainAddtion);
 	printf("SeverIP:%s\r\n",runConfig.SeverIP);
 	printf("SeverPort:%s\r\n",runConfig.SeverPort);
+	RequestData(10000);
 	printf("ConnectTime:%d:%d:%d\r\n",runConfig.ConnectTime[0],runConfig.ConnectTime[1],runConfig.ConnectTime[2]);
 	printf("ConnectCount:%d\r\n",runConfig.ConnectCount);
 	//M-7.23
@@ -703,6 +706,7 @@ uint8_t UpdateNayaxConfig(uint8_t *inBuffer,uint16_t currentPackageLength,uint8_
 			
 #ifdef DEBUG_PARA
 	RequestData(20000);
+	printf("\r\nUpdate Nayax Config\r\n");
 	putsNayaxSetting();
 #endif
 	return 1;
@@ -762,31 +766,14 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				else if(dataBuffer[ui16CurrentBufferHeadIndex+5] == 0x2B)//写
 				{
 					length = GenerateReadDataPackage((uint8_t *)&TouchScreenOutBuffer[0],TOUCHSCREEN_RUNCFG1,TOUCHSCREEN_RUNCFG2,8);
+#ifdef DEBUG_PARA
+					printf("Write RunCFG\r\n");
+#endif					
 				}
 				else
 				{
 #ifdef DEBUG_PARA
 					printf("Undefined RunCFG Command\r\n");
-#endif					
-				}
-			}
-			else if(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_4GCFG_ADDR)//4GCFG地址
-			{
-				if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0xAB)
-				{
-#ifdef DEBUG_PARA
-					printf("Read 4GCFG\r\n");
-#endif					
-					length = Generate4GSettingPackage((uint8_t *)&TouchScreenOutBuffer[0]);
-				}
-				else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x2B)
-				{
-					length = GenerateReadDataPackage((uint8_t *)&TouchScreenOutBuffer[0],TOUCHSCREEN_4GCFG1,TOUCHSCREEN_4GCFG2,49);
-				}
-				else
-				{
-#ifdef DEBUG_PARA
-					printf("Undefined 4G Command\r\n");
 #endif					
 				}
 			}
@@ -804,6 +791,29 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 #ifdef DEBUG_PARA
 					printf("Updata RunCFG ERR\r\n");
 #endif				
+				}
+			}
+			else if(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_4GCFG_ADDR)//4GCFG地址
+			{
+				if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0xAB)
+				{
+#ifdef DEBUG_PARA
+					printf("Read 4GCFG\r\n");
+#endif					
+					length = Generate4GSettingPackage((uint8_t *)&TouchScreenOutBuffer[0]);
+				}
+				else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x2B)
+				{
+#ifdef DEBUG_PARA
+					printf("Write 4GCFG\r\n");
+#endif						
+					length = GenerateReadDataPackage((uint8_t *)&TouchScreenOutBuffer[0],TOUCHSCREEN_4GCFG1,TOUCHSCREEN_4GCFG2,49);
+				}
+				else
+				{
+#ifdef DEBUG_PARA
+					printf("Undefined 4G Command\r\n");
+#endif					
 				}
 			}
 			else if((dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_4GCFG1) && 
@@ -832,7 +842,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 					ResetNayaxUnit();
 					length = GenerateScreenPackage(0x17);
 #ifdef DEBUG_PARA
-					printf("\r\nReset Layout\r\n");
+					printf("Reset Nayax Layout\r\n");
 					RequestData(20000);
 					putsNayaxSetting();
 #endif			
@@ -841,7 +851,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				{
 					uint8_t screenCode=0;
 #ifdef DEBUG_PARA
-					printf("Read Layout\r\n");
+					printf("Read Nayax Layout\r\n");
 					putsNayaxSetting();
 #endif			
 					if(nayaxConfig.ucLayoutID==1) screenCode=0x10;
@@ -865,7 +875,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				{
 					uint8_t layoutAddr=0;
 #ifdef DEBUG_PARA
-					printf("Update Nayax Config\r\n");
+					printf("Save Nayax Config\r\n");
 #endif
 					if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x10) 			layoutAddr=TOUCHSCREEN_LAYOUT1;
 					else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0x20) 	layoutAddr=TOUCHSCREEN_LAYOUT2;
@@ -878,7 +888,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				else
 				{
 #ifdef DEBUG_PARA
-					printf("Updata RunCFG ERR\r\n");
+					printf("Save RunCFG ERR\r\n");
 #endif					
 				}
 			}
@@ -906,6 +916,33 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 #endif				
 				}				
 			}
+			else if((dataBuffer[ui16CurrentBufferHeadIndex+1] == TOUCHSCREEN_Factory_Reset_ADDR1)&& 
+					(dataBuffer[ui16CurrentBufferHeadIndex+2] == TOUCHSCREEN_Factory_Reset_ADDR2))//factory reset地址
+			{
+				if(dataBuffer[ui16CurrentBufferHeadIndex+5] == TOUCHSCREEN_Factory_Reset_VALUE)//factory reset
+				{
+#ifdef DEBUG_PARA
+					printf("factory reset, please wait!!\r\n");
+#endif			
+					//发送屏幕跳转至界面
+					length = GenerateScreenPackage(0x17);
+					touchscreen_uart_send_data(TouchScreenOutBuffer,length);
+					
+					fmc_erase_page(FMC_WRITE_START_ADDR,FMC_WRITE_END_ADDR);//擦除系统参数：运行设置、4G设置
+					fmc_erase_page(FMC_NAYAX_START_ADDR,FMC_NAYAX_END_ADDR);//擦除nayax layout
+					fmc_erase_ota_pages();//擦除远程升级相关设置
+					fmc_erase_otaapp_pages(APP2);//擦除已经保存的远程升级固件程序
+					fmc_erase_otaapp_pages(APP3);//擦除已经保存的远程升级固件程序
+					gpio_bit_reset(TOUCHSCREEN_POWER_GPIO, TOUCHSCREEN_POWER_PIN);//关闭触摸屏
+					for(;;);//等待看门狗重启
+				}
+				else
+				{
+#ifdef DEBUG_PARA
+					printf("factory reset value ERR\r\n");
+#endif				
+				}
+			}
 			else
 			{
 #ifdef DEBUG_PARA
@@ -928,11 +965,11 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 			{
 				uint8_t dataValue=TouchScreenOutBuffer[i];
 				printf("%02x ",dataValue);
+				if(i%50==0) RequestData(5000);
 			}
 			printf("\r\n");
 #endif	
 			touchscreen_uart_send_data(TouchScreenOutBuffer,length);
-			
 		}
 	}	
 	return proccessStatus;	
@@ -946,7 +983,9 @@ void ProcessTouchScreenUARTInBuffer()
 	if(TouchScreenInBufferPoint.QueueLen > TOUCHSCREEN_MIN_FRAME_LEN)
 	{
 #ifdef DEBUG_PARA
-		printf("\r\nRX:%d\t",TouchScreenInBufferPoint.QueueLen);
+		printf("\r\n");
+		StartBar("Paramater Setting");
+		printf("RX:%d\t",TouchScreenInBufferPoint.QueueLen);
 		for(i=0;i<TouchScreenInBufferPoint.QueueLen;i++)
 		{
 			uint8_t dataValue=TouchScreenInBuffer[i];
@@ -956,7 +995,12 @@ void ProcessTouchScreenUARTInBuffer()
 #endif
 		
 		proccessStatus=ProccessDataInTouchScreenBuffer((uint8_t *)&TouchScreenInBuffer,0,TouchScreenInBufferPoint.QueueLen);		
-
 	}
+	
 	ClearQueue((typQueuePoint *)&TouchScreenInBufferPoint);
+#ifdef DEBUG_PARA
+	RequestData(10000);
+	EndBar();
+	printf("\r\n");
+#endif	
 }

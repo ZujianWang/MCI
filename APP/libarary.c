@@ -136,3 +136,4 @@ uint16_t StringCopy(uint8_t* destination, uint8_t* source, uint16_t len)
 	}
 	return actualLen;
 }
+

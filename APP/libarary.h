@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "variables.h"
 
+
 #define POLYNOMIAL_CCITT	0x1021 // x^16 + x^12 + x^5 + 1
 #define SEED_CCITT					0
 
