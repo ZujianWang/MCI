@@ -16,7 +16,7 @@
 #endif
 
 
-#define MCI2_MasterMCU_Version  "10.02.02_APP1"
+#define MCI2_MasterMCU_Version  "10.02.03_APP1"
 
 #define FALSE 0
 #define TRUE 1
@@ -78,12 +78,18 @@ enum CoinValidatorStatus
 	CARD_VALUE_COIN_VALIDATOR=3,
 	UNKNOW_COIN_STATUS=4
 };
-enum CoinType
+enum CashType
 {
 	Type_NA,
+	Product1,
+	Product2,
+	Product3,
+	Product4,
 	TOKEN,
 	EU,
 	GB,
+	Product5,
+	Product6,
 };
 
 extern uint8_t CoinInBuffer[IN_BUFFER_LENGTH];
@@ -96,7 +102,7 @@ extern typQueuePoint SendCoinDataBufferPoint;
 
 extern enum CoinValidatorStatus ucCoinValidatorStatus;
 extern enum PulseOutType ucPulseOutType;
-extern enum CoinType ucCoinType;
+extern enum CashType ucCashType;
 
 extern uint8_t ucSendCoinCommandIndex;//Í¶±ÒÃüÁî·¢ËÍµÈ´ý
 extern uint8_t ucQueryCoinNoResponseCount;
@@ -140,8 +146,11 @@ extern uint8_t TelevendInBuffer[IN_BUFFER_LENGTH];			//¶Á¿¨Æ÷½ÓÊÕ»º´æ
 extern uint8_t TelevendOutBuffer[OUT_BUFFER_LENGTH];		//¶Á¿¨Æ÷·¢ËÍ»º´æ
 extern uint8_t TelevendCommandBuffer[EVENT_QUEUE_LENGTH];
 
+extern uint8_t TelevendRecordBuffer[2][SEND_COIN_BUFFER_LENGTH];
+
 extern typQueuePoint TelevendInBufferPoint;
 extern typQueuePoint TelevendCommandBufferPoint;
+extern typQueuePoint TelevendRecordBufferPoint;
 
 extern uint8_t ucTelevendCommandWaitIndex;
 extern uint8_t ucMultiPulseDelay;
@@ -173,7 +182,8 @@ enum PaytefStatus
 enum PaytedEvent
 {
 	Event_IDLE		=0x00,
-	Event_Botton	=0x01
+	Event_Botton	=0x01,
+	Event_Info = 0x02,
 };
 
 extern enum PaytefStatus ucPaytefWaitLabel;
@@ -184,9 +194,13 @@ extern uint8_t ucPaytefCommunicationID;
 extern uint8_t ucPaytefResponseBytesCount;
 extern uint8_t ucBottonID;
 extern uint8_t ucBottonPluse;
+extern uint8_t ucLayoutBottonCount;
 
 extern uint16_t ui16BottonPrice;
 extern uint16_t ui16StartToWaitPulse;
+extern uint16_t ui16LayoutPrice[8];
+
+
 
 extern const uint8_t ucCoinTypeValues[];
 extern const uint8_t ucCoinTypeValueChannel[];
@@ -231,6 +245,8 @@ extern uint8_t ucCoinNayaxID;
 extern uint8_t ucNayaxCoinInterval;
 extern uint8_t ucNayaxAfterCoinDelay;
 
+extern uint8_t NayaxBottonID;
+
 extern uint16_t ui16TouchlessCardValue;
 extern uint16_t ui16CurrentAdBluePulses;
 
@@ -269,6 +285,9 @@ enum EventSever
 	Server_Remote_Begin,
 	Server_Remote_Updata,
 	Server_Remote_End,
+	Server_TelevendInfo,
+	Server_SendCoin,
+	Server_SendCard,
 };
 
 extern uint8_t Module4GInBuffer[IN_BUFFER_LENGTH];				//4G½ÓÊÕ»º´æ

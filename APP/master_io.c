@@ -1,10 +1,9 @@
 #include "master_io.h"
 
-
 void Master_IO_Init()
 {
 	uint8_t i;
-	rcu_periph_clock_enable(RCU_AF);
+	rcu_periph_clock_enable(RCU_AF);//初始化各引脚时钟及复用时钟
 	rcu_periph_clock_enable(RCU_GPIOA);
 	rcu_periph_clock_enable(RCU_GPIOB);
 	rcu_periph_clock_enable(RCU_GPIOC);
@@ -13,7 +12,7 @@ void Master_IO_Init()
 	rcu_periph_clock_enable(RCU_GPIOF);
 	rcu_periph_clock_enable(RCU_GPIOG);
 	
-	//脉冲输出引脚初始化
+	//投币及刷卡脉冲输出引脚初始化
 	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_4);
 	gpio_init(GPIOC, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_5);
 	gpio_init(GPIOB, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_0);
@@ -102,14 +101,14 @@ void Master_IO_Init()
 	gpio_bit_reset(GPIOA,GPIO_PIN_0);
 
 
-	for(i=0;i<6;i++)
+	for(i=0;i<6;i++)//初始化输出通道
 	{
 		COIN_CHANNEL[i]=0;
 	}
 	coin_channel(COIN_CHANNEL);
 }
 
-void coin_channel(uint8_t *dataBuffer)
+void coin_channel(uint8_t *dataBuffer)//通道输出处理函数
 {
 	uint8_t i=0;
 	gpio_bit_write(GPIOC,GPIO_PIN_4,dataBuffer[i+5]);	//EURO2_CH6
@@ -120,6 +119,8 @@ void coin_channel(uint8_t *dataBuffer)
 	gpio_bit_write(GPIOE,GPIO_PIN_9,dataBuffer[i]);		//TOKEN_CH1
 }
 
+
+//指示灯处理函数，远程升级后触发，投币及刷卡后上传信息处理
 void ProcessLEDStatus()
 {
 	static uint8_t i=0,j=0;
@@ -140,13 +141,31 @@ void ProcessLEDStatus()
 //	else BATT_LED_OFF;
 //	gpio_bit_set(GPIOA,GPIO_PIN_0);//开始电容充电
 
-	if((CurrentTime[5] == 2 && CurrentTime[6] == 0 && CurrentTime[7] == 0)&&(RemoteUpdataFlag == TRUE))//每天02:00:00检查更新
+	//若存在远程升级包，每天02:00:00检查更新
+	if((CurrentTime[5] == 2 && CurrentTime[6] == 0 && CurrentTime[7] == 0)&&(RemoteUpdataFlag == TRUE))
 	{
 #ifdef DEBUG_OTA
 		printf("Version:%02d.%02d.%02d\r\n",ucVersionValue[0],ucVersionValue[1],ucVersionValue[2]);
 		printf("Jump to new version!!\nPlease Wait!!\n");
 #endif	
 		for(;;);
+	}
+
+		//投币及刷卡后在4G模块空闲时触发4G模块上传信息
+	if(SendCoinDataBufferPoint.QueueLen>0||TelevendRecordBufferPoint.QueueLen>0)
+	{
+		if(runConfig.Module4GContinousConnection&&(ucModule4GSubCommand==Sever_KeepAlive))
+		{
+			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+		}
+		else
+		{
+			if(ucModule4GCommand == IDLE)
+			{
+				ucModule4GCommand = QPOW; 
+			}
+			IsConnectServer = TRUE;
+		}
 	}
 	
 }
@@ -155,10 +174,11 @@ void ProcessLEDStatus()
 void Detect_BATT()
 {
 	gpio_bit_reset(GPIOA,GPIO_PIN_0);//关闭电容充电
-	RequestData(100000);
+	RequestData(100000);//等待三极管电平变化
 	if(gpio_input_bit_get(GPIOD,GPIO_PIN_7))//电容损坏
 	{
 		BATT_LED_ON;
+		//触发电容损坏报警
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		Alarm[6] |= 1;		
 		IsConnectServer = TRUE;
@@ -212,6 +232,7 @@ void EXTI0_IRQHandler(void)
 	}		
 }
 
+//按钮4报警
 void EXTI2_IRQHandler(void)
 {
 	if (RESET != exti_interrupt_flag_get(EXTI_2)) 
@@ -240,6 +261,7 @@ void EXTI2_IRQHandler(void)
 #endif
 }
 
+//按钮3报警
 void EXTI3_IRQHandler(void)
 {
 	if (RESET != exti_interrupt_flag_get(EXTI_3)) 
@@ -267,7 +289,7 @@ void EXTI3_IRQHandler(void)
 	printf("Connecting Server Alarm3\r\n");
 #endif
 }
-
+//按钮2报警
 void EXTI4_IRQHandler(void)
 {
 	if (RESET != exti_interrupt_flag_get(EXTI_4)) 
@@ -298,7 +320,7 @@ void EXTI4_IRQHandler(void)
 
 void EXTI5_9_IRQHandler(void)
 {
-	if (RESET != exti_interrupt_flag_get(EXTI_5)) 
+	if (RESET != exti_interrupt_flag_get(EXTI_5)) //按钮1报警
 	{
 		exti_interrupt_flag_clear(EXTI_5);
 		AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
@@ -322,7 +344,7 @@ void EXTI5_9_IRQHandler(void)
 		printf("Connecting Server Alarm1\r\n");	
 #endif	
 	}
-	if (RESET != exti_interrupt_flag_get(EXTI_6)) 
+	if (RESET != exti_interrupt_flag_get(EXTI_6)) //按钮0报警
 	{
 		exti_interrupt_flag_clear(EXTI_6);
 //		AddDataToQueue(Server_Remote_Begin,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
@@ -378,14 +400,14 @@ void EXTI10_15_IRQHandler(void)
 	{
 		exti_interrupt_flag_clear(EXTI_12);
 	}
-	if (RESET != exti_interrupt_flag_get(EXTI_13)) 
+	if (RESET != exti_interrupt_flag_get(EXTI_13)) //220V电源检测
 	{
 		exti_interrupt_flag_clear(EXTI_13);
-		//软件消抖
+		//软件消抖 //等待三极管电平看是否变化
 		RequestData(500000);
 		if(gpio_input_bit_get(GPIOC,GPIO_PIN_13))
 		{
-			gpio_bit_reset(TOUCHSCREEN_POWER_GPIO, TOUCHSCREEN_POWER_PIN);
+			gpio_bit_reset(TOUCHSCREEN_POWER_GPIO, TOUCHSCREEN_POWER_PIN);//断电关闭触摸屏
 			gpio_bit_reset(GPIOA,GPIO_PIN_0);//断开电容充电
 			AddDataToQueue(Sever_Alarm,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 			Alarm[5] |= 1;

@@ -146,6 +146,23 @@ void SetMciTime(uint8_t* televendTime)
 #endif	
 }
 
+void SetPaytefLayoutMessage(uint8_t* buffer)
+{
+	uint8_t i=0,j=0;
+	ucLayoutBottonCount = buffer[i++];
+	for(j=0;j<ucLayoutBottonCount;j++)
+	{
+		ui16LayoutPrice[j]=((uint16_t)buffer[i++]<<8);
+		ui16LayoutPrice[j]+=buffer[i++];
+	}
+#ifdef DEBUG_MAIN
+	printf("ucLayoutBottonCount：%d\r\n",ucLayoutBottonCount);
+	printf("ui16LayoutPrice：");
+	for(j=0;j<ucLayoutBottonCount;j++) printf("%d ",ui16LayoutPrice[j]);
+	printf("\r\n");
+#endif
+}
+
 uint16_t FindPaytefInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uint16_t bufferLength, uint16_t *ui16CurrentBufferHeadIndex)
 {
 	uint16_t currentDataLength,ui16CRCValue,crcValueIndex;
@@ -175,7 +192,8 @@ uint16_t FindPaytefInBufferDataHead(uint8_t *dataBuffer,uint16_t bufferIndex,uin
 
 			ui16CRCValue = ((uint16_t)dataBuffer[crcValueIndex+1]) << 8;
 			ui16CRCValue += dataBuffer[crcValueIndex];
-			if(TRUE || ui16CRCValue== GenerateCRC16Value((uint8_t *)&dataBuffer[startIndex],currentDataLength))
+//			if(TRUE || ui16CRCValue== GenerateCRC16Value((uint8_t *)&dataBuffer[startIndex],currentDataLength))
+			if(ui16CRCValue== GenerateCRC16Value((uint8_t *)&dataBuffer[startIndex],currentDataLength))
 			{
 				*ui16CurrentBufferHeadIndex=startIndex;
 				//协议长度等于上述长度加上校验字节长度
@@ -281,10 +299,11 @@ uint8_t ProcessKeepAliveStatus()
 	{
 		ucCommand = ProcessWaitPulses();
 	}
-	else if(SendCoinDataBufferPoint.QueueLen > 0)
-	{
-		ucCommand = TELEVEND_CMD_SEND_COIN_DATA;
-	}
+	//20241115 取消投币通过paytef/nayax上传，改为使用4G上传	
+//	else if(SendCoinDataBufferPoint.QueueLen > 0)
+//	{
+//		ucCommand = TELEVEND_CMD_SEND_COIN_DATA;
+//	}
 	else
 	{
 		ucCommand = TELEVEND_CMD_KEEP_ALIVE;		
@@ -295,6 +314,7 @@ uint8_t ProcessKeepAliveStatus()
 uint8_t ProcessEventCode(uint16_t startIndex,uint16_t currentDataLength)
 {
 	uint8_t ucCommand=0;
+	uint8_t temp=0;
 #ifdef DEBUG_MAIN
 	printf("EventCode:%02x  ",PaytefEventCode);
 #endif
@@ -309,9 +329,16 @@ uint8_t ProcessEventCode(uint16_t startIndex,uint16_t currentDataLength)
 		printf("Card channel pulse on \r\n");
 #endif	
 		//处理脉冲
+		ProcessCardTransaction(ui16BottonPrice);	
+		fwdgt_counter_reload();
+		
+		temp = (ucBottonID<<4)|(uint8_t)((ui16BottonPrice>>8)&0xF);
+		AddDataToQueue(temp,(typQueuePoint *)&TelevendRecordBufferPoint,(uint8_t *)&TelevendRecordBuffer[0]);		
+		temp = (uint8_t)(ui16BottonPrice&0xFF);
+		TelevendRecordBuffer[1][TelevendRecordBufferPoint.Tail-1] = temp;
+		
 		runConfig.CardSum += ui16BottonPrice;
 		flash_update_runconfig();
-		ProcessCardTransaction(ui16BottonPrice);			
 		
 		ui16StartToWaitPulse = 1;
 		ucPulseOutType=PULSE_OUT_CARD;
@@ -378,9 +405,26 @@ void ProccessPaytefUARTInBuffer()
 			ucCommand= TELEVEND_CMD_TIME;
 			ucPaytefWaitLabel= TELEVEND_CMD_IDLE;
 			ucTelevendCommandWaitIndex= TELEVEND_CMD_DELAY;
+			SetPaytefLayoutMessage((uint8_t *)&TelevendInBuffer[ui16CurrentBufferHeadIndex+ TELEVEND_DATA_INDEX]);
 #ifdef DEBUG_TELEVEND
 			printf("Find Info ACK\r\n");
-#endif
+#endif				
+			//上传最新Layout信息
+			AddDataToQueue(Server_TelevendInfo,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+			IsConnectServer = TRUE;
+			ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+			ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
+			if(runConfig.Module4GContinousConnection)
+			{
+				ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+			}
+			else
+			{
+				if(ucModule4GCommand == IDLE)
+				{
+					ucModule4GCommand = QPOW; 
+				}
+			}
 		}
 		else if (ucPaytefWaitLabel == TELEVEND_CMD_TIME)
 		{

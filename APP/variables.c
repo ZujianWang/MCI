@@ -14,7 +14,7 @@ typQueuePoint SendCoinDataBufferPoint;//已投币队列
 
 enum CoinValidatorStatus ucCoinValidatorStatus;//投币机状态
 enum PulseOutType ucPulseOutType;	//脉冲类型
-enum CoinType ucCoinType;					//币种类型
+enum CashType ucCashType;					//币种类型
 
 uint8_t ucSendCoinCommandIndex;//投币命令发送等待
 uint8_t ucQueryCoinNoResponseCount;//查询无响应次数
@@ -34,8 +34,11 @@ uint8_t TelevendInBuffer[IN_BUFFER_LENGTH];			//读卡器接收缓存
 uint8_t TelevendOutBuffer[OUT_BUFFER_LENGTH];		//读卡器发送缓存
 uint8_t TelevendCommandBuffer[EVENT_QUEUE_LENGTH];//读卡器命令缓冲
 
+uint8_t TelevendRecordBuffer[2][SEND_COIN_BUFFER_LENGTH];
+
 typQueuePoint TelevendInBufferPoint;//读卡器接收队列
 typQueuePoint TelevendCommandBufferPoint;//读卡器命令队列
+typQueuePoint TelevendRecordBufferPoint;
 
 uint8_t ucTelevendCommandWaitIndex;//命令发送等待时间
 uint8_t ucMultiPulseDelay;//脉冲间隔延时时间
@@ -56,9 +59,11 @@ uint8_t ucPaytefCommunicationID;
 uint8_t ucPaytefResponseBytesCount;
 uint8_t ucBottonID;
 uint8_t ucBottonPluse;
+uint8_t ucLayoutBottonCount;
 
 uint16_t ui16BottonPrice;
 uint16_t ui16StartToWaitPulse;
+uint16_t ui16LayoutPrice[8];
 
 const uint8_t ucCoinTypeValues[]	={20,10,5,2,1};
 const uint8_t ucCoinTypeValueChannel[]={6,5,4,3,2};
@@ -87,6 +92,8 @@ uint8_t ucNayaxSendCoinStatus;
 uint8_t ucCoinNayaxID;
 uint8_t ucNayaxCoinInterval;
 uint8_t ucNayaxAfterCoinDelay;
+
+uint8_t NayaxBottonID;
 
 uint16_t ui16TouchlessCardValue;
 uint16_t ui16CurrentAdBluePulses;

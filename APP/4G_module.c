@@ -266,6 +266,195 @@ uint8_t Generate4GModuleKeepAliveCommand()
 	Module4GOutBuffer[dataIndex++] = '#';
 	return dataIndex;
 }
+
+
+uint8_t GenerateSendTelevendInfoCommand()
+{
+	uint8_t i,dataIndex=0;
+	uint8_t serialnumberlen;
+	Module4GOutBuffer[dataIndex++] = '%';
+	Module4GOutBuffer[dataIndex++] = '%';
+	Module4GOutBuffer[dataIndex++] = '1';
+	Module4GOutBuffer[dataIndex++] = ';';
+	for(serialnumberlen=0;serialnumberlen<20;serialnumberlen++)
+	{
+		if(runConfig.SerialNumber[serialnumberlen]<33||126<runConfig.SerialNumber[serialnumberlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SerialNumber[0],serialnumberlen);
+	dataIndex += serialnumberlen;
+	Module4GOutBuffer[dataIndex++] = ';';
+	if(runConfig.DeviceType==PAYTEF)
+	{
+		float temp;
+		for(i=0;i<ucLayoutBottonCount;i++)
+		{
+			temp = (float)ui16LayoutPrice[i]/100;
+			sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%.2f",temp);
+			dataIndex = strlen(Module4GOutBuffer);
+			Module4GOutBuffer[dataIndex++] = ';';
+		}
+		dataIndex--;
+	}
+	else
+	{
+		if(nayaxConfig.ucLayoutID==1)
+		{
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[0][1][1],nayaxConfig.ucLayoutZoneText[0][1][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[0][1][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[1][1][1],nayaxConfig.ucLayoutZoneText[1][1][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[1][1][0];
+		}
+		else if(nayaxConfig.ucLayoutID==2)
+		{
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[0][0][1],nayaxConfig.ucLayoutZoneText[0][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[0][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[1][0][1],nayaxConfig.ucLayoutZoneText[1][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[1][0][0];
+		}
+		else if(nayaxConfig.ucLayoutID==3)
+		{
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[0][0][1],nayaxConfig.ucLayoutZoneText[0][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[0][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[1][0][1],nayaxConfig.ucLayoutZoneText[1][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[1][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[2][0][1],nayaxConfig.ucLayoutZoneText[2][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[2][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[3][0][1],nayaxConfig.ucLayoutZoneText[3][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[3][0][0];
+		}
+		else if(nayaxConfig.ucLayoutID==4)
+		{
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[0][0][1],nayaxConfig.ucLayoutZoneText[0][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[0][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[1][0][1],nayaxConfig.ucLayoutZoneText[1][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[1][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[2][0][1],nayaxConfig.ucLayoutZoneText[2][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[2][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[3][0][1],nayaxConfig.ucLayoutZoneText[3][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[3][0][0];
+		}
+		else if(nayaxConfig.ucLayoutID==5)
+		{
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[0][0][1],nayaxConfig.ucLayoutZoneText[0][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[0][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[1][0][1],nayaxConfig.ucLayoutZoneText[1][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[1][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[2][0][1],nayaxConfig.ucLayoutZoneText[2][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[2][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[3][0][1],nayaxConfig.ucLayoutZoneText[3][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[3][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[4][0][1],nayaxConfig.ucLayoutZoneText[4][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[4][0][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[5][0][1],nayaxConfig.ucLayoutZoneText[5][0][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[5][0][0];
+		}
+		else
+		{
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[0][1][1],nayaxConfig.ucLayoutZoneText[0][1][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[0][1][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[1][1][1],nayaxConfig.ucLayoutZoneText[1][1][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[1][1][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[2][1][1],nayaxConfig.ucLayoutZoneText[2][1][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[2][1][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[3][1][1],nayaxConfig.ucLayoutZoneText[3][1][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[3][1][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[4][1][1],nayaxConfig.ucLayoutZoneText[4][1][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[4][1][0];
+			Module4GOutBuffer[dataIndex++] = ';';
+			MemoryCopy((uint8_t *)&Module4GOutBuffer[dataIndex],(uint8_t *)&nayaxConfig.ucLayoutZoneText[5][1][1],nayaxConfig.ucLayoutZoneText[5][1][0]);
+			dataIndex += nayaxConfig.ucLayoutZoneText[5][1][0];
+		}
+	}
+	Module4GOutBuffer[dataIndex++] = '##';
+	Module4GOutBuffer[dataIndex++] = '##';
+	return dataIndex;	
+}
+
+uint8_t GenerateSendCashCommand()
+{
+	uint8_t dataIndex=0;
+	uint8_t serialnumberlen;
+	enum CashType tempCashTyp;
+	uint16_t tempCoinValue=0;
+	float temp=0;
+	
+	Module4GOutBuffer[dataIndex++] = '%';
+	Module4GOutBuffer[dataIndex++] = '%';
+	Module4GOutBuffer[dataIndex++] = '2';
+	Module4GOutBuffer[dataIndex++] = ';';
+	for(serialnumberlen=0;serialnumberlen<20;serialnumberlen++)
+	{
+		if(runConfig.SerialNumber[serialnumberlen]<33||126<runConfig.SerialNumber[serialnumberlen])break;
+	}
+	MemoryCopy((uint8_t*)&Module4GOutBuffer[dataIndex],(uint8_t*)&runConfig.SerialNumber[0],serialnumberlen);
+	dataIndex += serialnumberlen;
+	Module4GOutBuffer[dataIndex++] = ';';
+	if(ucModule4GSubCommand == Server_SendCoin)
+	{
+		tempCashTyp = (uint8_t)(SendCoinDataBuffer[SendCoinDataBufferPoint.Head]>>4);
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%d",tempCashTyp);
+		dataIndex = strlen(Module4GOutBuffer);
+		Module4GOutBuffer[dataIndex++] = ';';
+		tempCoinValue = u16CoinTypeValues[(SendCoinDataBuffer[SendCoinDataBufferPoint.Head]&0x0F)-1];
+		temp = (float)tempCoinValue/100;
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%.2f",temp);
+		dataIndex = strlen(Module4GOutBuffer);
+		Module4GOutBuffer[dataIndex++] = ';';
+	}
+	else
+	{
+		tempCashTyp = (uint8_t)(TelevendRecordBuffer[0][TelevendRecordBufferPoint.Head]>>4);
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%d",tempCashTyp);
+		dataIndex = strlen(Module4GOutBuffer);
+		Module4GOutBuffer[dataIndex++] = ';';
+		tempCoinValue = ((uint16_t)(TelevendRecordBuffer[0][TelevendRecordBufferPoint.Head]&0x0F)<<8)
+			+TelevendRecordBuffer[1][TelevendRecordBufferPoint.Head];
+		temp = (float)tempCoinValue/100;
+		sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%.2f",temp);
+		dataIndex = strlen(Module4GOutBuffer);
+		Module4GOutBuffer[dataIndex++] = ';';
+	}
+	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[0]);
+	dataIndex += 2;
+	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[1]);
+	dataIndex += 2;
+	Module4GOutBuffer[dataIndex++] = '-';
+	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[2]);
+	dataIndex += 2;
+	Module4GOutBuffer[dataIndex++] = '-';
+	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[3]);
+	dataIndex += 2;
+	Module4GOutBuffer[dataIndex++] = ' ';
+	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[5]);
+	dataIndex += 2;
+	Module4GOutBuffer[dataIndex++] = ':';
+	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[6]);
+	dataIndex += 2;		
+	Module4GOutBuffer[dataIndex++] = ':';
+	sprintf((uint8_t *)&Module4GOutBuffer[dataIndex],"%02d",CurrentTime[7]);
+	dataIndex += 2;
+	Module4GOutBuffer[dataIndex++] = '#';
+	Module4GOutBuffer[dataIndex++] = '#';
+	return dataIndex;	
+}
+
 uint8_t Generate4GModuleSendData()
 {
 	uint8_t i,dataIndex=0;
@@ -305,6 +494,18 @@ uint8_t Generate4GModuleSendData()
 		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
 		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 	}	
+	else if(ucModule4GSubCommand == Server_TelevendInfo)
+	{
+		dataIndex = GenerateSendTelevendInfoCommand();
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
+	}	
+	else if(ucModule4GSubCommand == Server_SendCoin||ucModule4GSubCommand == Server_SendCard)
+	{
+		dataIndex = GenerateSendCashCommand();
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
+	}
 	else
 	{
 		dataIndex = Generate4GModuleKeepAliveCommand();
@@ -327,15 +528,17 @@ void Proccess4GModuleCommand()
 		{
 			i = Module4GCommandBufferPoint.Head;
 			ucModule4GSubCommand = Module4GCommandBuffer[i];
-			if(Module4GCommandBufferPoint.QueueLen == 0)
-			{
-				ClearQueue((typQueuePoint *)&Module4GCommandBufferPoint);
-				MemorySet(Module4GCommandBuffer,0,sizeof(Module4GCommandBuffer));
-			}
+		}
+		else if(SendCoinDataBufferPoint.QueueLen>0||TelevendRecordBufferPoint.QueueLen>0)
+		{
+			if(SendCoinDataBufferPoint.QueueLen>0) ucModule4GSubCommand = Server_SendCoin;
+			else ucModule4GSubCommand = Server_SendCard;
 		}
 		else
 		{
 			ClearQueue((typQueuePoint *)&Module4GCommandBufferPoint);
+			MemorySet(Module4GCommandBuffer,0,sizeof(Module4GCommandBuffer));
+			
 			if(runConfig.Module4GContinousConnection == FALSE)
 			{
 				ucModule4GCommand = IDLE;
@@ -946,6 +1149,92 @@ uint8_t Proccess4GModuleData()
 		else if(ucModule4GSubCommand == Server_Remote_End)
 		{
 			return processRemoteUpdataEnd();
+		}
+		
+		
+		else if(ucModule4GSubCommand == Server_TelevendInfo)
+		{
+			pEnd = (uint8_t*)strstr((uint8_t*)pStart, "%");
+			if(pEnd == NULL)
+			{
+#ifdef DEBUG_MODULE4G
+				printf("Wrong Server_TelevendInfo response 1\r\n");
+#endif	
+				return FALSE;
+			}			
+			pStart = pEnd+1;
+			if( *pStart == '%' && *(pStart+1) == '1')
+			{
+				pEnd = (uint8_t*)strstr((uint8_t*)pStart, "SUC");
+				if(pEnd == NULL)
+				{
+#ifdef DEBUG_MODULE4G
+					printf("MCI Server_TelevendInfo Failed\r\n");
+#endif	
+					return FALSE;
+				}	
+				else		
+				{
+#ifdef DEBUG_MAIN
+					printf("MCI Server_TelevendInfo Success\r\n");
+#endif			
+					return TRUE;
+				}					
+			}
+		}
+		else if(ucModule4GSubCommand == Server_SendCoin||ucModule4GSubCommand == Server_SendCard)
+		{
+			pEnd = (uint8_t*)strstr((uint8_t*)pStart, "%");
+			if(pEnd == NULL)
+			{
+#ifdef DEBUG_MODULE4G
+				printf("Wrong Server_SendCash response 1\r\n");
+#endif	
+				return FALSE;
+			}			
+			pStart = pEnd+1;
+			if( *pStart == '%' && *(pStart+1) == '2')
+			{
+				pEnd = (uint8_t*)strstr((uint8_t*)pStart, "SUC");
+				if(pEnd == NULL)
+				{
+#ifdef DEBUG_MODULE4G
+					printf("MCI Server_SendCash Failed\r\n");
+#endif	
+					return FALSE;
+				}	
+				else		
+				{
+#ifdef DEBUG_MAIN
+					printf("MCI Server_SendCash Success\r\n");
+#endif			
+					if(ucModule4GSubCommand == Server_SendCoin)
+					{
+						SendCoinDataBufferPoint.Head++;
+						SendCoinDataBufferPoint.QueueLen--;
+						if(SendCoinDataBufferPoint.Head == SendCoinDataBufferPoint.Tail)
+						{
+							SendCoinDataBufferPoint.Head = 0;
+							SendCoinDataBufferPoint.Tail = 0;
+							SendCoinDataBufferPoint.QueueLen = 0;
+							MemorySet((uint8_t *)&SendCoinDataBuffer,0,SEND_COIN_BUFFER_LENGTH);
+						}
+					}
+					else
+					{
+						TelevendRecordBufferPoint.Head++;
+						TelevendRecordBufferPoint.QueueLen--;
+						if(TelevendRecordBufferPoint.Head == TelevendRecordBufferPoint.Tail)
+						{
+							TelevendRecordBufferPoint.Head = 0;
+							TelevendRecordBufferPoint.Tail = 0;
+							TelevendRecordBufferPoint.QueueLen = 0;
+							MemorySet((uint8_t *)&TelevendRecordBuffer,0,sizeof(TelevendRecordBuffer));
+						}
+					}
+					return TRUE;
+				}					
+			}
 		}
 		else if(ucModule4GSubCommand == Sever_KeepAlive)
 		{

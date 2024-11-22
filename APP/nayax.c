@@ -340,6 +340,8 @@ void ResetNayaxUnit()
 	ucNayaxCoinInterval=0;
 	ucNayaxAfterCoinDelay=0;
 	
+	NayaxBottonID = 0;
+	
 	if(ucNayaxWaitLabel!=NAYAX_WAIT_RESET)
 	{
 		ucNayaxWaitLabel=NAYAX_WAIT_RESET;
@@ -362,6 +364,8 @@ void ResetNayaxUnit()
 
 uint8_t RefreshAdblueWaitBeginStatus(uint8_t resposneID)
 {
+//20241115 取消投币通过paytef/nayax上传，改为使用4G上传
+/*	
 #ifdef DEBUG_TELEVEND
 	printf("SendCoinDataBufferQueueLen:%d\r\n",SendCoinDataBufferPoint.QueueLen);
 #endif
@@ -425,32 +429,31 @@ uint8_t RefreshAdblueWaitBeginStatus(uint8_t resposneID)
 #endif							
 				}
 			}
-/*			
-			else if (ucNayaxSendCoinStatus==12)
-			{
-				uint16 coinValue=ui16CashValue/10;
-				if (nayaxConfig.ui16CoinSum>coinValue)
-				{
-					nayaxConfig.ui16CoinSum-=coinValue;
-					uint8_t ucString[6];
-					printf("Coin sum= ");
-					sprintf((char *)&ucString[0],"%05.1f",nayaxConfig.ui16CoinSum/10.0f);
-					ucString[5]=0;
-					printf("\r\n");
-				}
-				else
-				{
-					nayaxConfig.ui16CoinSum=0;
-					printf("Coin sum=0\r\n");
-				}
-				ui16CashValue=0;
-			}
-*/			
+//			else if (ucNayaxSendCoinStatus==12)
+//			{
+//				uint16 coinValue=ui16CashValue/10;
+//				if (nayaxConfig.ui16CoinSum>coinValue)
+//				{
+//					nayaxConfig.ui16CoinSum-=coinValue;
+//					uint8_t ucString[6];
+//					printf("Coin sum= ");
+//					sprintf((char *)&ucString[0],"%05.1f",nayaxConfig.ui16CoinSum/10.0f);
+//					ucString[5]=0;
+//					printf("\r\n");
+//				}
+//				else
+//				{
+//					nayaxConfig.ui16CoinSum=0;
+//					printf("Coin sum=0\r\n");
+//				}
+//				ui16CashValue=0;
+//			}
 		}
 		ucNayaxSendCoinStatus=0;
 		return NAYAX_SEND_ALIVE;
 	}
 	else
+*/		
 	{
 		if (ucNayaxAfterCoinDelay>0)
 		{
@@ -1274,6 +1277,7 @@ void ProccessNayaxUARTInBuffer()
 						dblPrice=ui16TouchlessCardValue/100.0;
 						printf("Find Button Press:%02.2f(%d),Send Request\r\n",dblPrice,buttonIndex);
 #endif
+						NayaxBottonID = buttonIndex+1;
 						resposneID1=TelevendInBuffer[ui16CurrentBufferHeadIndex+NAYAX_PACKAGE_ID_INDEX];
 						SendInstantACKResponse((uint8_t *)&ucDefaultLayoutACKDataBytes,sizeof(ucDefaultLayoutACKDataBytes),resposneID1);
 						ucCommand=NAYAX_SEND_REQUEST;
@@ -1462,10 +1466,22 @@ void ProccessNayaxUARTInBuffer()
 				{
 					if (ui16TouchlessCardValue>0)
 					{
+						uint8_t temp=0;
 						//输出脉冲，刷卡成功
 						ui16CurrentAdBluePulses=nayaxConfig.Price[ucCurrentAdBlueLtrIndex]*10;
 						ProcessCardTransaction(ui16TouchlessCardValue);
+						
+						fwdgt_counter_reload();
+						temp = (NayaxBottonID<<4)|(uint8_t)((ui16TouchlessCardValue>>8)&0xF);
+						AddDataToQueue(temp,(typQueuePoint *)&TelevendRecordBufferPoint,(uint8_t *)&TelevendRecordBuffer[0]);		
+						temp = (uint8_t)(ui16TouchlessCardValue&0xFF);
+						TelevendRecordBuffer[1][TelevendRecordBufferPoint.Tail-1] = temp;
+						
+						runConfig.CardSum += ui16TouchlessCardValue;
+						flash_update_runconfig();
+						
 						ucCurrentAdBlueLtrIndex = 0;
+						NayaxBottonID = 0;
 					}
 					else
 					{

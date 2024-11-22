@@ -243,6 +243,30 @@ uint8_t UpdateRunConfig(uint8_t *inBuffer,uint16_t currentPackageLength)
 #endif
 	
 	flash_update_runconfig();
+	
+	if(runConfig.DeviceType != FlashConfig.DeviceType)
+	{
+		FlashConfig.DeviceType = runConfig.DeviceType;
+		if(runConfig.DeviceType == NAYAX)
+		{
+			AddDataToQueue(Server_TelevendInfo,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+			IsConnectServer = TRUE;
+			ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+			ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
+			if(runConfig.Module4GContinousConnection)
+			{
+				ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+			}
+			else
+			{
+				if(ucModule4GCommand == IDLE)
+				{
+					ucModule4GCommand = QPOW; 
+				}
+			}
+		}
+	}
+
 	return 1;
 }
 
@@ -845,7 +869,22 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 					printf("Reset Nayax Layout\r\n");
 					RequestData(20000);
 					putsNayaxSetting();
-#endif			
+#endif	
+					AddDataToQueue(Server_TelevendInfo,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+					IsConnectServer = TRUE;
+					ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+					ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
+					if(runConfig.Module4GContinousConnection)
+					{
+						ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+					}
+					else
+					{
+						if(ucModule4GCommand == IDLE)
+						{
+							ucModule4GCommand = QPOW; 
+						}
+					}
 				}				
 				else if(TouchScreenInBuffer[ui16CurrentBufferHeadIndex+5] == 0xAB)//layout½çÃæµã»÷read
 				{
@@ -888,7 +927,7 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 				else
 				{
 #ifdef DEBUG_PARA
-					printf("Save RunCFG ERR\r\n");
+					printf("Save Nayax Config ERR\r\n");
 #endif					
 				}
 			}
@@ -907,6 +946,22 @@ uint8_t ProccessDataInTouchScreenBuffer(uint8_t *dataBuffer,uint16_t bufferIndex
 						length = GenerateScreenPackage(0x16);
 						flash_update_nayax_config();
 						ResetNayaxUnit();
+						
+						AddDataToQueue(Server_TelevendInfo,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+						IsConnectServer = TRUE;
+						ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+						ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
+						if(runConfig.Module4GContinousConnection)
+						{
+							ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
+						}
+						else
+						{
+							if(ucModule4GCommand == IDLE)
+							{
+								ucModule4GCommand = QPOW; 
+							}
+						}
 					}
 				}
 				else

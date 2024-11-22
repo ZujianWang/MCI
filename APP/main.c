@@ -18,6 +18,8 @@
 //20241104 开始进行触摸屏设置参数（触摸屏待添加reset layout按钮，价格显示待优化）
 //20241107 触摸屏添加恢复出厂设置功能
 //20241113 释放V10.02.02
+//20241115 取消投币通过paytef/nayax上传，改为使用4G上传，增加产品价格上传
+//20241119 释放V10.02.03
 
 #include "gd32f30x.h"
 #include "systick.h"
@@ -71,7 +73,7 @@ void Jump_to_APP(uint32_t app_addr)
 		}  
 }
 
-void Init_Fwdgt()
+void Init_Fwdgt()//初始化看门狗
 {
 	rcu_osci_on(RCU_IRC40K);
 	fwdgt_write_enable();
@@ -80,7 +82,7 @@ void Init_Fwdgt()
 	fwdgt_enable();
 }
 
-void GetVersionValue()
+void GetVersionValue()//获取当前版本号
 {
 	uint8_t *pStart = (uint8_t *)&MCI2_MasterMCU_Version;
 	uint8_t *pEnd;
@@ -93,7 +95,7 @@ void GetVersionValue()
 	ucVersionValue[2] = atoi(pStart);
 }
 
-void GetConnectTime()
+void GetConnectTime()//获取初始时间
 {
 	uint8_t *pStart = (uint8_t *)&ucDefaultConnectTime[0];
 	uint8_t *pEnd;
@@ -103,9 +105,9 @@ void GetConnectTime()
 	runConfig.ConnectTime[1] = atoi(pStart);
 }
 
-void GenerateDefalutRunConfig(_Bool isReadFromFlash)
+void GenerateDefalutRunConfig(_Bool isReadFromFlash)//获取运行设置初始参数
 {
-	if(isReadFromFlash)
+	if(isReadFromFlash)//从Flash中读取
 	{
 		runConfig.FlashFrame = FlashConfig.FlashFrame;
 		runConfig.CardSum = FlashConfig.CardSum;
@@ -125,8 +127,9 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		runConfig.ConnectTime[2] = FlashConfig.ConnectTime[2];
 		runConfig.ConnectCount = FlashConfig.ConnectCount;
 	}
-	else
+	else//初始化参数
 	{
+		//赋初始值，出场时为非DEBUG模式，默认设备为PAYTEF,4G模块持续连接，设置默认域名等
 		runConfig.FlashFrame = FLASH_FRAME_VALUE;
 		runConfig.CardSum = 0;
 		runConfig.CoinSum = 0;
@@ -144,11 +147,11 @@ void GenerateDefalutRunConfig(_Bool isReadFromFlash)
 		runConfig.ConnectCount = 1;
 	}
 }
-void GenerateDefalutFlashAndRunConfig()
+void GenerateDefalutFlashAndRunConfig()//获取运行设置初始参数，查看从flash读取还是赋初值
 {
 	uint32_t temp=0;
 	temp = FMC_READ(FLASH_FRAME_ADDR);
-	if(temp == FLASH_FRAME_VALUE)
+	if(temp == FLASH_FRAME_VALUE)//从FLASH读取
 	{
 		flash_read_runconfig();
 		GenerateDefalutRunConfig(TRUE);
@@ -182,6 +185,7 @@ void GenerateDefalutFlashAndRunConfig()
 
 void InitSoftWare()
 {
+	uint8_t j;
 	//=============================初始化任务=========================================
 	Execute[SEND_COIN_COMMAND-1]=ProccessCoinCommand;
 	Execute[CHECK_COIN_UART_BUFFER-1]=ProccessCoinUARTInBuffer;
@@ -225,7 +229,7 @@ void InitSoftWare()
 	
 	ucCoinValidatorStatus=INITIALIZE_COIN_VALIDATOR;
 	ucPulseOutType=PULSE_OUT_NA;
-	ucCoinType=Type_NA;
+	ucCashType=Type_NA;
 	
 	ucSendCoinCommandIndex=0;
 	ucQueryCoinNoResponseCount=0;
@@ -239,6 +243,7 @@ void InitSoftWare()
 	MemorySet((uint8_t *)&TelevendInBuffer,0,IN_BUFFER_LENGTH);
 	MemorySet((uint8_t *)&TelevendOutBuffer,0,OUT_BUFFER_LENGTH);	
 	MemorySet((uint8_t *)&TelevendCommandBuffer,0,EVENT_QUEUE_LENGTH);	
+	MemorySet((uint8_t *)&TelevendRecordBuffer,0,sizeof(TelevendRecordBuffer));	
 	
 	//初始化读卡器接收队列
 	TelevendInBufferPoint.Head=0;
@@ -250,6 +255,11 @@ void InitSoftWare()
 	TelevendCommandBufferPoint.Tail=0;
 	TelevendCommandBufferPoint.QueueLen=0;
 	TelevendCommandBufferPoint.Len=EVENT_QUEUE_LENGTH;
+
+	TelevendRecordBufferPoint.Head=0;
+	TelevendRecordBufferPoint.Tail=0;
+	TelevendRecordBufferPoint.QueueLen=0;
+	TelevendRecordBufferPoint.Len=SEND_COIN_BUFFER_LENGTH;
 
 	MemorySet((uint8_t *)&ucMultiChannelPulses,0,5*10);
 	ucMultiPulseDelay=0;
@@ -265,6 +275,9 @@ void InitSoftWare()
 	ucPaytefCommunicationID=0;
 	GetVersionValue();
 	ResetPaytefUnit();
+	//Set Defalut Layout Price
+	ucLayoutBottonCount=4;
+	for(j=0;j<sizeof(ui16LayoutPrice);j++) ui16LayoutPrice[j]=100;
 	
 	//==============================NAYAX=================================
 	ResetNayaxUnit();
@@ -373,9 +386,9 @@ int main(void)
 	uint8_t head,tail;
 	enum EventId eventID;
 
-	if((FMC_READ(OTA_JUMPFLAG_ADDR)) == OTA_JUMPFLAG_VALUE)
+	if((FMC_READ(OTA_JUMPFLAG_ADDR)) == OTA_JUMPFLAG_VALUE)//检查是否有更新包并已跳转
 	{
-		switch(FMC_READ(OTA_JUMP_ADDR))
+		switch(FMC_READ(OTA_JUMP_ADDR))//若已跳转则更新中断向量表，并开启中断
 		{
 			case OTA_APP2_ADDR:
 				nvic_vector_table_set(NVIC_VECTTAB_FLASH,OTA_APPJUMP_OFFSET1);
@@ -478,12 +491,13 @@ int main(void)
 	EndBar();
 #endif	
 
-	//上电签到
+	//上电签到，并上传刷卡器产品信息
 	AddDataToQueue(Sever_SignIn,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+	AddDataToQueue(Server_TelevendInfo,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 	IsConnectServer = TRUE;
 	ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
 	ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
-	if(runConfig.Module4GContinousConnection)
+	if(runConfig.Module4GContinousConnection)//若4G模块未启动则启动，已启动等待发送
 	{
 		ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
 	}
@@ -516,7 +530,7 @@ int main(void)
 				if(Execute[eventID]!=0)
 				{
 					(Execute[eventID])();
-					//喂狗操作//
+					//执行完一个任务进行喂狗操作//
 					fwdgt_counter_reload();
 				}
 				if(head>=EventQueuePoint.Len)

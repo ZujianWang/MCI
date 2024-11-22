@@ -204,39 +204,39 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 			return TRUE;
 		}	
 		currentCoinType=ucCoinDataBuffer[5];
-		ucCoinType=GB;
+		ucCashType=GB;
 		ucCoinOutChannel=0;
 		if(currentCoinType != 0)//Ê¶±ð±ÒÖÖ
 		{
 			if(currentCoinType==TK001A||currentCoinType==TK002A)
 			{
 				ucCoinOutChannel=1;
-				ucCoinType=TOKEN;
+				ucCashType=TOKEN;
 			}
 			else if (currentCoinType>=EU010A && currentCoinType<=EU200A)
 			{
 				ucCoinOutChannel=currentCoinType-8;
-				ucCoinType=EU;
+				ucCashType=EU;
 			}
 			else if(currentCoinType>=GB010A && currentCoinType<=GB200A)
 			{
 				ucCoinOutChannel=currentCoinType;
-				ucCoinType=GB;
+				ucCashType=GB;
 			}
 			else if (currentCoinType==GB010B)
 			{
 				ucCoinOutChannel=GB010A;
-				ucCoinType=GB;
+				ucCashType=GB;
 			}
 			else if (currentCoinType==GB010C)
 			{
 				ucCoinOutChannel=GB010A;
-				ucCoinType=GB;
+				ucCashType=GB;
 			}
 			else if (currentCoinType==GB100B)
 			{
 				ucCoinOutChannel=GB100A;
-				ucCoinType=GB;
+				ucCashType=GB;
 			}
 #ifdef DEBUG_MAIN
 			//ch
@@ -250,7 +250,7 @@ uint8_t ProccessDataInCoinBuffer(uint8_t *dataBuffer,uint16_t bufferIndex,uint16
 #ifdef DEBUG_MAIN
 		printf("Coin in channel pulse on \r\n");
 #endif		
-				TypeMixCoin = ((uint8_t)ucCoinType<<4)|ucCoinOutChannel;
+				TypeMixCoin = ((uint8_t)ucCashType<<4)|ucCoinOutChannel;
 				AddDataToQueue(TypeMixCoin,(typQueuePoint *)&SendCoinDataBufferPoint,(uint8_t *)&SendCoinDataBuffer);
 				runConfig.CoinSum += ucCoinTypeValues[6-ucCoinOutChannel];
 				flash_update_runconfig();

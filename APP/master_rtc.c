@@ -193,6 +193,7 @@ void RTC_IRQHandler(void)
 	CurrentTime[6] == runConfig.ConnectTime[1] && CurrentTime[7] == 0)//指定时间签到
 	{
 		AddDataToQueue(Sever_SignIn,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+		AddDataToQueue(Server_TelevendInfo,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		AddDataToQueue(Sever_UploadSensorData,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
 		IsConnectServer = TRUE;
 		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
@@ -215,6 +216,9 @@ void RTC_IRQHandler(void)
 	if(CurrentTime[5] == 0 && CurrentTime[6] == 30 && CurrentTime[7] == 0)//每天00:30:00检查更新
 	{
 		AddDataToQueue(Server_Remote_Begin,(typQueuePoint *)&Module4GCommandBufferPoint,(uint8_t *)&Module4GCommandBuffer);
+		IsConnectServer = TRUE;
+		ucTCPConnectDelayCount = MODULE4G_TCP_CONNECT_DELAY;
+		ucTCPReceiveCount = MODULE4G_TCP_REVEIVE_DELAY;
 		if(runConfig.Module4GContinousConnection)
 		{
 			ucTCPConnectDelayIndex = ucTCPConnectDelayCount;
@@ -225,7 +229,6 @@ void RTC_IRQHandler(void)
 			{
 				ucModule4GCommand = QPOW; 
 			}
-			IsConnectServer = TRUE;
 		}		
 #ifdef DEBUG_MAIN				
 		printf("%02d:%02d:%02d  Check Remote Version\r\n",CurrentTime[5],CurrentTime[6],CurrentTime[7]);
