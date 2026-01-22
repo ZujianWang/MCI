@@ -6,13 +6,13 @@
 #define DEBUG_MAIN		
 
 #ifdef DEBUG_MAIN
-//#define DEBUG_COIN
-#define DEBUG_PLUSE
-#define DEBUG_TELEVEND
-#define DEBUG_MODULE4G
-#define DEBUG_OTA
-#define DEBUG_SCREEN
-#define DEBUG_PARA
+#define DEBUG_COIN
+//#define DEBUG_PLUSE
+//#define DEBUG_TELEVEND
+//#define DEBUG_MODULE4G
+//#define DEBUG_OTA
+//#define DEBUG_SCREEN
+//#define DEBUG_PARA
 #endif
 
 
